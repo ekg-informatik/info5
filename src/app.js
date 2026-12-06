@@ -572,7 +572,6 @@ function anmeldeErgebnis(klasse,tier,r,nochmal){
 /* Aufwärmen: kleines Spiel zu Stundenbeginn, immer offen, ohne Note */
 /* Vorschau: neue Fassungen, die erst später gelten */
 const kommendeStationen=()=>"";   // seit 05.12.2026 keine „Neu ab …“-Liste mehr: neue Fassungen ersetzen die alten
-const aufwaermKarte=()=>{const r=spielRekord("aufwaermen");return STATIONEN.some(x=>x.id==="aufwaermen")?`<button class="aufwaerm-karte" data-sp="aufwaermen"><span class="aw-flamme">🔥</span><span><b>Aufwärmen</b><small>90 Sekunden Blitz-Fragen${r!=null?` · Rekord ⭐ ${r}`:""}</small></span><em>Los ›</em></button>`:""};
 function seiteStart(){
   const s=meineStaende(),pfad=PFAD(),fertig=pfad.filter(x=>!unfertig(s[x.id])).length;
   const n=sterne(),[,,rName]=rang(n),nr=naechsterRang(n);
@@ -581,37 +580,62 @@ function seiteStart(){
   const akt=offenUnfertig[offenUnfertig.length-1]||pfad.find(x=>unfertig(s[x.id])&&status(x)!=="vorbei");
   const nachholen=offenUnfertig.filter(x=>x!==akt);
   const stAkt=akt?status(akt):null,spOffen=spielplatzOffen();
-  const spielListe=`<div class="spiele">${SPIELE().map(x=>`<button class="spiel" data-sp="${x.id}">${pix(x.id,24)}<b>${esc(x.titel)}</b>${spielRekord(x.id)!=null?`<span class="rek" title="Dein Rekord">★ ${spielRekord(x.id)}</span>`:""}</button>`).join("")}</div>`;
-  /* Oben steht genau eine Sache: die Station von heute – oder, wenn sie geschafft ist, der Spielplatz als Belohnung */
-  const heute=VS?"":!akt?`<div class="heute-karte">${pix("pixel",56,"blau")}<div><p class="eyebrow">Alles geschafft</p><h2>Du hast alle ${pfad.length} Stationen geschafft.</h2><p class="muted">Starke Leistung. Der Spielplatz gehört dir.</p></div></div>`
-    :stAkt==="schluss"?`<div class="heute-karte">${pix(akt.id,56)}<div><p class="eyebrow">Gleich ist Schluss</p><h2>Die Stunde ist gleich vorbei.</h2><p class="muted">Dein Stand ist gespeichert. Gut gemacht für heute!</p></div></div>`
-    :stAkt==="morgen"&&!heuteFertig().length?`<div class="heute-karte">${pix(akt.id,56)}<div><p class="eyebrow">Gleich geht es weiter</p><h2>Deine nächste Station ist noch zu.</h2><p class="muted">„${esc(akt.titel)}“ öffnet bald. Wenn du willst, kannst du eine fertige Station unten im Lernpfad verbessern.</p></div></div>`
-    :stAkt==="morgen"?`<div class="heute-karte">${pix(akt.id,56)}<div><p class="eyebrow">Für heute fertig</p><h2>Deine Station ist geschafft.</h2><p class="muted">${false?"":plusHeute()?kartenHinweis():stoppZeit()?"Die Stunde ist gleich vorbei.":"Für den Spielplatz brauchst du ein +. Du kannst deine Station verbessern: Tippe sie unten im Lernpfad an."} Nächste Stunde geht es weiter mit „${esc(akt.titel)}“</p></div></div>`
-    :`<button class="heute-karte" data-id="${akt.id}">${pix(akt.id,56,"blau")}<div><p class="eyebrow">${s[akt.id]?"Hier machst du weiter":"Deine Station heute"}</p><h2>${esc(akt.titel)}</h2><p class="muted">${esc(akt.kurz)}</p></div><span class="btn">${s[akt.id]?"Weitermachen":"Anfangen"}</span></button>`;
-  const nachholBox=VS||!nachholen.length?"":`<div class="nachholen"><b>Wieder offen</b> <span class="muted small">Deine Lehrkraft hat diese Station noch einmal geöffnet.</span><div class="nh-liste">${nachholen.map(x=>`<button class="nh" data-id="${x.id}">${pix(x.id,20)}<span>${pfad.indexOf(x)+1}. ${esc(x.titel)}</span>${s[x.id]?`<small>angefangen</small>`:""}</button>`).join("")}</div></div>`;
-  const spielplatz=VS?`<h2 style="margin:28px 0 6px">Spielplatz</h2><p class="muted">Bonus-Spiele ohne Note. Kinder sehen sie erst, wenn die Station von heute geschafft ist.</p><div class="spielplatz">${spielListe}</div>`
-    :spOffen?`<div class="spielplatz"><h2>Spielplatz</h2><p class="muted">Spielen, wenn deine Lehrkraft es erlaubt. Hier gibt es keine Note.</p>${spielListe}</div>`:"";
-  let kap="";
-  const liste=pfad.map((x,i)=>{const p=s[x.id],stt=status(x);
-    const kopf=x.kapitel!==kap?(kap=x.kapitel,`<li class="kap">${KAPITEL_NAME[x.kapitel]||""}</li>`):"";
-    const bw=p?.fertig&&!p.gestoppt?bewertung(x,p):null,z=bw?.z;
-    const rechts=stt==="fertig"?`<span class="stand">${bw.stern?"⭐ ":""}${bw.note}</span><span class="stempel-k" title="Note ${z}">${z}</span>`
-      :stt==="offen"?`<span class="stand">${VS?"":!inWoche(regelVon(sitzung?.klasse),i)?(p?"angefangen":"extra offen"):p?"angefangen":"diese Woche dran"}</span>`
-      :stt==="vorbei"?`<span class="stand muted">${p?"Woche vorbei":"–"}</span>`:stt==="schluss"?`<span class="stand">nächste Stunde</span>`:stt==="morgen"?`<span class="stand muted">kommt noch</span>`:"";
-    return`${kopf}<li><button class="pfad ${stt}" data-id="${x.id}"><span class="nr">${i+1}</span>${pix(x.id,28)}<span class="ptitel"><b>${esc(x.titel)}</b><small>${esc(x.kurz)}</small></span>${rechts}</button></li>`}).join("");
-  $("#app").innerHTML=kopf()+`
-  ${VS?`<div class="plate"><h1>Alle Stationen ansehen</h1><p>So sehen die Kinder ihren Lernpfad. In der Vorschau ist alles offen, und du kannst jeden Teil frei anklicken. Nichts wird gespeichert.</p><button class="btn ghost" id="vreset">Vorschau zurücksetzen</button></div>`
-    :`<div class="gruss"><span>Hallo <b>${ich()}</b></span><span><b>${n}</b> Punkte, <b>${fertig}</b> von ${pfad.length} Stationen, Rang <b>${rName}</b></span></div>`}
-  ${aufwaermKarte()}
-  ${heute}
-  ${nachholBox}
-  ${VS?"":spielplatz}
-  ${lernBlock()}
-  <h2 style="margin:8px 0 0">${VS?"Lernpfad":"Dein Lernpfad"}</h2>
-  <ol class="lernpfad">${liste}</ol>
-  ${VS?kommendeStationen():""}
-  ${VS?spielplatz:spOffen||!akt||plusHeute()||stoppZeit()?"":`<p class="spielplatz zu-hinweis">Der Spielplatz öffnet sich am Ende der Stunde, wenn du deine Station von heute mit einem + schaffst.</p>`}
-  <p class="muted small" style="margin-top:22px">Version ${VERSION}</p>`;
+  /* Startseite im Laptop-Look (06.12.2026, Talib: Aufwärmen passte nicht, Lernzeit-Feld verwirrte, „viel schöner, viel effektiver“).
+     Alles auf einen Bildschirm (1366×657): links die Mission von heute + der Weg durch alle Stationen, rechts drei Karten
+     (Lernzeit, Aufwärmen, Spielplatz). Abgegeben wird die Lernzeit nur noch im Fenster (lernFenster), nicht mehr auf der Seite. */
+  const t=VS?{emoji:"🧑‍🏫",name:"Lehrkraft"}:tierInfo(sitzung.tier),[,rEmo]=rang(n);
+  const rangBar=nr?Math.round((n-rang(n)[0])/(nr[0]-rang(n)[0])*100):100;
+  const pAkt=akt?s[akt.id]:null,dAkt=akt?defVon(akt,pAkt):null,teile=dAkt?dAkt.schritte.length:0,gemacht=pAkt?Object.keys(pAkt.punkte||{}).length:0;
+  const heroText=!akt?["Alles geschafft",`Du hast alle ${pfad.length} Stationen geschafft!`,"Starke Leistung. Der Spielplatz gehört dir."]
+    :stAkt==="schluss"?["Gleich ist Schluss","Die Stunde ist gleich vorbei.","Dein Stand ist gespeichert. Gut gemacht für heute!"]
+    :stAkt==="morgen"&&!heuteFertig().length?["Gleich geht es weiter","Deine Station ist noch zu.",`„${akt.titel}“ öffnet bald. Du kannst eine fertige Station unten verbessern.`]
+    :stAkt==="morgen"?["Für heute fertig","Deine Station ist geschafft!",(plusHeute()?kartenHinweis().replace("im Lernpfad","im Weg"):"Du kannst deine Station unten im Weg verbessern.")+` Nächstes Mal: „${akt.titel}“.`]
+    :null;
+  const blase=VS?"So sieht die Startseite für Kinder aus.":!akt?"Wow, alles geschafft!":heroText?"Gut gemacht!":pAkt?`Weiter geht's, ${esc(t.name)}!`:`Hallo ${esc(t.name)}! Bereit?`;
+  const hero=`<section class="sn-hero${heroText?" ruhig":""}"${heroText?"":` data-id="${akt.id}"`}>
+    <div class="sn-figur" aria-hidden="true"><span class="sn-blase">${blase}</span><span class="sn-tier">${t.emoji}</span></div>
+    <div class="sn-mission">
+      ${heroText?`<p class="sn-eyebrow">${heroText[0]}</p><h1>${esc(heroText[1])}</h1><p class="sn-kurz">${esc(heroText[2]).replace(/^$/,"")}</p>`
+      :`<p class="sn-eyebrow">${pAkt?"Hier machst du weiter":"Deine Mission heute"}</p>
+      <h1><span class="sn-pix">${pix(akt.id,34)}</span>${esc(akt.titel)}</h1><p class="sn-kurz">${esc(akt.kurz)}</p>
+      <div class="sn-los"><button class="btn sn-start">${pAkt?"Weitermachen":"Los geht's"}<span aria-hidden="true">›</span></button>
+      ${pAkt&&!VS?`<span class="sn-teile"><i style="width:${Math.round(gemacht/teile*100)}%"></i></span><span class="sn-teile-t">${gemacht} von ${teile} Teilen</span>`:""}</div>`}
+      ${nachholen.length?`<div class="sn-nach"><b>Wieder offen:</b> ${nachholen.map(x=>`<button class="sn-chip" data-id="${x.id}">${pix(x.id,16)}${pfad.indexOf(x)+1}. ${esc(x.titel)}</button>`).join("")}</div>`:""}
+    </div></section>`;
+  const KF={fit:"#2f9bd6",netz:"#f2643b",daten:"#8a5bd6",algo:"#19b48f",ki:"#e0a21b",ich:"#e0508a"};
+  const weg=`<section class="sn-weg"><div class="sn-weg-kopf"><h2>${VS?"Lernpfad":"Dein Weg"}</h2><span>${fertig} von ${pfad.length} geschafft</span></div>
+    <ol class="sn-knoten">${pfad.map((x,i)=>{const p=s[x.id],stt=status(x),bw=p?.fertig&&!p.gestoppt?bewertung(x,p):null;
+      const hier=x===akt&&!heroText;
+      const tip=stt==="fertig"?`Note ${bw.z}${bw.stern?" ⭐":""}`:stt==="offen"?(p?"angefangen":"offen"):stt==="vorbei"?(p?"Woche vorbei":"vorbei"):stt==="schluss"?"nächste Stunde":"kommt noch";
+      return`<li style="--kf:${KF[x.kapitel]||"#2f9bd6"}"><button class="sn-k ${stt}${hier?" hier":""}" data-id="${x.id}" title="${i+1}. ${esc(x.titel)}: ${tip}">
+        <span class="sn-kreis">${pix(x.id,26)}${bw?`<b class="sn-note ${zeichenKlasse(bw.z)}">${bw.z}</b>`:""}<em>${i+1}</em></span>
+        <small>${esc(x.titel)}</small></button></li>`}).join("")}</ol></section>`;
+  const lzP=lernStand().karten||{},lzNrs=Object.keys(LERNZEIT).sort().filter(lzOffen),lzOffenNrs=lzNrs.filter(x=>!lzP[x]?.am),lzFertig=lzNrs.filter(x=>lzP[x]?.am);
+  const lzNeu=lzOffenNrs[lzOffenNrs.length-1];
+  const lzKarte=`<section class="sn-karte sn-lz${lzOffenNrs.length?"":" fertig"}">
+    <div class="sn-blatt" aria-hidden="true"><span>${lzNeu||lzFertig[lzFertig.length-1]||"–"}</span>${lzOffenNrs.length?"":`<i>✓</i>`}</div>
+    <div class="sn-k-text"><h3>Lernzeit-Karte</h3>
+      ${lzOffenNrs.length?`<p>${lzOffenNrs.length>1?`<b>${lzOffenNrs.length} Karten</b> noch nicht abgegeben`:`Karte <b>${lzNeu}</b> · ${esc(LERNZEIT[lzNeu].titel)}`}</p>
+      <button class="btn sn-klein" id="lzauf">Lösung eintippen</button>`
+      :`<p>${lzFertig.length?`Alles abgegeben. Super!`:"Gerade gibt es keine Karte."}</p>`}
+      ${lzFertig.length?`<p class="sn-chips">${lzFertig.slice(-6).map(x=>`<span>${x} ✓</span>`).join("")}</p>`:""}
+    </div></section>`;
+  const rek=spielRekord("aufwaermen");
+  const warm=STATIONEN.some(x=>x.id==="aufwaermen")?`<button class="sn-karte sn-warm" data-sp="aufwaermen"><span class="sn-flamme" aria-hidden="true">🔥</span>
+    <span class="sn-k-text"><h3>Aufwärmen</h3><p>90 Sekunden Blitz-Fragen${rek!=null?` · Rekord ⭐ ${rek}`:""}</p></span><span class="sn-pfeil" aria-hidden="true">›</span></button>`:"";
+  const spiele=`<section class="sn-karte sn-spiele"><div class="sn-k-kopf"><h3>Spielplatz</h3><span>ohne Note</span></div>
+    <div class="sn-spiel-grid">${SPIELE().map(x=>`<button class="sn-spiel" data-sp="${x.id}" title="${esc(x.titel)}${spielRekord(x.id)!=null?` · Rekord ${spielRekord(x.id)}`:""}">${pix(x.id,22)}<small>${esc(x.titel)}</small></button>`).join("")}</div></section>`;
+  document.body.classList.add("agent","sn");aufraeumListe.push(()=>document.body.classList.remove("agent","sn"));
+  $("#app").innerHTML=`<header class="sn-top noprint"><div class="brand">${LOGO}<span>Informatik 5</span></div>
+    <div class="sn-stats">${VS?`<span class="sn-pill">Vorschau für Lehrkräfte</span><button class="sn-pill knopf" id="vreset">Vorschau zurücksetzen</button><a class="sn-pill knopf" href="#lehrer">Zur Lehrer-Ansicht</a>`
+      :`<span class="sn-pill" title="Deine Punkte"><b>⭐ ${n}</b> Punkte</span>
+      <span class="sn-pill sn-rang" title="${nr?`Noch ${nr[0]-n} Punkte bis ${nr[2]}`:"Höchster Rang"}">${rEmo} <b>${rName}</b><i><u style="width:${rangBar}%"></u></i></span>
+      <span class="sn-pill sn-ich">${t.emoji} <b>${esc(t.name)}</b> · ${esc(sitzung.klasse)}</span><button class="sn-pill knopf" id="raus">Abmelden</button>`}</div></header>
+  <div class="sn-raster">
+    <div class="sn-links">${hero}${weg}</div>
+    <div class="sn-rechts">${VS?"":lzKarte}${warm}${spiele}</div>
+  </div>
+  <p class="sn-version">Version ${VERSION}</p>`;
   if(!VS&&!spOffen&&plusHeute()){const t=setInterval(()=>{if(spielplatzOffen()){clearInterval(t);toast("Der Spielplatz ist jetzt offen.");render()}},20000);aufraeumListe.push(()=>clearInterval(t))}
   kopfAktiv();
   document.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{const x=STATIONEN.find(y=>y.id===b.dataset.id),stt=status(x);
@@ -622,56 +646,47 @@ function seiteStart(){
     location.hash=basis()+"s/"+x.id});
   document.querySelectorAll("[data-sp]").forEach(b=>b.onclick=()=>location.hash=basis()+"s/"+b.dataset.sp);
   if($("#vreset"))$("#vreset").onclick=()=>{vStaende={};laufend=null;vLern={karten:{}};seiteStart();toast("Vorschau zurückgesetzt")};
-  lernBinden();
+  if($("#lzauf"))$("#lzauf").onclick=()=>lernFenster(true);
   if(!VS&&ssGet("if5-lz-erinnern")){ssDel("if5-lz-erinnern");lernErinnern()}
 }
-/* Nach dem Anmelden: freundlich an die Lernzeit-Karte erinnern – nur wenn eine offene Karte noch nicht abgegeben ist.
-   Einmal pro Anmeldung. „Hab ich nicht dabei“ schließt; abgeben geht weiter unten auf der Seite. */
+/* Nach dem Anmelden: freundlich nach der Lernzeit-Karte fragen – nur wenn eine offene Karte noch nicht abgegeben ist. Einmal pro Anmeldung. */
 function lernErinnern(){
-  const p=lernStand().karten||{},offen=Object.keys(LERNZEIT).sort().filter(lzOffen).filter(n=>!p[n]?.am).reverse();
-  if(!offen.length||stoppZeit())return;
-  let nr=offen[0];const dlg=document.createElement("dialog");dlg.className="lz-dlg";document.body.append(dlg);
-  const zeigen=()=>{dlg.innerHTML=`<div class="lz-dlg-bild" aria-hidden="true"><span>${nr}</span></div>
-    <h2>Hast du deine Lernzeit-Karte dabei?</h2>
-    <p class="muted">Tippe ein, was in deinem Lösungsfeld steht. Das dauert nur eine Minute.</p>
-    ${offen.length>1?`<label class="lz-dlg-wahl">Karte <select id="dlzk">${offen.map(n=>`<option value="${n}" ${n===nr?"selected":""}>${n} · ${esc(LERNZEIT[n].titel)}</option>`).join("")}</select></label>`:`<p class="lz-dlg-titel"><b>Karte ${nr}</b> · ${esc(LERNZEIT[nr].titel)}</p>`}
-    <div class="lz-dlg-felder">${lernFelder(nr).replace(/class="lzw/g,'class="dlzw')}</div>
+  const p=lernStand().karten||{};
+  if(!Object.keys(LERNZEIT).filter(lzOffen).some(n=>!p[n]?.am)||stoppZeit())return;
+  lernFenster(false)}
+/* Lernzeit-Fenster (06.12.2026 neu): Schritt 1 „Hast du Karte 04 gemacht?“ mit zwei großen Knöpfen,
+   Schritt 2 sieht aus wie das Lösungsfeld auf dem Blatt. Mehrere offene Karten: Nummern-Reiter statt Auswahlliste.
+   direkt=true (Knopf auf der Startseite): gleich Schritt 2. */
+function lernFenster(direkt){
+  const p=lernStand().karten||{},offen=Object.keys(LERNZEIT).sort().filter(lzOffen).filter(n=>!p[n]?.am);
+  if(!offen.length)return;
+  let nr=offen[offen.length-1];
+  const dlg=document.createElement("dialog");dlg.className="lz-dlg sn-dlg";document.body.append(dlg);
+  const zu=()=>{dlg.close();dlg.remove()};
+  const blatt=(x,haken)=>`<div class="sn-blatt gross" aria-hidden="true"><span>${x}</span>${haken?"<i>✓</i>":""}</div>`;
+  const frage=()=>{dlg.innerHTML=`${blatt(nr)}
+    <h2>Hast du deine Lernzeit-Karte ${nr} gemacht?</h2>
+    <p class="muted">„${esc(LERNZEIT[nr].titel)}“${offen.length>1?` · und ${offen.length-1} ältere Karte${offen.length>2?"n":""}`:""}</p>
+    <div class="lz-dlg-knoepfe gross"><button class="btn ghost" id="dlznein"><span aria-hidden="true">🙈</span>Noch nicht</button><button class="btn" id="dlzja"><span aria-hidden="true">✏️</span>Ja, eintippen</button></div>`;
+    $("#dlzja").onclick=eintippen;$("#dlznein").onclick=zu;setTimeout(()=>$("#dlzja")?.focus(),50)};
+  const eintippen=()=>{dlg.innerHTML=`${offen.length>1?`<div class="sn-reiter" role="tablist">${offen.map(x=>`<button role="tab" class="${x===nr?"an":""}" data-nr="${x}" aria-selected="${x===nr}">Karte ${x}</button>`).join("")}</div>`:""}
+    <h2>Karte ${nr} · ${esc(LERNZEIT[nr].titel)}</h2>
+    <p class="muted">Schau auf dein Blatt und tippe ab, was im <b>Lösungsfeld</b> steht.</p>
+    <div class="sn-loesung">${LERNZEIT[nr].f.map(([a,art],i)=>`<label><span>${art} aus ${a}</span><input type="text" class="dlzw${art==="Zahl"?" zahl":""}" data-i="${i}" ${art==="Zahl"?'inputmode="numeric" maxlength="6"':'maxlength="20"'} autocomplete="off" spellcheck="false"></label>`).join("")}</div>
     <div id="dlzm"></div>
-    <div class="lz-dlg-knoepfe"><button class="btn ghost" id="dlzspaeter">Hab ich nicht dabei</button><button class="btn" id="dlzab">Abgeben</button></div>`;
-    if($("#dlzk"))$("#dlzk").onchange=()=>{nr=$("#dlzk").value;zeigen()};
+    <div class="lz-dlg-knoepfe"><button class="btn ghost" id="dlzspaeter">Später</button><button class="btn" id="dlzab">Abgeben</button></div>`;
+    dlg.querySelectorAll("[data-nr]").forEach(b=>b.onclick=()=>{nr=b.dataset.nr;eintippen()});
     const los=()=>{const w=[...dlg.querySelectorAll(".dlzw")].map(x=>x.value),m=$("#dlzm");
       if(w.some(x=>!x.trim())){m.className="msg no";m.textContent=w.length===1?"Tippe deine Lösung ein.":"Füll alle Felder aus.";return}
-      const r=lernAbgeben(nr,w),e=(lernStand().karten||{})[nr]||{};
-      if(r==="ok"){dlg.close();dlg.remove();toast(`Super! Karte ${nr} ist abgegeben.`);seiteStart();return}
+      const r=lernAbgeben(nr,w);
+      if(r==="ok"){dlg.innerHTML=`${blatt(nr,true)}<h2>Super! Karte ${nr} ist abgegeben.</h2><p class="muted">Deine Lehrkraft sieht das jetzt.</p>`;dlg.classList.add("geschafft");
+        setTimeout(()=>{if(dlg.isConnected){zu();if(!location.hash.includes("s/"))seiteStart()}},1600);return}
       m.className="msg no";m.textContent=lzMeldung(r,w);};
     $("#dlzab").onclick=los;dlg.querySelectorAll(".dlzw").forEach(x=>x.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();los()}});
-    $("#dlzspaeter").onclick=()=>{dlg.close();dlg.remove()};
+    $("#dlzspaeter").onclick=zu;
     const f=dlg.querySelector(".dlzw");if(f)setTimeout(()=>f.focus(),50)};
-  dlg.addEventListener("cancel",()=>dlg.remove());zeigen();dlg.showModal()}
-function lernBlock(){
-  const p=lernStand().karten||{},nrs=Object.keys(LERNZEIT).sort().filter(lzOffen),offen=nrs.filter(n=>!p[n]?.am),fertig=nrs.filter(n=>p[n]?.am);
-  return`<div class="lz-block" id="lz">
-    <div class="lz-kopf"><div><h2 style="margin:0">Lernzeit-Karte abgeben</h2><p class="muted small" style="margin:2px 0 0">Hast du eine Karte fertig? Tippe ein, was in deinem Lösungsfeld steht.</p></div>
-      ${fertig.length?`<p class="lz-fertig small">Abgegeben: ${fertig.map(n=>`<span class="lz-chip">${n} ✓</span>`).join(" ")}</p>`:""}</div>
-    ${offen.length?`<div class="lz-form"><label>Karte <select id="lzk">${offen.map(n=>`<option value="${n}">${n} · ${esc(LERNZEIT[n].titel)}</option>`).join("")}</select></label>
-      <span id="lzf" class="lz-felder">${lernFelder(offen[0])}</span>
-      <button class="btn" id="lzab">Abgeben</button></div><div id="lzm"></div>`:`<p class="muted small" style="margin:8px 0 0">Alle Karten, die es gerade gibt, sind abgegeben.</p>`}
-  </div>`}
-/* Eingabefelder passend zur Karte: so viele wie im Lösungsfeld, beschriftet wie auf dem Blatt */
-const lernFelder=nr=>LERNZEIT[nr].f.map(([a,art],i)=>`<label>${art} aus ${a} <input type="text" class="lzw${art==="Zahl"?" zahl":""}" data-i="${i}" ${art==="Zahl"?'inputmode="numeric" maxlength="6"':'maxlength="20"'} autocomplete="off" spellcheck="false"></label>`).join("");
-function lernBinden(){
-  const b=$("#lzab");if(!b)return;
-  const binde=()=>document.querySelectorAll(".lzw").forEach(x=>x.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();los()}});
-  $("#lzk").onchange=()=>{$("#lzf").innerHTML=lernFelder($("#lzk").value);$("#lzm").className="";$("#lzm").textContent="";binde()};
-  const los=()=>{const nr=$("#lzk").value,w=[...document.querySelectorAll(".lzw")].map(x=>x.value),m=$("#lzm");
-    if(w.some(x=>!x.trim())){m.className="msg no";m.textContent=w.length===1?"Tippe deine Lösung ein.":"Füll alle Felder aus.";return}
-    const r=lernAbgeben(nr,w),e=(lernStand().karten||{})[nr]||{};
-    if(r==="ok"){toast(`Karte ${nr} abgegeben.`);seiteStart();return}
-    m.className="msg no";
-    m.textContent=lzMeldung(r,w);};
-  b.onclick=los;binde();
-}
-
+  dlg.addEventListener("cancel",()=>dlg.remove());
+  (direkt?eintippen:frage)();dlg.showModal()}
 function seiteStation(st){
   aufraeumen();
   const stt=status(st);

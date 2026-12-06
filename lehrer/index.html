@@ -3328,6 +3328,170 @@ body.kf-offen{overflow:hidden}
 .rr-o{background:#f4f1ff;border:4px solid var(--kf-tinte);border-radius:18px;box-shadow:0 6px 0 var(--kf-tinte);padding:min(1.6vh,12px) 0;
   font:clamp(28px,5.4vh,44px)/1 "Lilita One","Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;color:var(--kf-tinte)}
 .rr-o:hover{transform:translateY(-3px)}.rr-o.richtig{background:#19b48f;color:#fff}.rr-o.falsch{background:#ff5a4f;color:#fff}
+/* ===== Startseite im Laptop-Look (06.12.2026) – nur wenn body.sn gesetzt ist (seiteStart in app.js) =====
+   Talib: Aufwärmen passte nicht zum Rest, Lernzeit-Eingabefeld verwirrte. Ziel: gleiche Welt wie die Stationen (Pastell-Wand mit Punkten,
+   Fredoka, Koralle für die Handlung), alles auf einem Bildschirm, auch 1366×657. Darunter (schmal) darf gescrollt werden. */
+body.sn{background:radial-gradient(900px 520px at 6% -6%,#cfeaff 0,transparent 62%),radial-gradient(800px 520px at 104% 4%,#ffdced 0,transparent 60%),radial-gradient(1000px 520px at 50% 112%,#ffeccb 0,transparent 62%),
+  radial-gradient(#ffffff 1.2px,transparent 1.6px) 0 0/26px 26px,#f3efff;background-attachment:fixed;
+  --sn-karte:#ffffffe6;--sn-rand:#e6def3;--sn-schatten:0 1px 2px rgba(31,35,64,.06),0 10px 28px -12px rgba(60,50,120,.22);--sn-grau:#cfcadf}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body.sn{background:radial-gradient(900px 520px at 6% -6%,#22305e 0,transparent 62%),radial-gradient(800px 520px at 104% 4%,#3a2550 0,transparent 60%),radial-gradient(#2a2d50 1.2px,transparent 1.6px) 0 0/26px 26px,#171a30;background-attachment:fixed;
+  --sn-karte:#23263fee;--sn-rand:#33375a;--sn-schatten:0 1px 2px rgba(0,0,0,.3),0 10px 28px -12px rgba(0,0,0,.5);--sn-grau:#4a4e70}}
+:root[data-theme="dark"] body.sn{background:radial-gradient(900px 520px at 6% -6%,#22305e 0,transparent 62%),radial-gradient(800px 520px at 104% 4%,#3a2550 0,transparent 60%),radial-gradient(#2a2d50 1.2px,transparent 1.6px) 0 0/26px 26px,#171a30;background-attachment:fixed;
+  --sn-karte:#23263fee;--sn-rand:#33375a;--sn-schatten:0 1px 2px rgba(0,0,0,.3),0 10px 28px -12px rgba(0,0,0,.5);--sn-grau:#4a4e70}
+body.sn #app{max-width:1240px;margin:0 auto;padding:12px 24px 10px;background:transparent;border:0;box-shadow:none;min-height:0}
+body.sn h1,body.sn h2,body.sn h3{font-family:var(--serif);font-weight:400;letter-spacing:.01em;margin:0}
+
+/* Kopfzeile: Pillen wie in den Stationen */
+.sn-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
+.sn-top .brand{white-space:nowrap;display:flex;align-items:center;gap:8px;font:600 1.1rem var(--sans)}
+.sn-stats{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.sn-pill{display:inline-flex;align-items:center;gap:6px;background:var(--sn-karte);border:1.5px solid var(--sn-rand);border-radius:999px;padding:6px 14px;font:500 .95rem var(--sans);color:var(--ink);white-space:nowrap;box-shadow:var(--sn-schatten);text-decoration:none;min-height:38px}
+.sn-pill b{font-weight:700}
+.sn-pill.knopf{cursor:pointer;font-weight:600}.sn-pill.knopf:hover{border-color:var(--ink)}
+.sn-rang i{display:block;width:56px;height:7px;border-radius:9px;background:var(--fill2);overflow:hidden;margin-left:2px}
+.sn-rang u{display:block;height:100%;background:linear-gradient(90deg,var(--sun),var(--coral));border-radius:9px}
+
+/* Raster: links Mission + Weg, rechts drei Karten */
+.sn-raster{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+.sn-links,.sn-rechts{display:flex;flex-direction:column;gap:14px;min-width:0}
+
+/* Mission von heute */
+.sn-hero{position:relative;display:grid;grid-template-columns:150px 1fr;gap:18px;align-items:center;padding:20px 24px 20px 14px;border-radius:24px;cursor:pointer;overflow:hidden;
+  background:linear-gradient(180deg,#bfe3ff 0%,#d9ecff 46%,#ffe9d6 100%);border:2.5px solid #1f2340;box-shadow:0 6px 0 #1f2340;color:#1f2340;transition:transform .12s,box-shadow .12s}
+.sn-hero::after{content:"";position:absolute;right:-40px;bottom:-60px;width:360px;height:120px;border-radius:50%;background:#8fd6a5;opacity:.55;pointer-events:none}
+.sn-hero::before{content:"";position:absolute;right:46px;top:22px;width:54px;height:54px;border-radius:50%;background:#ffd54a;box-shadow:0 0 0 10px rgba(255,213,74,.3);pointer-events:none}
+.sn-hero:not(.ruhig):hover{transform:translateY(-2px);box-shadow:0 8px 0 #1f2340}
+.sn-hero:not(.ruhig):active{transform:translateY(3px);box-shadow:0 3px 0 #1f2340}
+.sn-hero.ruhig{cursor:default}
+.sn-figur{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;z-index:1}
+.sn-tier{font-size:84px;line-height:1;filter:drop-shadow(0 6px 0 rgba(31,35,64,.15));animation:sn-wipp 3.2s ease-in-out infinite}
+@keyframes sn-wipp{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-6px) rotate(2deg)}}
+.sn-blase{position:relative;background:#fff;border:2px solid #1f2340;border-radius:14px;padding:6px 10px;font:600 .85rem/1.2 var(--sans);text-align:center;max-width:150px}
+.sn-blase::after{content:"";position:absolute;left:50%;bottom:-8px;width:12px;height:12px;background:#fff;border-right:2px solid #1f2340;border-bottom:2px solid #1f2340;transform:translateX(-50%) rotate(45deg)}
+.sn-pix .pix{color:#2f6fd6!important}
+.sn-mission{position:relative;z-index:1;min-width:0}
+.sn-eyebrow{margin:0 0 2px;font:700 .8rem var(--sans);text-transform:uppercase;letter-spacing:.08em;color:#c2410c}
+.sn-mission h1{display:flex;align-items:center;gap:12px;font-size:2.35rem;line-height:1.05;color:#1f2340}
+.sn-pix{display:inline-grid;place-items:center;width:52px;height:52px;flex:none;border-radius:14px;background:#fff;border:2px solid #1f2340;color:#2f6fd6}
+.sn-kurz{margin:8px 0 14px;font-size:1.05rem;color:#3b3f5c;max-width:36em}
+.sn-los{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+body.sn .btn.sn-start{min-height:56px;padding:0 30px;font:400 1.45rem/1 var(--serif);letter-spacing:.02em;border-radius:16px;box-shadow:0 5px 0 var(--coral-d);gap:12px}
+.sn-start span{font-size:1.7rem;line-height:1;transform:translateY(-1px)}
+.sn-hero:not(.ruhig):hover .sn-start{filter:brightness(1.05)}
+.sn-teile{display:block;width:120px;height:12px;border-radius:9px;background:#ffffffb0;border:2px solid #1f2340;overflow:hidden}
+.sn-teile i{display:block;height:100%;background:var(--mint)}
+.sn-teile-t{font:600 .95rem var(--sans);color:#1f2340}
+.sn-nach{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.9rem}
+.sn-chip{display:inline-flex;align-items:center;gap:6px;background:#fff;border:2px solid #1f2340;border-radius:999px;padding:3px 10px;font:600 .85rem var(--sans);color:#1f2340;cursor:pointer}
+
+/* Der Weg durch alle Stationen */
+.sn-weg{background:var(--sn-karte);border:1.5px solid var(--sn-rand);border-radius:22px;padding:12px 16px 10px;box-shadow:var(--sn-schatten)}
+.sn-weg-kopf{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 6px}
+.sn-weg-kopf h2{font-size:1.3rem}.sn-weg-kopf span{font:600 .9rem var(--sans);color:var(--muted)}
+.sn-knoten{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));row-gap:4px;position:relative}
+.sn-knoten li{position:relative;min-width:0}
+/* Verbindungslinie zwischen den Kreisen */
+.sn-knoten li::before{content:"";position:absolute;top:24px;left:-50%;width:100%;height:4px;background:var(--sn-grau);border-radius:4px;z-index:0}
+.sn-knoten li:nth-child(9n+1)::before{display:none}
+.sn-knoten li:has(.sn-k.fertig)::before{background:var(--mint)}
+.sn-k{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;background:none;border:0;padding:0 2px;cursor:pointer;color:var(--ink)}
+.sn-kreis .pix{color:inherit!important}
+.sn-kreis{position:relative;display:grid;place-items:center;width:50px;height:50px;border-radius:50%;background:var(--surface);border:3px solid var(--kf);color:var(--kf);transition:transform .12s}
+.sn-k:hover .sn-kreis{transform:scale(1.08)}
+.sn-kreis em{position:absolute;left:-6px;top:-6px;min-width:20px;height:20px;border-radius:10px;background:var(--surface);border:2px solid var(--kf);font:700 .68rem/16px var(--sans);font-style:normal;color:var(--ink);text-align:center;padding:0 3px}
+.sn-k small{display:block;max-width:100%;font:600 .74rem/1.15 var(--sans);text-align:center;color:var(--muted);overflow-wrap:normal;word-break:normal;hyphens:manual;min-height:2.3em}
+.sn-k.fertig .sn-kreis{background:var(--kf);color:#fff}
+.sn-k.fertig small,.sn-k.offen small{color:var(--ink)}
+.sn-k.morgen .sn-kreis,.sn-k.zu .sn-kreis{border-color:color-mix(in srgb,var(--kf) 40%,var(--sn-grau));background:var(--surface)}
+.sn-k.morgen .sn-kreis .pix,.sn-k.zu .sn-kreis .pix{color:var(--kf);opacity:.45}
+.sn-k.morgen .sn-kreis em,.sn-k.zu .sn-kreis em{border-color:color-mix(in srgb,var(--kf) 40%,var(--sn-grau));color:var(--muted)}
+.sn-k.vorbei .sn-kreis{border-style:dashed;opacity:.75}
+.sn-k.hier .sn-kreis{width:58px;height:58px;margin:-4px 0;border-color:var(--coral);color:var(--coral);box-shadow:0 0 0 5px color-mix(in srgb,var(--coral) 25%,transparent);animation:sn-puls 1.8s ease-in-out infinite}
+.sn-k.hier small{color:var(--coral);font-weight:700}
+@keyframes sn-puls{50%{box-shadow:0 0 0 9px color-mix(in srgb,var(--coral) 10%,transparent)}}
+.sn-note{position:absolute;right:-7px;bottom:-5px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:700 .85rem/1 var(--sans);background:#fff;color:#1f2340;border:2px solid #1f2340}
+.sn-note.good{background:#d8f5ea;color:#0f6b52}.sn-note.bad{background:#fde3df;color:#a8321f}
+
+/* Karten rechts */
+.sn-karte{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:var(--sn-karte);border:1.5px solid var(--sn-rand);border-radius:22px;padding:14px 16px;box-shadow:var(--sn-schatten);color:var(--ink)}
+.sn-karte h3{font-size:1.2rem}
+.sn-karte p{margin:2px 0 0;font-size:.92rem;color:var(--muted)}.sn-karte p b{color:var(--ink)}
+.sn-k-text{display:flex;flex-direction:column;align-items:flex-start;min-width:0;flex:1}
+body.sn .btn.sn-klein{min-height:40px;padding:0 16px;margin-top:8px;font-size:1rem}
+/* Lernzeit-Karte als kleines Blatt – sieht aus wie die Papierkarte */
+.sn-blatt{position:relative;flex:none;width:58px;height:72px;border-radius:8px;background:#fff;border:2.5px solid #2f6fd6;transform:rotate(-5deg);box-shadow:4px 4px 0 #c9dbff}
+.sn-blatt::before{content:"";position:absolute;left:9px;right:9px;top:11px;height:28px;background:repeating-linear-gradient(to bottom,#b8cdf5 0 2px,transparent 2px 8px)}
+.sn-blatt span{position:absolute;left:0;right:0;bottom:7px;text-align:center;font:700 1rem/1 var(--mono);color:#2f6fd6}
+.sn-blatt i{position:absolute;right:-10px;top:-10px;width:26px;height:26px;border-radius:50%;background:var(--mint);color:#fff;display:grid;place-items:center;font:700 .9rem/1 var(--sans);font-style:normal;border:2px solid #fff}
+.sn-lz:not(.fertig){border:2.5px solid var(--sun);background:linear-gradient(180deg,#fff8dc,var(--sn-karte))}
+.sn-lz:not(.fertig) .sn-blatt{animation:sn-wink 2.6s ease-in-out infinite}
+@keyframes sn-wink{0%,80%,100%{transform:rotate(-5deg)}86%{transform:rotate(4deg)}93%{transform:rotate(-8deg)}}
+.sn-chips{display:flex;flex-wrap:wrap;gap:4px}
+.sn-chips span{font:700 .75rem var(--mono);background:var(--good-soft);color:var(--good);border-radius:6px;padding:1px 6px}
+/* Aufwärmen: gleiche Karte, Flamme als Bild */
+.sn-warm{cursor:pointer;transition:transform .12s,border-color .12s}
+.sn-warm:hover{transform:translateY(-2px);border-color:var(--coral)}
+.sn-flamme{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:30px;background:linear-gradient(160deg,#ffe2b8,#ffc2a8)}
+.sn-pfeil{font:400 2rem/1 var(--serif);color:var(--coral)}
+/* Spielplatz als Raster aus Symbolen */
+.sn-spiele{flex-direction:column;align-items:stretch;gap:8px}
+.sn-k-kopf{display:flex;align-items:baseline;justify-content:space-between}.sn-k-kopf span{font:600 .8rem var(--sans);color:var(--muted)}
+.sn-spiel-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.sn-spiel{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 2px 6px;border-radius:12px;border:1.5px solid var(--sn-rand);background:var(--surface);color:var(--ink);cursor:pointer;min-width:0}
+.sn-spiel:hover{border-color:var(--ink);transform:translateY(-1px)}
+.sn-spiel:nth-child(5n+1){color:#2f6fd6}.sn-spiel:nth-child(5n+2){color:#e0508a}.sn-spiel:nth-child(5n+3){color:#19a07f}.sn-spiel:nth-child(5n+4){color:#d97a12}.sn-spiel:nth-child(5n+5){color:#8a5bd6}
+.sn-spiel .pix{color:inherit}
+.sn-spiel{flex-direction:row;justify-content:flex-start;gap:7px;padding:7px 8px;text-align:left}.sn-spiel .pix{flex:none}
+.sn-spiel small{font:600 .78rem/1.1 var(--sans);color:var(--ink);overflow-wrap:normal;hyphens:manual;min-width:0}
+.sn-version{margin:8px 0 0;text-align:right;font-size:.72rem;color:var(--muted)}
+
+/* Dunkelmodus: Mission bleibt hell (wie der Laptop-Bildschirm), Rest dunkel */
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .sn-lz:not(.fertig){background:linear-gradient(180deg,#3a3320,var(--sn-karte))}
+  :root:not([data-theme="light"]) .sn-hero{box-shadow:0 6px 0 #0b0d1c;border-color:#0b0d1c}
+  :root:not([data-theme="light"]) .sn-spiel:nth-child(5n+1){color:#86b4ff}:root:not([data-theme="light"]) .sn-spiel:nth-child(5n+2){color:#ff8fbf}:root:not([data-theme="light"]) .sn-spiel:nth-child(5n+3){color:#5fd9b5}:root:not([data-theme="light"]) .sn-spiel:nth-child(5n+4){color:#ffb84d}:root:not([data-theme="light"]) .sn-spiel:nth-child(5n+5){color:#c3a2ff}}
+:root[data-theme="dark"] .sn-lz:not(.fertig){background:linear-gradient(180deg,#3a3320,var(--sn-karte))}
+
+/* Mittlere Breite (iPad quer, kleine Laptops): Weg in 6 Spalten, damit kein Name abgeschnitten wird */
+@media (max-width:1180px) and (min-width:1021px){.sn-knoten{grid-template-columns:repeat(6,minmax(0,1fr))}.sn-knoten li:nth-child(9n+1)::before{display:block}.sn-knoten li:nth-child(6n+1)::before{display:none}.sn-raster{grid-template-columns:minmax(0,1fr) 300px}}
+/* Große Bildschirme (Full HD): alles etwas größer und mittig, statt viel leerer Fläche unten */
+@media (min-width:1500px) and (min-height:860px){body.sn #app{max-width:1480px;min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding-top:20px;padding-bottom:20px}
+  body.sn{font-size:19px}.sn-raster{grid-template-columns:minmax(0,1fr) 380px;gap:22px}.sn-links,.sn-rechts{gap:20px}
+  .sn-hero{padding:34px 34px 34px 20px;grid-template-columns:190px 1fr}.sn-tier{font-size:110px}.sn-mission h1{font-size:3rem}.sn-pix{width:62px;height:62px}
+  .sn-knoten{row-gap:14px}.sn-kreis{width:62px;height:62px}.sn-knoten li::before{top:30px}.sn-k.hier .sn-kreis{width:70px;height:70px}.sn-k small{font-size:.8rem}
+  .sn-weg{padding:18px 22px 16px}.sn-karte{padding:18px 20px}.sn-spiel{padding:10px}}
+/* Schmaler (iPad hoch, Handy): untereinander, scrollen erlaubt */
+@media (max-width:1020px){.sn-raster{grid-template-columns:1fr}.sn-rechts{display:grid;grid-template-columns:1fr 1fr;gap:14px}.sn-spiele{grid-column:1/-1}.sn-spiel-grid{grid-template-columns:repeat(5,1fr)}}
+@media (max-width:640px){body.sn #app{padding:10px 12px}.sn-top{flex-direction:column;align-items:stretch}.sn-stats{justify-content:flex-start}.sn-rang i{display:none}
+  .sn-hero{grid-template-columns:1fr;padding:16px}.sn-figur{flex-direction:row}.sn-tier{font-size:56px}.sn-mission h1{font-size:1.8rem}.sn-hero::before{display:none}
+  .sn-knoten{grid-template-columns:repeat(4,minmax(0,1fr))}.sn-knoten li:nth-child(9n+1)::before{display:block}.sn-knoten li:nth-child(4n+1)::before{display:none}
+  .sn-rechts{grid-template-columns:1fr}.sn-spiel-grid{grid-template-columns:repeat(4,1fr)}}
+@media (prefers-reduced-motion:reduce){.sn-tier,.sn-k.hier .sn-kreis,.sn-lz .sn-blatt{animation:none!important}}
+
+/* Lernzeit-Fenster */
+.sn-dlg{width:min(480px,92vw);max-height:calc(100vh - 24px);overflow:auto;border-radius:24px;padding:24px 26px 20px;font-family:var(--sans);border:2.5px solid #1f2340;box-shadow:0 8px 0 #1f2340,0 30px 70px rgba(15,23,42,.35)}
+.sn-dlg h2{font:400 1.5rem/1.15 var(--serif);margin:6px 0 6px}
+.sn-dlg .sn-blatt.gross{width:78px;height:96px;margin:4px auto 14px}
+.sn-dlg .sn-blatt.gross::before{left:12px;right:12px;top:14px;height:40px;background:repeating-linear-gradient(to bottom,#b8cdf5 0 2px,transparent 2px 10px)}
+.sn-dlg .sn-blatt.gross span{font-size:1.3rem;bottom:10px}
+.sn-dlg .lz-dlg-knoepfe.gross .btn{min-height:64px;font:600 1.15rem var(--sans);flex-direction:column;gap:2px}
+.sn-dlg .lz-dlg-knoepfe.gross .btn span{font-size:1.4rem;line-height:1}
+.sn-dlg .btn{border-radius:14px}
+.sn-dlg .btn:not(.ghost){background:var(--coral);color:#fff;box-shadow:0 4px 0 var(--coral-d)}
+.sn-dlg .btn.ghost{background:var(--surface);color:var(--ink);border:2px solid #1f2340;box-shadow:0 4px 0 #1f2340}
+.sn-reiter{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:0 0 6px}
+.sn-reiter button{font:700 .85rem var(--sans);padding:5px 12px;border-radius:999px;border:2px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer}
+.sn-reiter button.an{border-color:#2f6fd6;background:#2f6fd6;color:#fff}
+/* Lösungsfeld wie auf dem Blatt: blauer Kasten mit beschrifteten Kästchen */
+.sn-loesung{display:grid;gap:10px;text-align:left;margin:12px 0 4px;padding:14px;border:2.5px dashed #2f6fd6;border-radius:16px;background:color-mix(in srgb,#2f6fd6 6%,var(--surface))}
+.sn-loesung label{display:flex;flex-direction:column;gap:4px;font:600 .9rem var(--sans);color:var(--ink)}
+.sn-loesung input{font:600 1.35rem var(--mono);padding:10px 14px;border:2px solid #1f2340;border-radius:12px;text-transform:uppercase;letter-spacing:.08em;background:var(--surface);color:var(--ink);width:100%}
+.sn-loesung input::placeholder{color:var(--sn-grau,#c8c3d8);opacity:.6}
+.sn-loesung input:focus{outline:4px solid color-mix(in srgb,var(--sun) 70%,transparent);outline-offset:0}
+.sn-dlg .lz-dlg-knoepfe{margin-top:16px}
+.sn-dlg.geschafft{text-align:center}.sn-dlg.geschafft .sn-blatt{animation:sn-hops .6s ease-out}
+@keyframes sn-hops{40%{transform:rotate(4deg) scale(1.15)}}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .sn-dlg{border-color:#0b0d1c;box-shadow:0 8px 0 #0b0d1c,0 30px 70px rgba(0,0,0,.5)}:root:not([data-theme="light"]) .sn-dlg .btn.ghost,:root:not([data-theme="light"]) .sn-loesung input{border-color:#5a5f88;box-shadow:none}}
+:root[data-theme="dark"] .sn-dlg .btn.ghost,:root[data-theme="dark"] .sn-loesung input{border-color:#5a5f88;box-shadow:none}
 </style>
 </head>
 <body>
@@ -3342,7 +3506,7 @@ body.kf-offen{overflow:hidden}
    Lehrkraft (#lehrer): Stände sehen, Vornamen zuordnen (nur lokal), Klassen von Hand öffnen/schließen.
    Neue Stunde = neue Datei in src/stationen/ (siehe README).
    ===================================================================== */
-const VERSION="ae481fe7e2";
+const VERSION="fcc48c3beb";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=q=>document.querySelector(q);
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -4147,7 +4311,6 @@ function anmeldeErgebnis(klasse,tier,r,nochmal){
 /* Aufwärmen: kleines Spiel zu Stundenbeginn, immer offen, ohne Note */
 /* Vorschau: neue Fassungen, die erst später gelten */
 const kommendeStationen=()=>"";   // seit 05.12.2026 keine „Neu ab …“-Liste mehr: neue Fassungen ersetzen die alten
-const aufwaermKarte=()=>{const r=spielRekord("aufwaermen");return STATIONEN.some(x=>x.id==="aufwaermen")?`<button class="aufwaerm-karte" data-sp="aufwaermen"><span class="aw-flamme">🔥</span><span><b>Aufwärmen</b><small>90 Sekunden Blitz-Fragen${r!=null?` · Rekord ⭐ ${r}`:""}</small></span><em>Los ›</em></button>`:""};
 function seiteStart(){
   const s=meineStaende(),pfad=PFAD(),fertig=pfad.filter(x=>!unfertig(s[x.id])).length;
   const n=sterne(),[,,rName]=rang(n),nr=naechsterRang(n);
@@ -4156,37 +4319,62 @@ function seiteStart(){
   const akt=offenUnfertig[offenUnfertig.length-1]||pfad.find(x=>unfertig(s[x.id])&&status(x)!=="vorbei");
   const nachholen=offenUnfertig.filter(x=>x!==akt);
   const stAkt=akt?status(akt):null,spOffen=spielplatzOffen();
-  const spielListe=`<div class="spiele">${SPIELE().map(x=>`<button class="spiel" data-sp="${x.id}">${pix(x.id,24)}<b>${esc(x.titel)}</b>${spielRekord(x.id)!=null?`<span class="rek" title="Dein Rekord">★ ${spielRekord(x.id)}</span>`:""}</button>`).join("")}</div>`;
-  /* Oben steht genau eine Sache: die Station von heute – oder, wenn sie geschafft ist, der Spielplatz als Belohnung */
-  const heute=VS?"":!akt?`<div class="heute-karte">${pix("pixel",56,"blau")}<div><p class="eyebrow">Alles geschafft</p><h2>Du hast alle ${pfad.length} Stationen geschafft.</h2><p class="muted">Starke Leistung. Der Spielplatz gehört dir.</p></div></div>`
-    :stAkt==="schluss"?`<div class="heute-karte">${pix(akt.id,56)}<div><p class="eyebrow">Gleich ist Schluss</p><h2>Die Stunde ist gleich vorbei.</h2><p class="muted">Dein Stand ist gespeichert. Gut gemacht für heute!</p></div></div>`
-    :stAkt==="morgen"&&!heuteFertig().length?`<div class="heute-karte">${pix(akt.id,56)}<div><p class="eyebrow">Gleich geht es weiter</p><h2>Deine nächste Station ist noch zu.</h2><p class="muted">„${esc(akt.titel)}“ öffnet bald. Wenn du willst, kannst du eine fertige Station unten im Lernpfad verbessern.</p></div></div>`
-    :stAkt==="morgen"?`<div class="heute-karte">${pix(akt.id,56)}<div><p class="eyebrow">Für heute fertig</p><h2>Deine Station ist geschafft.</h2><p class="muted">${false?"":plusHeute()?kartenHinweis():stoppZeit()?"Die Stunde ist gleich vorbei.":"Für den Spielplatz brauchst du ein +. Du kannst deine Station verbessern: Tippe sie unten im Lernpfad an."} Nächste Stunde geht es weiter mit „${esc(akt.titel)}“</p></div></div>`
-    :`<button class="heute-karte" data-id="${akt.id}">${pix(akt.id,56,"blau")}<div><p class="eyebrow">${s[akt.id]?"Hier machst du weiter":"Deine Station heute"}</p><h2>${esc(akt.titel)}</h2><p class="muted">${esc(akt.kurz)}</p></div><span class="btn">${s[akt.id]?"Weitermachen":"Anfangen"}</span></button>`;
-  const nachholBox=VS||!nachholen.length?"":`<div class="nachholen"><b>Wieder offen</b> <span class="muted small">Deine Lehrkraft hat diese Station noch einmal geöffnet.</span><div class="nh-liste">${nachholen.map(x=>`<button class="nh" data-id="${x.id}">${pix(x.id,20)}<span>${pfad.indexOf(x)+1}. ${esc(x.titel)}</span>${s[x.id]?`<small>angefangen</small>`:""}</button>`).join("")}</div></div>`;
-  const spielplatz=VS?`<h2 style="margin:28px 0 6px">Spielplatz</h2><p class="muted">Bonus-Spiele ohne Note. Kinder sehen sie erst, wenn die Station von heute geschafft ist.</p><div class="spielplatz">${spielListe}</div>`
-    :spOffen?`<div class="spielplatz"><h2>Spielplatz</h2><p class="muted">Spielen, wenn deine Lehrkraft es erlaubt. Hier gibt es keine Note.</p>${spielListe}</div>`:"";
-  let kap="";
-  const liste=pfad.map((x,i)=>{const p=s[x.id],stt=status(x);
-    const kopf=x.kapitel!==kap?(kap=x.kapitel,`<li class="kap">${KAPITEL_NAME[x.kapitel]||""}</li>`):"";
-    const bw=p?.fertig&&!p.gestoppt?bewertung(x,p):null,z=bw?.z;
-    const rechts=stt==="fertig"?`<span class="stand">${bw.stern?"⭐ ":""}${bw.note}</span><span class="stempel-k" title="Note ${z}">${z}</span>`
-      :stt==="offen"?`<span class="stand">${VS?"":!inWoche(regelVon(sitzung?.klasse),i)?(p?"angefangen":"extra offen"):p?"angefangen":"diese Woche dran"}</span>`
-      :stt==="vorbei"?`<span class="stand muted">${p?"Woche vorbei":"–"}</span>`:stt==="schluss"?`<span class="stand">nächste Stunde</span>`:stt==="morgen"?`<span class="stand muted">kommt noch</span>`:"";
-    return`${kopf}<li><button class="pfad ${stt}" data-id="${x.id}"><span class="nr">${i+1}</span>${pix(x.id,28)}<span class="ptitel"><b>${esc(x.titel)}</b><small>${esc(x.kurz)}</small></span>${rechts}</button></li>`}).join("");
-  $("#app").innerHTML=kopf()+`
-  ${VS?`<div class="plate"><h1>Alle Stationen ansehen</h1><p>So sehen die Kinder ihren Lernpfad. In der Vorschau ist alles offen, und du kannst jeden Teil frei anklicken. Nichts wird gespeichert.</p><button class="btn ghost" id="vreset">Vorschau zurücksetzen</button></div>`
-    :`<div class="gruss"><span>Hallo <b>${ich()}</b></span><span><b>${n}</b> Punkte, <b>${fertig}</b> von ${pfad.length} Stationen, Rang <b>${rName}</b></span></div>`}
-  ${aufwaermKarte()}
-  ${heute}
-  ${nachholBox}
-  ${VS?"":spielplatz}
-  ${lernBlock()}
-  <h2 style="margin:8px 0 0">${VS?"Lernpfad":"Dein Lernpfad"}</h2>
-  <ol class="lernpfad">${liste}</ol>
-  ${VS?kommendeStationen():""}
-  ${VS?spielplatz:spOffen||!akt||plusHeute()||stoppZeit()?"":`<p class="spielplatz zu-hinweis">Der Spielplatz öffnet sich am Ende der Stunde, wenn du deine Station von heute mit einem + schaffst.</p>`}
-  <p class="muted small" style="margin-top:22px">Version ${VERSION}</p>`;
+  /* Startseite im Laptop-Look (06.12.2026, Talib: Aufwärmen passte nicht, Lernzeit-Feld verwirrte, „viel schöner, viel effektiver“).
+     Alles auf einen Bildschirm (1366×657): links die Mission von heute + der Weg durch alle Stationen, rechts drei Karten
+     (Lernzeit, Aufwärmen, Spielplatz). Abgegeben wird die Lernzeit nur noch im Fenster (lernFenster), nicht mehr auf der Seite. */
+  const t=VS?{emoji:"🧑‍🏫",name:"Lehrkraft"}:tierInfo(sitzung.tier),[,rEmo]=rang(n);
+  const rangBar=nr?Math.round((n-rang(n)[0])/(nr[0]-rang(n)[0])*100):100;
+  const pAkt=akt?s[akt.id]:null,dAkt=akt?defVon(akt,pAkt):null,teile=dAkt?dAkt.schritte.length:0,gemacht=pAkt?Object.keys(pAkt.punkte||{}).length:0;
+  const heroText=!akt?["Alles geschafft",`Du hast alle ${pfad.length} Stationen geschafft!`,"Starke Leistung. Der Spielplatz gehört dir."]
+    :stAkt==="schluss"?["Gleich ist Schluss","Die Stunde ist gleich vorbei.","Dein Stand ist gespeichert. Gut gemacht für heute!"]
+    :stAkt==="morgen"&&!heuteFertig().length?["Gleich geht es weiter","Deine Station ist noch zu.",`„${akt.titel}“ öffnet bald. Du kannst eine fertige Station unten verbessern.`]
+    :stAkt==="morgen"?["Für heute fertig","Deine Station ist geschafft!",(plusHeute()?kartenHinweis().replace("im Lernpfad","im Weg"):"Du kannst deine Station unten im Weg verbessern.")+` Nächstes Mal: „${akt.titel}“.`]
+    :null;
+  const blase=VS?"So sieht die Startseite für Kinder aus.":!akt?"Wow, alles geschafft!":heroText?"Gut gemacht!":pAkt?`Weiter geht's, ${esc(t.name)}!`:`Hallo ${esc(t.name)}! Bereit?`;
+  const hero=`<section class="sn-hero${heroText?" ruhig":""}"${heroText?"":` data-id="${akt.id}"`}>
+    <div class="sn-figur" aria-hidden="true"><span class="sn-blase">${blase}</span><span class="sn-tier">${t.emoji}</span></div>
+    <div class="sn-mission">
+      ${heroText?`<p class="sn-eyebrow">${heroText[0]}</p><h1>${esc(heroText[1])}</h1><p class="sn-kurz">${esc(heroText[2]).replace(/^$/,"")}</p>`
+      :`<p class="sn-eyebrow">${pAkt?"Hier machst du weiter":"Deine Mission heute"}</p>
+      <h1><span class="sn-pix">${pix(akt.id,34)}</span>${esc(akt.titel)}</h1><p class="sn-kurz">${esc(akt.kurz)}</p>
+      <div class="sn-los"><button class="btn sn-start">${pAkt?"Weitermachen":"Los geht's"}<span aria-hidden="true">›</span></button>
+      ${pAkt&&!VS?`<span class="sn-teile"><i style="width:${Math.round(gemacht/teile*100)}%"></i></span><span class="sn-teile-t">${gemacht} von ${teile} Teilen</span>`:""}</div>`}
+      ${nachholen.length?`<div class="sn-nach"><b>Wieder offen:</b> ${nachholen.map(x=>`<button class="sn-chip" data-id="${x.id}">${pix(x.id,16)}${pfad.indexOf(x)+1}. ${esc(x.titel)}</button>`).join("")}</div>`:""}
+    </div></section>`;
+  const KF={fit:"#2f9bd6",netz:"#f2643b",daten:"#8a5bd6",algo:"#19b48f",ki:"#e0a21b",ich:"#e0508a"};
+  const weg=`<section class="sn-weg"><div class="sn-weg-kopf"><h2>${VS?"Lernpfad":"Dein Weg"}</h2><span>${fertig} von ${pfad.length} geschafft</span></div>
+    <ol class="sn-knoten">${pfad.map((x,i)=>{const p=s[x.id],stt=status(x),bw=p?.fertig&&!p.gestoppt?bewertung(x,p):null;
+      const hier=x===akt&&!heroText;
+      const tip=stt==="fertig"?`Note ${bw.z}${bw.stern?" ⭐":""}`:stt==="offen"?(p?"angefangen":"offen"):stt==="vorbei"?(p?"Woche vorbei":"vorbei"):stt==="schluss"?"nächste Stunde":"kommt noch";
+      return`<li style="--kf:${KF[x.kapitel]||"#2f9bd6"}"><button class="sn-k ${stt}${hier?" hier":""}" data-id="${x.id}" title="${i+1}. ${esc(x.titel)}: ${tip}">
+        <span class="sn-kreis">${pix(x.id,26)}${bw?`<b class="sn-note ${zeichenKlasse(bw.z)}">${bw.z}</b>`:""}<em>${i+1}</em></span>
+        <small>${esc(x.titel)}</small></button></li>`}).join("")}</ol></section>`;
+  const lzP=lernStand().karten||{},lzNrs=Object.keys(LERNZEIT).sort().filter(lzOffen),lzOffenNrs=lzNrs.filter(x=>!lzP[x]?.am),lzFertig=lzNrs.filter(x=>lzP[x]?.am);
+  const lzNeu=lzOffenNrs[lzOffenNrs.length-1];
+  const lzKarte=`<section class="sn-karte sn-lz${lzOffenNrs.length?"":" fertig"}">
+    <div class="sn-blatt" aria-hidden="true"><span>${lzNeu||lzFertig[lzFertig.length-1]||"–"}</span>${lzOffenNrs.length?"":`<i>✓</i>`}</div>
+    <div class="sn-k-text"><h3>Lernzeit-Karte</h3>
+      ${lzOffenNrs.length?`<p>${lzOffenNrs.length>1?`<b>${lzOffenNrs.length} Karten</b> noch nicht abgegeben`:`Karte <b>${lzNeu}</b> · ${esc(LERNZEIT[lzNeu].titel)}`}</p>
+      <button class="btn sn-klein" id="lzauf">Lösung eintippen</button>`
+      :`<p>${lzFertig.length?`Alles abgegeben. Super!`:"Gerade gibt es keine Karte."}</p>`}
+      ${lzFertig.length?`<p class="sn-chips">${lzFertig.slice(-6).map(x=>`<span>${x} ✓</span>`).join("")}</p>`:""}
+    </div></section>`;
+  const rek=spielRekord("aufwaermen");
+  const warm=STATIONEN.some(x=>x.id==="aufwaermen")?`<button class="sn-karte sn-warm" data-sp="aufwaermen"><span class="sn-flamme" aria-hidden="true">🔥</span>
+    <span class="sn-k-text"><h3>Aufwärmen</h3><p>90 Sekunden Blitz-Fragen${rek!=null?` · Rekord ⭐ ${rek}`:""}</p></span><span class="sn-pfeil" aria-hidden="true">›</span></button>`:"";
+  const spiele=`<section class="sn-karte sn-spiele"><div class="sn-k-kopf"><h3>Spielplatz</h3><span>ohne Note</span></div>
+    <div class="sn-spiel-grid">${SPIELE().map(x=>`<button class="sn-spiel" data-sp="${x.id}" title="${esc(x.titel)}${spielRekord(x.id)!=null?` · Rekord ${spielRekord(x.id)}`:""}">${pix(x.id,22)}<small>${esc(x.titel)}</small></button>`).join("")}</div></section>`;
+  document.body.classList.add("agent","sn");aufraeumListe.push(()=>document.body.classList.remove("agent","sn"));
+  $("#app").innerHTML=`<header class="sn-top noprint"><div class="brand">${LOGO}<span>Informatik 5</span></div>
+    <div class="sn-stats">${VS?`<span class="sn-pill">Vorschau für Lehrkräfte</span><button class="sn-pill knopf" id="vreset">Vorschau zurücksetzen</button><a class="sn-pill knopf" href="#lehrer">Zur Lehrer-Ansicht</a>`
+      :`<span class="sn-pill" title="Deine Punkte"><b>⭐ ${n}</b> Punkte</span>
+      <span class="sn-pill sn-rang" title="${nr?`Noch ${nr[0]-n} Punkte bis ${nr[2]}`:"Höchster Rang"}">${rEmo} <b>${rName}</b><i><u style="width:${rangBar}%"></u></i></span>
+      <span class="sn-pill sn-ich">${t.emoji} <b>${esc(t.name)}</b> · ${esc(sitzung.klasse)}</span><button class="sn-pill knopf" id="raus">Abmelden</button>`}</div></header>
+  <div class="sn-raster">
+    <div class="sn-links">${hero}${weg}</div>
+    <div class="sn-rechts">${VS?"":lzKarte}${warm}${spiele}</div>
+  </div>
+  <p class="sn-version">Version ${VERSION}</p>`;
   if(!VS&&!spOffen&&plusHeute()){const t=setInterval(()=>{if(spielplatzOffen()){clearInterval(t);toast("Der Spielplatz ist jetzt offen.");render()}},20000);aufraeumListe.push(()=>clearInterval(t))}
   kopfAktiv();
   document.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{const x=STATIONEN.find(y=>y.id===b.dataset.id),stt=status(x);
@@ -4197,56 +4385,47 @@ function seiteStart(){
     location.hash=basis()+"s/"+x.id});
   document.querySelectorAll("[data-sp]").forEach(b=>b.onclick=()=>location.hash=basis()+"s/"+b.dataset.sp);
   if($("#vreset"))$("#vreset").onclick=()=>{vStaende={};laufend=null;vLern={karten:{}};seiteStart();toast("Vorschau zurückgesetzt")};
-  lernBinden();
+  if($("#lzauf"))$("#lzauf").onclick=()=>lernFenster(true);
   if(!VS&&ssGet("if5-lz-erinnern")){ssDel("if5-lz-erinnern");lernErinnern()}
 }
-/* Nach dem Anmelden: freundlich an die Lernzeit-Karte erinnern – nur wenn eine offene Karte noch nicht abgegeben ist.
-   Einmal pro Anmeldung. „Hab ich nicht dabei“ schließt; abgeben geht weiter unten auf der Seite. */
+/* Nach dem Anmelden: freundlich nach der Lernzeit-Karte fragen – nur wenn eine offene Karte noch nicht abgegeben ist. Einmal pro Anmeldung. */
 function lernErinnern(){
-  const p=lernStand().karten||{},offen=Object.keys(LERNZEIT).sort().filter(lzOffen).filter(n=>!p[n]?.am).reverse();
-  if(!offen.length||stoppZeit())return;
-  let nr=offen[0];const dlg=document.createElement("dialog");dlg.className="lz-dlg";document.body.append(dlg);
-  const zeigen=()=>{dlg.innerHTML=`<div class="lz-dlg-bild" aria-hidden="true"><span>${nr}</span></div>
-    <h2>Hast du deine Lernzeit-Karte dabei?</h2>
-    <p class="muted">Tippe ein, was in deinem Lösungsfeld steht. Das dauert nur eine Minute.</p>
-    ${offen.length>1?`<label class="lz-dlg-wahl">Karte <select id="dlzk">${offen.map(n=>`<option value="${n}" ${n===nr?"selected":""}>${n} · ${esc(LERNZEIT[n].titel)}</option>`).join("")}</select></label>`:`<p class="lz-dlg-titel"><b>Karte ${nr}</b> · ${esc(LERNZEIT[nr].titel)}</p>`}
-    <div class="lz-dlg-felder">${lernFelder(nr).replace(/class="lzw/g,'class="dlzw')}</div>
+  const p=lernStand().karten||{};
+  if(!Object.keys(LERNZEIT).filter(lzOffen).some(n=>!p[n]?.am)||stoppZeit())return;
+  lernFenster(false)}
+/* Lernzeit-Fenster (06.12.2026 neu): Schritt 1 „Hast du Karte 04 gemacht?“ mit zwei großen Knöpfen,
+   Schritt 2 sieht aus wie das Lösungsfeld auf dem Blatt. Mehrere offene Karten: Nummern-Reiter statt Auswahlliste.
+   direkt=true (Knopf auf der Startseite): gleich Schritt 2. */
+function lernFenster(direkt){
+  const p=lernStand().karten||{},offen=Object.keys(LERNZEIT).sort().filter(lzOffen).filter(n=>!p[n]?.am);
+  if(!offen.length)return;
+  let nr=offen[offen.length-1];
+  const dlg=document.createElement("dialog");dlg.className="lz-dlg sn-dlg";document.body.append(dlg);
+  const zu=()=>{dlg.close();dlg.remove()};
+  const blatt=(x,haken)=>`<div class="sn-blatt gross" aria-hidden="true"><span>${x}</span>${haken?"<i>✓</i>":""}</div>`;
+  const frage=()=>{dlg.innerHTML=`${blatt(nr)}
+    <h2>Hast du deine Lernzeit-Karte ${nr} gemacht?</h2>
+    <p class="muted">„${esc(LERNZEIT[nr].titel)}“${offen.length>1?` · und ${offen.length-1} ältere Karte${offen.length>2?"n":""}`:""}</p>
+    <div class="lz-dlg-knoepfe gross"><button class="btn ghost" id="dlznein"><span aria-hidden="true">🙈</span>Noch nicht</button><button class="btn" id="dlzja"><span aria-hidden="true">✏️</span>Ja, eintippen</button></div>`;
+    $("#dlzja").onclick=eintippen;$("#dlznein").onclick=zu;setTimeout(()=>$("#dlzja")?.focus(),50)};
+  const eintippen=()=>{dlg.innerHTML=`${offen.length>1?`<div class="sn-reiter" role="tablist">${offen.map(x=>`<button role="tab" class="${x===nr?"an":""}" data-nr="${x}" aria-selected="${x===nr}">Karte ${x}</button>`).join("")}</div>`:""}
+    <h2>Karte ${nr} · ${esc(LERNZEIT[nr].titel)}</h2>
+    <p class="muted">Schau auf dein Blatt und tippe ab, was im <b>Lösungsfeld</b> steht.</p>
+    <div class="sn-loesung">${LERNZEIT[nr].f.map(([a,art],i)=>`<label><span>${art} aus ${a}</span><input type="text" class="dlzw${art==="Zahl"?" zahl":""}" data-i="${i}" ${art==="Zahl"?'inputmode="numeric" maxlength="6"':'maxlength="20"'} autocomplete="off" spellcheck="false"></label>`).join("")}</div>
     <div id="dlzm"></div>
-    <div class="lz-dlg-knoepfe"><button class="btn ghost" id="dlzspaeter">Hab ich nicht dabei</button><button class="btn" id="dlzab">Abgeben</button></div>`;
-    if($("#dlzk"))$("#dlzk").onchange=()=>{nr=$("#dlzk").value;zeigen()};
+    <div class="lz-dlg-knoepfe"><button class="btn ghost" id="dlzspaeter">Später</button><button class="btn" id="dlzab">Abgeben</button></div>`;
+    dlg.querySelectorAll("[data-nr]").forEach(b=>b.onclick=()=>{nr=b.dataset.nr;eintippen()});
     const los=()=>{const w=[...dlg.querySelectorAll(".dlzw")].map(x=>x.value),m=$("#dlzm");
       if(w.some(x=>!x.trim())){m.className="msg no";m.textContent=w.length===1?"Tippe deine Lösung ein.":"Füll alle Felder aus.";return}
-      const r=lernAbgeben(nr,w),e=(lernStand().karten||{})[nr]||{};
-      if(r==="ok"){dlg.close();dlg.remove();toast(`Super! Karte ${nr} ist abgegeben.`);seiteStart();return}
+      const r=lernAbgeben(nr,w);
+      if(r==="ok"){dlg.innerHTML=`${blatt(nr,true)}<h2>Super! Karte ${nr} ist abgegeben.</h2><p class="muted">Deine Lehrkraft sieht das jetzt.</p>`;dlg.classList.add("geschafft");
+        setTimeout(()=>{if(dlg.isConnected){zu();if(!location.hash.includes("s/"))seiteStart()}},1600);return}
       m.className="msg no";m.textContent=lzMeldung(r,w);};
     $("#dlzab").onclick=los;dlg.querySelectorAll(".dlzw").forEach(x=>x.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();los()}});
-    $("#dlzspaeter").onclick=()=>{dlg.close();dlg.remove()};
+    $("#dlzspaeter").onclick=zu;
     const f=dlg.querySelector(".dlzw");if(f)setTimeout(()=>f.focus(),50)};
-  dlg.addEventListener("cancel",()=>dlg.remove());zeigen();dlg.showModal()}
-function lernBlock(){
-  const p=lernStand().karten||{},nrs=Object.keys(LERNZEIT).sort().filter(lzOffen),offen=nrs.filter(n=>!p[n]?.am),fertig=nrs.filter(n=>p[n]?.am);
-  return`<div class="lz-block" id="lz">
-    <div class="lz-kopf"><div><h2 style="margin:0">Lernzeit-Karte abgeben</h2><p class="muted small" style="margin:2px 0 0">Hast du eine Karte fertig? Tippe ein, was in deinem Lösungsfeld steht.</p></div>
-      ${fertig.length?`<p class="lz-fertig small">Abgegeben: ${fertig.map(n=>`<span class="lz-chip">${n} ✓</span>`).join(" ")}</p>`:""}</div>
-    ${offen.length?`<div class="lz-form"><label>Karte <select id="lzk">${offen.map(n=>`<option value="${n}">${n} · ${esc(LERNZEIT[n].titel)}</option>`).join("")}</select></label>
-      <span id="lzf" class="lz-felder">${lernFelder(offen[0])}</span>
-      <button class="btn" id="lzab">Abgeben</button></div><div id="lzm"></div>`:`<p class="muted small" style="margin:8px 0 0">Alle Karten, die es gerade gibt, sind abgegeben.</p>`}
-  </div>`}
-/* Eingabefelder passend zur Karte: so viele wie im Lösungsfeld, beschriftet wie auf dem Blatt */
-const lernFelder=nr=>LERNZEIT[nr].f.map(([a,art],i)=>`<label>${art} aus ${a} <input type="text" class="lzw${art==="Zahl"?" zahl":""}" data-i="${i}" ${art==="Zahl"?'inputmode="numeric" maxlength="6"':'maxlength="20"'} autocomplete="off" spellcheck="false"></label>`).join("");
-function lernBinden(){
-  const b=$("#lzab");if(!b)return;
-  const binde=()=>document.querySelectorAll(".lzw").forEach(x=>x.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();los()}});
-  $("#lzk").onchange=()=>{$("#lzf").innerHTML=lernFelder($("#lzk").value);$("#lzm").className="";$("#lzm").textContent="";binde()};
-  const los=()=>{const nr=$("#lzk").value,w=[...document.querySelectorAll(".lzw")].map(x=>x.value),m=$("#lzm");
-    if(w.some(x=>!x.trim())){m.className="msg no";m.textContent=w.length===1?"Tippe deine Lösung ein.":"Füll alle Felder aus.";return}
-    const r=lernAbgeben(nr,w),e=(lernStand().karten||{})[nr]||{};
-    if(r==="ok"){toast(`Karte ${nr} abgegeben.`);seiteStart();return}
-    m.className="msg no";
-    m.textContent=lzMeldung(r,w);};
-  b.onclick=los;binde();
-}
-
+  dlg.addEventListener("cancel",()=>dlg.remove());
+  (direkt?eintippen:frage)();dlg.showModal()}
 function seiteStation(st){
   aufraeumen();
   const stt=status(st);
