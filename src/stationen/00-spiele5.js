@@ -12,7 +12,7 @@ function trickStempel({titel,punkte=10,merke,auftrag,runden:RUNDEN_,intro=false,
   const knopf=([i,t,f,bsp],k)=>`<button class="ts6-s" data-k="${k}" style="--f:${f}"><span>${i}</span><b>${t}</b><small>${bsp}</small></button>`;
   const zeichne=()=>{
     if(intro&&!d.gelesen){el.innerHTML=laptop(`<div class="kb-feld ts6"><div class="ts6-intro"><b>Betrüger haben 5 Tricks:</b>
-        <div class="ts6-liste">${FK_TRICKS.map(([i,t,f,bsp,warum])=>`<div class="ts6-erkl" style="--f:${f}"><span>${i}</span><div><b>${t}</b><small>${bsp} ${warum}</small></div></div>`).join("")}</div>
+        <div class="ts6-liste">${FK_TRICKS.map(([i,t,f,bsp,warum])=>`<div class="ts6-erkl" style="--f:${f}"><span>${i}</span><div><b>${t}</b><small class="ts6-zitat">${bsp}</small></div></div>`).join("")}</div>
         <button class="btn" id="tslos">Verstanden – los geht's!</button></div></div>`,{leiste:"Trick-Stempel"});
       el.querySelector("#tslos").onclick=()=>{d.gelesen=true;ctx.speichern();zeichne()};return}
     const [text,von,ico]=runden[d.r]||[];

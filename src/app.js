@@ -304,7 +304,7 @@ let vLern={karten:{}};
 const lernStand=()=>VS||!sitzung?vLern:(staende.lernzeit=staende.lernzeit||{karten:{}});
 /* Rückmeldung bei falscher Abgabe: nie gesperrt; ab LZ_HILFE Versuchen Hinweis auf die Lehrkraft */
 const lzMeldung=(r,w)=>{const a=w.length===1?"Das stimmt noch nicht.":"Mindestens eine Lösung stimmt noch nicht.";
-  return r==="hilfe"?`${a} Du hast es schon oft probiert. Heb die Hand und ruf deine Lehrkraft, dann schaut ihr zusammen auf deine Karte.`
+  return r==="hilfe"?`${a} Du hast es schon oft probiert. Heb die Hand und ruf Herrn Gündoğdu, dann schaut ihr zusammen auf deine Karte.`
     :`${a} Schau noch mal auf deine Karte und probier es wieder.`};
 function lernAbgeben(nr,woerter){
   if(!lzOffen(nr))return"zu";
@@ -570,7 +570,7 @@ function lernFenster(direkt){
     const los=()=>{const w=[...dlg.querySelectorAll(".dlzw")].map(x=>x.value),m=$("#dlzm");
       if(w.some(x=>!x.trim())){m.className="msg no";m.textContent=w.length===1?"Tippe deine Lösung ein.":"Füll alle Felder aus.";return}
       const r=lernAbgeben(nr,w);
-      if(r==="ok"){dlg.innerHTML=`${blatt(nr,true)}<h2>Super! Karte ${nr} ist abgegeben.</h2><p class="muted">Deine Lehrkraft sieht das jetzt.</p>`;dlg.classList.add("geschafft");
+      if(r==="ok"){dlg.innerHTML=`${blatt(nr,true)}<h2>Super! Karte ${nr} ist abgegeben.</h2><p class="muted">Herr Gündoğdu sieht das jetzt.</p>`;dlg.classList.add("geschafft");
         setTimeout(()=>{if(dlg.isConnected){zu();if(!location.hash.includes("s/"))seiteStart()}},1600);return}
       m.className="msg no";m.textContent=lzMeldung(r,w);};
     $("#dlzab").onclick=los;dlg.querySelectorAll(".dlzw").forEach(x=>x.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();los()}});
