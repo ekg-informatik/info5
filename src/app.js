@@ -434,7 +434,7 @@ const pix=(id,px=28,kl="")=>{const m=PIX[id]||PIX[String(id).replace(/27$/,"")]|
 const LOGO=pix("logo",26,"blau");
 /* Was Informatik 5 und 7 in der gemeinsamen Datei src/welt.js unterscheidet */
 const APP={name:"Informatik 5",pre:"if5",klasse:"Klasse",tier:"Tier",tiere:"Tiere",einTier:"ein Tier",welches:"Welches Tier bist du?",deins:"dein Tier",deinsG:"Dein Tier",maskottchen:"🦊",
-  bild:(n,px=48)=>`<span class="w-emo" style="font-size:${Math.round(px*.84)}px">${tierInfo(n).emoji}</span>`,
+  bild:(n,px=48)=>(typeof figurBild==="function"&&figurBild(n,px))||`<span class="w-emo" style="font-size:${Math.round(px*.84)}px">${tierInfo(n).emoji}</span>`,
   schueler:()=>APP_WURZEL,id:(st,p)=>echteId(st,p),nr:(st,i)=>i+1};
 const ich=()=>{if(VS)return"Lehrkraft";const t=tierInfo(sitzung.tier);return`${t.emoji} ${esc(t.name)}`};
 const kopf=()=>`<div class="top noprint"><div class="brand">${LOGO}<span>Informatik 5</span></div>${VS?`<div class="row"><span class="who">Vorschau für Lehrkräfte</span><a class="link" href="#lehrer">Zur Lehrer-Ansicht</a></div>`:sitzung?`<div class="row"><span class="who">${ich()}, ${esc(sitzung.klasse)}</span><button class="link" id="raus">Abmelden</button></div>`:""}</div>`;
@@ -463,6 +463,7 @@ const datumHeute=()=>new Date().toLocaleDateString("de-DE",{weekday:"long",day:"
 /* Vorschau: neue Fassungen, die erst später gelten */
 const kommendeStationen=()=>"";   // seit 05.12.2026 keine „Neu ab …“-Liste mehr: neue Fassungen ersetzen die alten
 function seiteStart(){
+  if(VS)return vorschauStart(()=>{vStaende={};laufend=null;vLern={karten:{}};seiteStart()});
   const s=meineStaende(),pfad=PFAD(),fertig=pfad.filter(x=>!unfertig(s[x.id])).length;
   const n=sterne(),[,,rName]=rang(n),nr=naechsterRang(n);
   /* Oben steht die Station der Woche: die neueste offene, noch nicht fertige Station. Ältere offene, nicht fertige = Nachholen. */
@@ -483,7 +484,7 @@ function seiteStart(){
     :null;
   const blase=VS?"So sieht die Startseite für Kinder aus.":!akt?"Wow, alles geschafft!":heroText?"Gut gemacht!":pAkt?`Weiter geht's, ${esc(t.name)}!`:`Hallo ${esc(t.name)}! Bereit?`;
   const hero=`<section class="sn-hero${heroText?" ruhig":""}"${heroText?"":` data-id="${akt.id}"`}>
-    <div class="sn-figur" aria-hidden="true"><span class="sn-blase">${blase}</span><span class="sn-tier">${t.emoji}</span></div>
+    <div class="sn-figur" aria-hidden="true"><span class="sn-blase">${blase}</span><span class="sn-tier sn-fig">${APP.bild(sitzung.tier,104)}</span></div>
     <div class="sn-mission">
       ${heroText?`<p class="sn-eyebrow">${heroText[0]}</p><h1>${esc(heroText[1])}</h1><p class="sn-kurz">${esc(heroText[2]).replace(/^$/,"")}</p>`
       :`<p class="sn-eyebrow">${pAkt?"Hier machst du weiter":"Deine Mission heute"}</p>
@@ -521,7 +522,7 @@ function seiteStart(){
     <div class="sn-stats">${VS?`<span class="sn-pill">Vorschau für Lehrkräfte</span><button class="sn-pill knopf" id="vreset">Vorschau zurücksetzen</button><a class="sn-pill knopf" href="#lehrer">Zur Lehrer-Ansicht</a>`
       :`<span class="sn-pill" title="Deine Punkte"><b>⭐ ${n}</b> Punkte</span>
       <span class="sn-pill sn-rang" title="${nr?`Noch ${nr[0]-n} Punkte bis ${nr[2]}`:"Höchster Rang"}">${rEmo} <b>${rName}</b><i><u style="width:${rangBar}%"></u></i></span>
-      <span class="sn-pill sn-ich">${t.emoji} <b>${esc(t.name)}</b> · ${esc(sitzung.klasse)}</span><button class="sn-pill knopf" id="raus">Abmelden</button>`}</div></header>
+      <span class="sn-pill sn-ich"><span class="w-mini">${APP.bild(sitzung.tier,24)}</span> <b>${esc(t.name)}</b> · ${esc(sitzung.klasse)}</span><button class="sn-pill knopf" id="raus">Abmelden</button>`}</div></header>
   <div class="sn-raster">
     <div class="sn-links">${hero}${weg}</div>
     <div class="sn-rechts">${VS?"":lzKarte}${warm}${spiele}</div>
