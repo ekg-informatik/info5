@@ -463,7 +463,6 @@ const datumHeute=()=>new Date().toLocaleDateString("de-DE",{weekday:"long",day:"
 /* Vorschau: neue Fassungen, die erst später gelten */
 const kommendeStationen=()=>"";   // seit 05.12.2026 keine „Neu ab …“-Liste mehr: neue Fassungen ersetzen die alten
 function seiteStart(){
-  if(VS)return vorschauStart(()=>{vStaende={};laufend=null;vLern={karten:{}};seiteStart()});
   const s=meineStaende(),pfad=PFAD(),fertig=pfad.filter(x=>!unfertig(s[x.id])).length;
   const n=sterne(),[,,rName]=rang(n),nr=naechsterRang(n);
   /* Oben steht die Station der Woche: die neueste offene, noch nicht fertige Station. Ältere offene, nicht fertige = Nachholen. */
@@ -484,7 +483,7 @@ function seiteStart(){
     :null;
   const blase=VS?"So sieht die Startseite für Kinder aus.":!akt?"Wow, alles geschafft!":heroText?"Gut gemacht!":pAkt?`Weiter geht's, ${esc(t.name)}!`:`Hallo ${esc(t.name)}! Bereit?`;
   const hero=`<section class="sn-hero${heroText?" ruhig":""}"${heroText?"":` data-id="${akt.id}"`}>
-    <div class="sn-figur" aria-hidden="true"><span class="sn-blase">${blase}</span><span class="sn-tier sn-fig">${APP.bild(sitzung.tier,104)}</span></div>
+    <div class="sn-figur" aria-hidden="true"><span class="sn-blase">${blase}</span>${VS?`<span class="sn-tier">${t.emoji}</span>`:`<span class="sn-tier sn-fig">${APP.bild(sitzung.tier,104)}</span>`}</div>
     <div class="sn-mission">
       ${heroText?`<p class="sn-eyebrow">${heroText[0]}</p><h1>${esc(heroText[1])}</h1><p class="sn-kurz">${esc(heroText[2]).replace(/^$/,"")}</p>`
       :`<p class="sn-eyebrow">${pAkt?"Hier machst du weiter":"Deine Mission heute"}</p>
