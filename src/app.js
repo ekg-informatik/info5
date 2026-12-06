@@ -719,7 +719,8 @@ function seiteStation(st){
         if(AG)agentGeschafft(p,sch.auftrag?sch.merke:"");else if(p>0)toast(`Geschafft, +${p} Punkte`);
         $(".pts").textContent=`${summe(prog)} Punkte`;
         $(".steps").children[i].className="ok";
-        if(!frei)setTimeout(()=>{if(!sperre)autoWeiter()},0)}   // Teil von selbst gelöst (nicht über „Weiter“): gleich automatisch weiter
+        if(!frei)setTimeout(()=>{if(!sperre)autoWeiter()},0);
+        if(typeof kampfTeilGeschafft==="function")kampfTeilGeschafft()}   // Zufallskampf möglich (kampf.js)   // Teil von selbst gelöst (nicht über „Weiter“): gleich automatisch weiter
       ctx.geloest=true},
     pruefer:null,   // Teil setzt hier eine Prüf-Funktion (true = richtig); „Weiter“ ruft sie auf
     loesung:null,   // Teil setzt hier eine Funktion, die die Lösung zeigt (Lehrer-Vorschau)
@@ -783,7 +784,7 @@ function seiteStation(st){
     let n=AG&&sch.auftrag&&sch.merke?7:5,t=null;
     w.classList.add("puls");if(!w.disabled)w.textContent=`${text} (${n})`;
     const k=weiterKarte(n,()=>{clearInterval(t);if(w.isConnected){w.textContent=text;w.click()}});aufraeumListe.push(()=>k.remove());
-    t=setInterval(()=>{if(!w.isConnected){k.remove();return clearInterval(t)}if(w.disabled)return;   // Lese-Pause läuft: erst danach zählen
+    t=setInterval(()=>{if(!w.isConnected){k.remove();return clearInterval(t)}if(w.disabled||(typeof kampfAktiv==="function"&&kampfAktiv()))return;   // Lese-Pause läuft: erst danach zählen
       n--;k.zahl(n);if(n<=0){clearInterval(t);w.textContent=text;w.click()}else w.textContent=`${text} (${n})`},1000);
     aufraeumListe.push(()=>clearInterval(t))}
   function lesePause(sek){const w=$("#weiter");if(!w)return;pause=Date.now()+sek*1000;const text=w.textContent.replace(/ \(\d+\)$/,"");w.dataset.text=text;w.disabled=true;
@@ -1129,6 +1130,7 @@ function lehrerZeigen(){
     <div class="row">${hand?`<button class="btn ghost" id="plan">Wieder nach Stundenplan</button>`:""}<button class="btn" id="frei">${offen?"Jetzt schließen":`Jetzt öffnen (${FREIGABE_MIN} Min.)`}</button></div>
   </div>
   ${stationenBox(kl)}
+  ${typeof kampfLehrerBox==="function"?kampfLehrerBox(kl):""}
   ${(()=>{const heute=new Date().toDateString(),zeilen=[];
     kinder.forEach(k=>{const t=tierInfo(k.tier),s=d.staende[k.id]||{};
       PFAD().forEach(st=>{const p=s[st.id];if(!p)return;
@@ -1180,6 +1182,7 @@ function lehrerZeigen(){
   $("#frei").onclick=()=>lAktion(()=>db.lFreigabe(kl,offen?{zu_bis:Date.now()+FREIGABE_MIN*60000}:{offen_bis:Date.now()+FREIGABE_MIN*60000}));
   if($("#plan"))$("#plan").onclick=()=>lAktion(()=>db.lFreigabe(kl,{}));
   stationenBoxAktiv(kl);
+  if(typeof kampfLehrerAktiv==="function")kampfLehrerAktiv(kl);
   $("#kneu").onclick=()=>klasseDialog(null);$("#kaendern").onclick=()=>klasseDialog(kl);
   document.querySelectorAll(".vn").forEach(i=>{i.oninput=()=>{const v=i.value.trim();if(v)namen[i.dataset.id]=v;else delete namen[i.dataset.id];namenMerken()};i.onchange=()=>lehrerZeigen()});
   document.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{const id=b.dataset.id,a=b.dataset.a;
