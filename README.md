@@ -21,7 +21,7 @@ Link für die Kinder: `ekg-informatik.github.io/info5/` – eine bestimmte Stati
 
 Lehrer-Ansicht: `ekg-informatik.github.io/info5/lehrer/` (auch als App auf dem Homebildschirm; `…/#lehrer` und `…/lehrer.html` leiten dorthin um (über `404.html`; keine `lehrer.html` neben dem Ordner `lehrer/` anlegen!))
 
-Maus-Mission ohne Anmeldung: `ekg-informatik.github.io/info5/mission/` (für Vertretungsstunden und Schnupper-Besuche). Gleiche App, von `build.py` in den Ordner `mission/` gebaut. Nur Station 1 und 2, Tier wählen statt Anmelden, nichts geht an die Datenbank, der Stand bleibt nur im Tab. „Neu starten“ für das nächste Kind.
+Maus-Mission (Schnupper-Spiel für Grundschul-Besuchstage, ohne Login): `ekg-informatik.github.io/info5/maus-mission/`. Unveränderte Kopie der index.html aus talib47/Maus-Mission, wird von build.py nicht angefasst.
 
 ## Bauen
 
