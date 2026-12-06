@@ -511,7 +511,7 @@ function seiteStart(){
       ${lzFertig.length?`<p class="sn-chips">${lzFertig.slice(-6).map(x=>`<span>${x} ✓</span>`).join("")}</p>`:""}
     </div></section>`;
   const rek=spielRekord("aufwaermen");
-  const warm=STATIONEN.some(x=>x.id==="aufwaermen")?`<button class="sn-karte sn-warm" data-sp="aufwaermen"><span class="sn-flamme" aria-hidden="true">🔥</span>
+  const warm=STATIONEN.some(x=>x.id==="aufwaermen")?`<button class="sn-karte sn-warm" data-sp="aufwaermen"><span class="sn-flamme sn-uhr" aria-hidden="true"><svg viewBox="0 0 40 40" width="38" height="38"><rect x="15.5" y="1.5" width="9" height="5" rx="1.5" fill="#ffc531" stroke="#1f2340" stroke-width="2"/><path d="M30 9.5l3-3" stroke="#1f2340" stroke-width="2.6" stroke-linecap="round"/><circle cx="20" cy="22.5" r="14" fill="#fff" stroke="#1f2340" stroke-width="2.6"/><path d="M8.5 22.5h2M29.5 22.5h2M20 11v2" stroke="#1f2340" stroke-width="1.8" stroke-linecap="round"/><path d="M22 12.5l-7.5 11.5h6l-2 9 8.5-12.5h-6z" fill="#ffc531" stroke="#1f2340" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
     <span class="sn-k-text"><h3>Aufwärmen</h3><p>90 Sekunden Blitz-Fragen${rek!=null?` · Rekord ⭐ ${rek}`:""}</p></span><span class="sn-pfeil" aria-hidden="true">›</span></button>`:"";
   const platzFrei=VS||!akt||stAkt==="morgen"||stAkt==="schluss";
   const spiele=`<section class="sn-karte sn-spiele"><div class="sn-k-kopf"><h3>Spielplatz</h3><span>${SPIELE().length%3===0&&typeof kampfPlatzKarte==="function"?kampfPlatzKarte(platzFrei,true):"ohne Note"}</span></div>
