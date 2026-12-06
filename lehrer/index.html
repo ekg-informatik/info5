@@ -3536,6 +3536,7 @@ body.kf-offen{overflow:hidden}
 .kpz-zelle .kpz{border-radius:12px;border:2px solid #1f2340;box-shadow:0 3px 0 #1f2340;height:100%}
 .kpz-zelle .kpz-knopf{padding:4px 10px;gap:8px;height:100%}.kpz-zelle .kpz-ic{font-size:22px}.kpz-zelle .kpz-txt b{font-size:16px}.kpz-zelle .kpz-txt small{font-size:11px}
 .kpz-zelle .kpz-figs .kf-port{width:22px;--g:22px}
+.kpz-mini{display:inline-block;border-radius:14px;overflow:hidden}.kpz-mini .kpz-knopf{padding:3px 10px;font:14px "Lilita One",sans-serif;border-radius:14px}
 /* ===== Startseite im Laptop-Look (06.12.2026) – nur wenn body.sn gesetzt ist (seiteStart in app.js) =====
    Talib: Aufwärmen passte nicht zum Rest, Lernzeit-Eingabefeld verwirrte. Ziel: gleiche Welt wie die Stationen (Pastell-Wand mit Punkten,
    Fredoka, Koralle für die Handlung), alles auf einem Bildschirm, auch 1366×657. Darunter (schmal) darf gescrollt werden. */
@@ -3714,7 +3715,7 @@ body.sn .btn.sn-klein{min-height:40px;padding:0 16px;margin-top:8px;font-size:1r
    Lehrkraft (#lehrer): Stände sehen, Vornamen zuordnen (nur lokal), Klassen von Hand öffnen/schließen.
    Neue Stunde = neue Datei in src/stationen/ (siehe README).
    ===================================================================== */
-const VERSION="025bf116db";
+const VERSION="7d162189a7";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=q=>document.querySelector(q);
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -4542,8 +4543,8 @@ function seiteStart(){
   const warm=STATIONEN.some(x=>x.id==="aufwaermen")?`<button class="sn-karte sn-warm" data-sp="aufwaermen"><span class="sn-flamme" aria-hidden="true">🔥</span>
     <span class="sn-k-text"><h3>Aufwärmen</h3><p>90 Sekunden Blitz-Fragen${rek!=null?` · Rekord ⭐ ${rek}`:""}</p></span><span class="sn-pfeil" aria-hidden="true">›</span></button>`:"";
   const platzFrei=VS||!akt||stAkt==="morgen"||stAkt==="schluss";
-  const spiele=`<section class="sn-karte sn-spiele"><div class="sn-k-kopf"><h3>Spielplatz</h3><span>ohne Note</span></div>
-    <div class="sn-spiel-grid">${SPIELE().map(x=>`<button class="sn-spiel" data-sp="${x.id}" title="${esc(x.titel)}${spielRekord(x.id)!=null?` · Rekord ${spielRekord(x.id)}`:""}">${pix(x.id,22)}<small>${esc(x.titel)}</small></button>`).join("")}${typeof kampfPlatzKarte==="function"?`<div class="kpz-zelle" style="grid-column:span ${3-SPIELE().length%3}">${kampfPlatzKarte(platzFrei)}</div>`:""}</div></section>`;
+  const spiele=`<section class="sn-karte sn-spiele"><div class="sn-k-kopf"><h3>Spielplatz</h3><span>${SPIELE().length%3===0&&typeof kampfPlatzKarte==="function"?kampfPlatzKarte(platzFrei,true):"ohne Note"}</span></div>
+    <div class="sn-spiel-grid">${SPIELE().map(x=>`<button class="sn-spiel" data-sp="${x.id}" title="${esc(x.titel)}${spielRekord(x.id)!=null?` · Rekord ${spielRekord(x.id)}`:""}">${pix(x.id,22)}<small>${esc(x.titel)}</small></button>`).join("")}${SPIELE().length%3!==0&&typeof kampfPlatzKarte==="function"?`<div class="kpz-zelle" style="grid-column:span ${3-SPIELE().length%3}">${kampfPlatzKarte(platzFrei)}</div>`:""}</div></section>`;
   document.body.classList.add("agent","sn");aufraeumListe.push(()=>document.body.classList.remove("agent","sn"));
   $("#app").innerHTML=`<header class="sn-top noprint"><div class="brand">${LOGO}<span>Informatik 5</span></div>
     <div class="sn-stats">${VS?`<span class="sn-pill">Vorschau für Lehrkräfte</span><button class="sn-pill knopf" id="vreset">Vorschau zurücksetzen</button><a class="sn-pill knopf" href="#lehrer">Zur Lehrer-Ansicht</a>`
@@ -12005,7 +12006,8 @@ KAMPF_SPIELE.lauf=api=>{
    Nur wer seinen Spielplatz offen hat (Station geschafft), erscheint in der Liste. Nur Figuren, keine Namen. */
 const PLATZ={an:null,liste:[],frageId:null,warteBis:0,fehlt:false,laeuft:false,timer:0,offen:false,dlg:null};
 const kampfDuelle=()=>Object.keys(KAMPF_ARTEN).filter(a=>a!=="boss");
-function kampfPlatzKarte(offen){
+function kampfPlatzKarte(offen,mini){
+  if(mini)return`<span class="kpz kpz-mini" id="kpz"><button class="kpz-knopf" id="kpz-auf" type="button" ${offen||VS?"":"disabled"}>⚔️ Herausfordern<small id="kpz-info" hidden></small><span id="kpz-figs" hidden></span></button></span>`;
   return`<section class="sn-karte kpz" id="kpz"><button class="kpz-knopf" id="kpz-auf" type="button" ${offen||VS?"":"disabled"}><span class="kpz-ic">⚔️</span>
     <span class="kpz-txt"><b>Herausfordern</b><small id="kpz-info">${VS?"Vorschau: gegen den COM":offen?"Wer ist gerade da?":"Erst nach deiner Station"}</small></span><span class="kpz-figs" id="kpz-figs"></span></button></section>`}
 function kampfPlatzAktiv(offen){

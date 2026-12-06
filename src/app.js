@@ -595,8 +595,8 @@ function seiteStart(){
   const warm=STATIONEN.some(x=>x.id==="aufwaermen")?`<button class="sn-karte sn-warm" data-sp="aufwaermen"><span class="sn-flamme" aria-hidden="true">🔥</span>
     <span class="sn-k-text"><h3>Aufwärmen</h3><p>90 Sekunden Blitz-Fragen${rek!=null?` · Rekord ⭐ ${rek}`:""}</p></span><span class="sn-pfeil" aria-hidden="true">›</span></button>`:"";
   const platzFrei=VS||!akt||stAkt==="morgen"||stAkt==="schluss";
-  const spiele=`<section class="sn-karte sn-spiele"><div class="sn-k-kopf"><h3>Spielplatz</h3><span>ohne Note</span></div>
-    <div class="sn-spiel-grid">${SPIELE().map(x=>`<button class="sn-spiel" data-sp="${x.id}" title="${esc(x.titel)}${spielRekord(x.id)!=null?` · Rekord ${spielRekord(x.id)}`:""}">${pix(x.id,22)}<small>${esc(x.titel)}</small></button>`).join("")}${typeof kampfPlatzKarte==="function"?`<div class="kpz-zelle" style="grid-column:span ${3-SPIELE().length%3}">${kampfPlatzKarte(platzFrei)}</div>`:""}</div></section>`;
+  const spiele=`<section class="sn-karte sn-spiele"><div class="sn-k-kopf"><h3>Spielplatz</h3><span>${SPIELE().length%3===0&&typeof kampfPlatzKarte==="function"?kampfPlatzKarte(platzFrei,true):"ohne Note"}</span></div>
+    <div class="sn-spiel-grid">${SPIELE().map(x=>`<button class="sn-spiel" data-sp="${x.id}" title="${esc(x.titel)}${spielRekord(x.id)!=null?` · Rekord ${spielRekord(x.id)}`:""}">${pix(x.id,22)}<small>${esc(x.titel)}</small></button>`).join("")}${SPIELE().length%3!==0&&typeof kampfPlatzKarte==="function"?`<div class="kpz-zelle" style="grid-column:span ${3-SPIELE().length%3}">${kampfPlatzKarte(platzFrei)}</div>`:""}</div></section>`;
   document.body.classList.add("agent","sn");aufraeumListe.push(()=>document.body.classList.remove("agent","sn"));
   $("#app").innerHTML=`<header class="sn-top noprint"><div class="brand">${LOGO}<span>Informatik 5</span></div>
     <div class="sn-stats">${VS?`<span class="sn-pill">Vorschau für Lehrkräfte</span><button class="sn-pill knopf" id="vreset">Vorschau zurücksetzen</button><a class="sn-pill knopf" href="#lehrer">Zur Lehrer-Ansicht</a>`
