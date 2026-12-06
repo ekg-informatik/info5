@@ -433,7 +433,7 @@ const pix=(id,px=28,kl="")=>{const m=PIX[id]||PIX[String(id).replace(/27$/,"")]|
   return`<svg class="pix ${kl}" width="${px}" height="${px}" viewBox="0 0 7 7" aria-hidden="true" shape-rendering="crispEdges">${m.map((r,y)=>[...r].map((c,x)=>c==="1"?`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="currentColor"/>`:"").join("")).join("")}</svg>`};
 const LOGO=pix("logo",26,"blau");
 /* Was Informatik 5 und 7 in der gemeinsamen Datei src/welt.js unterscheidet */
-const APP={name:"Informatik 5",pre:"if5",klasse:"Klasse",tier:"Tier",tiere:"Tiere",einTier:"ein Tier",welches:"Welches Tier bist du?",deins:"dein Tier",deinsG:"Dein Tier",maskottchen:"🦊",
+const APP={name:"Informatik 5",pre:"if5",klasse:"Klasse",tier:"Tier",tiere:"Tiere",einTier:"ein Tier",welches:"Welches Tier bist du?",deins:"dein Tier",deinsG:"Dein Tier",maskottchen:"🦊",maskottTier:"Fuchs",
   bild:(n,px=48)=>(typeof figurBild==="function"&&figurBild(n,px))||`<span class="w-emo" style="font-size:${Math.round(px*.84)}px">${tierInfo(n).emoji}</span>`,
   schueler:()=>APP_WURZEL,id:(st,p)=>echteId(st,p),nr:(st,i)=>i+1};
 const ich=()=>{if(VS)return"Lehrkraft";const t=tierInfo(sitzung.tier);return`${t.emoji} ${esc(t.name)}`};
