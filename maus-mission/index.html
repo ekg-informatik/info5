@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maus-Mission</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Fredoka:wght@500;600;700&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: fröhlich, geheimnisvoll, warm – ein Abenteuer für Grundschulkinder
+   IDEA: Agentenschule mit Maskottchen „Agent Klick“ (eine Computermaus mit Sonnenbrille); jedes Kind wird selbst eine farbige Agenten-Maus
+   PICTURE: Spielfeld groß, daneben Agent Klick mit Sprechblase; am Ende ein Agentenausweis mit Konfetti
+   COLOUR and TYPE: Himmelblau-Flächen, Sonnengelb, Koralle, Minze für Erfolg, tiefe Tinte; Lilita One + Fredoka
+   LAYOUT: Kopfzeile als Missionspfad, darunter Spielfeld + Helfer-Spalte, unter 760px gestapelt */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff3e3,#17153a);--bg2:light-dark(#ffe1c2,#221f52);--card:light-dark(#ffffff,#24215a);
+--ink:light-dark(#1b1f3b,#f3f1ff);--soft:light-dark(#7a6f8f,#b9b2dc);--line:light-dark(#f1dcc3,#34307a);
+--sky:#3ba4ff;--sun:#ffc531;--coral:#ff6a3d;--mint:#19c4a0;--deep:#1b1f3b;--night:#262463;--night2:#33317a;--lilac:#8b7bff;--field:light-dark(#e6f3ff,#1d2a5c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:500 18px/1.4 Fredoka,system-ui,sans-serif;overflow-x:clip;min-height:100vh;user-select:none;-webkit-user-select:none;
+background:radial-gradient(circle at 10% 12%,var(--bg2) 0 130px,transparent 131px),radial-gradient(circle at 94% 34%,light-dark(#ebe5ff,#2a2660) 0 110px,transparent 111px),radial-gradient(light-dark(#f2d9bb,#2b2764) 1.3px,transparent 1.6px) 0 0/24px 24px,var(--bg)}
+button{font:inherit;color:inherit}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px max(3vw,14px);background:var(--night);color:#fff;box-shadow:0 5px 0 #17164a}
+.logo{font:400 28px/1 "Lilita One",system-ui,sans-serif;display:flex;align-items:center;gap:8px;letter-spacing:.2px}
+.logo svg{width:38px;height:44px}
+.path{display:flex;align-items:center;margin-inline:auto;gap:0}
+.stop{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.9);display:grid;place-items:center;position:relative;transition:transform .3s}
+.stop svg{width:24px;height:24px}
+.stop.on{background:var(--sun);transform:scale(1.18);box-shadow:0 0 0 4px rgba(255,197,49,.35)}
+.stop.done{background:var(--mint)}.stop:not(.on):not(.done){opacity:.55}
+.dash{width:10px;border-top:3px dotted rgba(255,255,255,.35)}
+.stars{display:flex;align-items:center;gap:6px;font:400 22px "Lilita One",system-ui,sans-serif;background:rgba(0,0,0,.15);padding:4px 12px;border-radius:99px}
+.stars svg{width:24px;height:24px}
+.reset{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.6);border-radius:12px;padding:6px 12px;font:800 14px Fredoka,sans-serif;cursor:pointer;min-height:40px}
+.reset.ask{background:var(--coral);border-color:var(--coral)}
+main{padding:clamp(14px,2.6vw,34px) max(3vw,14px);max-width:1180px;margin:0 auto}
+.card{background:var(--card);border-radius:30px;padding:clamp(18px,2.6vw,32px);box-shadow:0 10px 0 var(--line),0 24px 50px rgba(38,36,99,.12);animation:pop .45s cubic-bezier(.2,1.4,.5,1)}
+@keyframes pop{from{transform:scale(.94);opacity:0}}
+.play{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:22px;align-items:start}
+.tag{display:inline-block;background:var(--lilac);color:#fff;border-radius:99px;padding:3px 14px;font-weight:800;font-size:15px}
+h1{font:400 clamp(44px,7vw,78px)/1 "Lilita One",system-ui,sans-serif;margin:8px 0;color:var(--sky);text-wrap:balance}
+h2{font:400 clamp(30px,4vw,42px)/1.05 "Lilita One",system-ui,sans-serif;margin:8px 0 4px;text-wrap:balance}
+.task{font-size:20px;margin:0 0 14px}
+.task b{color:var(--coral)}
+.field{position:relative;height:min(56vh,440px);border-radius:24px;overflow:hidden;touch-action:none;
+background:linear-gradient(#cfe8ff,var(--field));border:3px solid light-dark(#cfe0f5,#34307a)}
+.helper{position:sticky;top:12px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.bubble{background:var(--card);border:3px solid var(--deep);border-radius:22px;padding:12px 16px;font-size:18px;font-weight:800;text-align:center;position:relative;min-height:70px;display:grid;place-items:center;width:100%}
+:root[data-theme=dark] .bubble{border-color:#fff}
+.bubble::after{content:"";position:absolute;bottom:-14px;left:50%;margin-left:-12px;border:12px solid transparent;border-top-color:var(--deep);border-bottom:0}
+.bubble.good{background:#d6f7ee;color:#0b5c49}.bubble.bad{background:#ffe3df;color:#8a2219}
+.klick{width:150px;height:170px}
+.klick.happy{animation:jump .6s}.klick.oops{animation:wig .4s}
+@keyframes jump{30%{transform:translateY(-26px) rotate(-6deg)}60%{transform:translateY(0)}75%{transform:translateY(-8px)}}
+@keyframes wig{25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+.btn{background:var(--coral);color:#fff;border:0;border-radius:18px;padding:12px 32px;font:400 26px "Lilita One",system-ui,sans-serif;cursor:pointer;min-height:60px;box-shadow:0 6px 0 #c94a22;transition:transform .1s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #c94a22}
+.btn:focus-visible,.reset:focus-visible,input:focus-visible,.swatch:focus-visible,.key:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+/* Start */
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:26px;align-items:center}
+.me{display:flex;flex-direction:column;align-items:center;background:var(--bg);border-radius:28px;padding:16px;position:relative}
+.me svg{width:min(100%,200px);height:auto}
+.swatches{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0 16px}
+.swatch{width:54px;height:54px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 3px var(--line);cursor:pointer;transition:transform .15s}
+.swatch:hover{transform:scale(1.1)}.swatch.sel{box-shadow:0 0 0 4px var(--deep);transform:scale(1.15)}
+input.name{font:800 26px Fredoka,sans-serif;padding:12px 18px;border-radius:16px;border:3px solid var(--line);background:var(--bg);color:var(--ink);width:min(100%,380px);user-select:text}
+.lbl{font-size:18px;margin:0 0 8px}
+.pets{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px;margin-top:20px}@media(max-width:900px){.pets{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.pet{background:var(--bg);border:4px solid transparent;border-radius:20px;padding:6px 4px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;transition:transform .15s}
+.pet svg{width:100%;max-width:90px;height:auto}.pet span{font-weight:800;font-size:12.5px;hyphens:auto;overflow-wrap:anywhere;text-align:center;line-height:1.15}
+.pet:hover{transform:translateY(-4px) rotate(-2deg)}.pet.sel{border-color:var(--coral);background:#fff1a8;color:#1b1f3b}
+.pet:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
+.petname{font:400 30px "Lilita One",system-ui,sans-serif;color:var(--coral);margin-top:4px}
+/* Mission 1 Drohnen */
+.drone{position:absolute;border:0;padding:0;background:none;cursor:crosshair}
+.drone svg{width:100%;height:100%;overflow:visible}
+.rotor{animation:spin .18s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes spin{50%{transform:scaleX(.15)}}
+.poof{position:absolute;font:400 30px "Lilita One",system-ui,sans-serif;color:var(--coral);pointer-events:none;animation:up .7s forwards}
+@keyframes up{to{transform:translateY(-50px);opacity:0}}
+.count{font:400 22px "Lilita One",system-ui,sans-serif;color:var(--soft);margin-bottom:8px}
+/* Mission 2 Tresore */
+.safes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:20px;padding:10px}
+.safe{aspect-ratio:1;border-radius:22px;background:#2b3354;position:relative;perspective:600px;cursor:pointer;touch-action:manipulation;box-shadow:0 8px 0 #1a1f36}
+.loot{position:absolute;inset:0;display:grid;place-items:center;font-size:64px;background:radial-gradient(circle,#fff3b0,#ffd23f);border-radius:18px;margin:10px}
+.door{position:absolute;inset:0;border-radius:22px;background:linear-gradient(145deg,#8f9bbf,#5f6a8f);border:6px solid #444e72;transform-origin:left center;transition:transform .7s cubic-bezier(.3,1.3,.5,1);display:grid;place-items:center}
+.dial{width:48%;aspect-ratio:1;border-radius:50%;background:conic-gradient(#e7ebf5 0 10%,#c3c9dc 10% 20%,#e7ebf5 20% 30%,#c3c9dc 30% 40%,#e7ebf5 40% 50%,#c3c9dc 50% 60%,#e7ebf5 60% 70%,#c3c9dc 70% 80%,#e7ebf5 80% 90%,#c3c9dc 90%);border:6px solid #39415f;transition:transform .35s;position:relative}
+.dial::after{content:"";position:absolute;top:6%;left:50%;width:6px;height:30%;margin-left:-3px;background:var(--coral);border-radius:3px}
+.safe.open .door{transform:rotateY(-105deg)}
+.safe.open{cursor:default}
+/* Mission 3 Koffer */
+.item{position:absolute;width:86px;height:86px;border-radius:50%;background:var(--card);border:4px solid var(--line);display:grid;place-items:center;font-size:46px;cursor:grab;touch-action:none;box-shadow:0 6px 0 var(--line);z-index:2}
+.item.drag{cursor:grabbing;z-index:5;transform:scale(1.12) rotate(-6deg);box-shadow:0 18px 26px rgba(0,0,0,.25)}
+.item.back{transition:left .4s cubic-bezier(.3,1.4,.5,1),top .4s cubic-bezier(.3,1.4,.5,1)}
+.case{position:absolute;right:4%;bottom:7%;width:min(40%,310px);height:52%;border-radius:26px;background:linear-gradient(#e0773c,#c2551f);border:6px solid #8d3a12;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font:400 22px "Lilita One",system-ui,sans-serif;text-align:center;transition:transform .2s}
+.case::before{content:"";position:absolute;top:-34px;width:36%;height:34px;border:7px solid #8d3a12;border-bottom:0;border-radius:18px 18px 0 0}
+.case::after{content:"";position:absolute;inset:auto 14% 18px;height:8px;border-radius:4px;background:rgba(0,0,0,.18)}
+.case .strap{position:absolute;top:0;bottom:0;width:14px;background:#8d3a12}
+.case.hot{transform:scale(1.06) rotate(-2deg)}
+.packed{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;font-size:30px;min-height:36px;position:relative}
+/* Mission 4 Tastatur */
+.screen{background:var(--night);border-radius:22px;padding:18px 12px;display:flex;gap:min(10px,1vw);flex-wrap:nowrap;justify-content:center;box-shadow:inset 0 0 0 4px #3b3990}
+.slot{flex:0 1 64px;aspect-ratio:.84;border-radius:14px;display:grid;place-items:center;font:400 clamp(28px,4.6vw,44px) "Lilita One",system-ui,sans-serif;color:#5d7099;background:var(--night2)}
+.slot.hit{background:var(--mint);color:#fff}
+.slot.next{color:#fff;box-shadow:0 0 0 3px var(--sun)}
+.screen.shake{animation:wig .3s}
+.kb{margin-top:16px;display:flex;flex-direction:column;gap:7px;align-items:center}
+.kb div{display:flex;gap:6px}
+.key{width:clamp(28px,5.4vw,52px);height:clamp(38px,5.6vw,54px);border-radius:10px;border:0;background:var(--card);box-shadow:0 5px 0 var(--line);font:800 clamp(14px,2vw,20px) Fredoka,sans-serif;cursor:pointer;color:var(--ink);transition:transform .08s}
+.key.glow{background:var(--sun);color:var(--deep);box-shadow:0 5px 0 #d6a800,0 0 18px var(--sun);animation:breathe 1s infinite}
+.key.press{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+@keyframes breathe{50%{transform:scale(1.1)}}
+/* Mission 5 Labyrinth */
+.maze{display:grid;gap:5px;margin:0 auto;width:min(100%,600px);padding:10px;background:var(--night);border-radius:22px}
+.maze div{aspect-ratio:1;border-radius:10px;display:grid;place-items:center}
+.maze .w{background:linear-gradient(145deg,#3d4f7c,#2a3860)}
+.maze .p{background:#d9efff}.maze .t{background:#fff1a8}
+.maze svg{width:92%;height:92%}
+.maze .z{font-size:clamp(18px,3.6vw,32px);animation:breathe 1.2s infinite}
+.pad{display:grid;grid-template-columns:repeat(3,62px);gap:8px;justify-content:center;margin-top:14px}
+.pad button{height:62px;border-radius:16px;border:0;background:var(--sky);color:#fff;font-size:28px;cursor:pointer;box-shadow:0 5px 0 #2a7fd1;touch-action:manipulation}
+/* Overlay + Ausweis */
+.over{position:fixed;inset:0;background:rgba(15,25,50,.55);display:grid;place-items:center;z-index:20;padding:16px}
+.over .card{text-align:center;max-width:460px;width:100%}
+.over svg.me2{width:150px;height:170px;animation:jump .8s infinite}
+.bigstar{width:70px;height:70px;animation:pop .6s cubic-bezier(.2,1.6,.5,1)}
+.idcard{display:grid;grid-template-columns:210px minmax(0,1fr);gap:24px;align-items:center;background:linear-gradient(135deg,var(--card),var(--bg));border:4px solid var(--sky);border-radius:28px;padding:clamp(18px,3vw,32px);position:relative;overflow:hidden}
+.idcard .pic{background:var(--bg2);border-radius:22px;display:grid;place-items:center;padding:10px}
+.idcard .pic svg{width:100%;height:auto}
+.field-l{font-size:14px;color:var(--soft);margin:10px 0 0}
+.field-v{font:400 clamp(26px,4vw,40px)/1.05 "Lilita One",system-ui,sans-serif;margin:0}
+.code-n{color:var(--coral)}
+.stamp{position:absolute;right:18px;bottom:16px;transform:rotate(-12deg);border:5px solid var(--coral);color:var(--coral);border-radius:14px;padding:4px 16px;font:400 26px "Lilita One",system-ui,sans-serif;background:rgba(255,255,255,.6)}
+.bonus{width:100%;background:var(--bg);border-radius:18px;padding:10px 12px;margin-bottom:6px}
+.bl{display:flex;align-items:center;gap:6px;font:400 17px "Lilita One",system-ui,sans-serif}.bl svg{width:22px;height:22px}
+.bar{height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ffb020,#ffd23f);border-radius:7px}
+.bar.gone i{background:transparent}.bonus .note{font-size:14px;color:var(--soft);margin-top:4px}
+.boltwin{display:inline-flex;align-items:center;gap:6px;background:#fff1a8;color:#1b1f3b;border-radius:99px;padding:4px 14px;font:400 20px "Lilita One",system-ui,sans-serif;margin-bottom:6px;animation:pop .5s cubic-bezier(.2,1.6,.5,1)}.boltwin svg{width:24px;height:24px}
+.rec{background:var(--bg);border-radius:16px;padding:10px 16px;margin-top:14px;font-size:17px}
+
+/* Scanner */
+.scanrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center;margin-top:10px}
+.fp{position:relative;width:min(100%,260px);aspect-ratio:3/3.6;margin:0 auto;border-radius:30px;background:var(--night);border:6px solid #3b3990;display:grid;place-items:center;cursor:pointer;overflow:hidden;touch-action:none}
+.fp svg{width:70%}.fp ellipse{stroke:#3d5a92;transition:stroke .3s}
+.fp.on ellipse{stroke:#5fd0ff}.fp.ok{border-color:var(--mint)}.fp.ok ellipse{stroke:var(--mint)}
+.beam{position:absolute;left:0;right:0;height:6px;background:#5fd0ff;box-shadow:0 0 20px #5fd0ff;top:0;opacity:0}
+.fp.on .beam{opacity:1;animation:beam 1s ease-in-out infinite alternate}
+@keyframes beam{to{top:calc(100% - 6px)}}
+.prog{height:16px;border-radius:8px;background:var(--line);overflow:hidden;width:min(100%,260px);margin:12px auto 0}.prog i{display:block;height:100%;width:0;background:var(--mint)}
+.scanme{text-align:center}.scanme svg{width:min(100%,190px)}
+/* Taschenlampe */
+.field.dark{background:#22304f;cursor:none}
+.mask{position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(circle 95px at var(--x,-300px) var(--y,-300px),rgba(255,240,180,.08) 0 55%,rgba(4,8,22,.985) 100%)}
+.clue{position:absolute;z-index:1;font-size:40px;background:none;border:0;padding:0;cursor:none;line-height:1}
+.clue.found{z-index:3;filter:drop-shadow(0 0 12px #ffd23f);animation:pop .4s}
+.lamp{position:absolute;z-index:4;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:3px solid #ffd23f;pointer-events:none;box-shadow:0 0 18px #ffd23f}
+.todo{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.todo span{background:var(--bg);border-radius:99px;padding:4px 12px;font-size:16px}
+.todo span.ok{background:var(--mint);color:#fff;text-decoration:line-through}
+/* Pixelbild */
+.pix{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;width:min(100%,430px);margin:0 auto;touch-action:none;background:var(--line);padding:3px;border-radius:12px;transition:gap .6s,padding .6s}
+.pix div{aspect-ratio:1;background:#fff;display:grid;place-items:center;font:800 clamp(11px,1.6vw,15px) Fredoka,sans-serif;color:#8a93ad;border-radius:3px;cursor:crosshair}
+.pix div.c{color:transparent}.pix div.wrong{box-shadow:inset 0 0 0 3px #ff6b5b;color:#fff}
+.pix.reveal{gap:0;padding:0;animation:jump .8s}.pix.reveal div{border-radius:0}
+.pal{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.pal button{width:60px;height:60px;border-radius:16px;border:4px solid #fff;box-shadow:0 0 0 3px var(--line);font:400 24px "Lilita One",system-ui,sans-serif;cursor:pointer;transition:transform .15s}
+.pal button.sel{box-shadow:0 0 0 4px var(--coral);transform:scale(1.15)}
+/* Geheimschrift */
+.cipher{display:flex;gap:26px;flex-wrap:wrap;justify-content:center;background:var(--night);border-radius:22px;padding:18px}
+.word{display:flex;gap:8px}
+.cc{display:flex;flex-direction:column;align-items:center;gap:6px}
+.cc .sy{font-size:32px;color:#ffd23f;line-height:1}
+.cc .sl{width:46px;height:54px;border-radius:12px;background:var(--night2);display:grid;place-items:center;font:400 32px "Lilita One",system-ui,sans-serif;color:#fff}
+.cc .sl.next{box-shadow:0 0 0 3px var(--sun);animation:breathe 1s infinite}.cc .sl.hit{background:var(--mint)}
+.cipher.shake{animation:wig .3s}
+.legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px;margin-top:16px}
+.legend div{background:var(--bg);border-radius:12px;padding:6px 4px;text-align:center;font:400 22px "Lilita One",system-ui,sans-serif}
+.legend b{color:#e0a000;font-size:26px;margin-right:6px}
+/* Roboter */
+.board{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;width:min(100%,460px);margin:0 auto;background:var(--night);padding:8px;border-radius:20px}
+.board div{aspect-ratio:1;border-radius:10px;background:#d9efff;display:grid;place-items:center;font-size:clamp(20px,3.6vw,34px);position:relative}
+.board .ob{background:linear-gradient(145deg,#c98b4b,#8d5a2b);box-shadow:inset 0 0 0 4px #6b4220}
+.board svg{width:96%;height:96%}.board .bump{animation:wig .4s}
+.cmds{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.cmds button{min-width:58px;height:58px;border-radius:14px;border:0;background:var(--sky);color:#fff;font:400 26px "Lilita One",system-ui,sans-serif;cursor:pointer;box-shadow:0 5px 0 #2a7fd1;padding:0 14px}
+.cmds button.run{background:var(--mint);box-shadow:0 5px 0 #149a72}.cmds button.del{background:#8a93ad;box-shadow:0 5px 0 #6a7290}
+.cmds button:disabled{opacity:.45;cursor:default}
+.prg{display:flex;gap:6px;flex-wrap:wrap;min-height:52px;background:var(--bg);border-radius:16px;padding:8px;margin-top:12px;align-items:center}
+.prg span{width:38px;height:38px;border-radius:10px;background:var(--card);border:3px solid var(--line);display:grid;place-items:center;font:400 22px "Lilita One",system-ui,sans-serif}
+.prg span.now{background:var(--sun);border-color:#d6a800}.prg em{color:var(--soft);font-style:normal;font-size:16px}
+@media(max-width:760px){.scanrow{grid-template-columns:minmax(0,1fr)}}
+.intro .card{max-width:520px}.introk svg{width:130px;height:150px}
+.cd{font:400 96px/1 "Lilita One",system-ui,sans-serif;min-height:100px;-webkit-text-stroke:3px #1b1f3b}.cd.go{animation:slam2 .5s}
+@keyframes slam2{0%{transform:scale(2.6);opacity:0}60%{transform:scale(.9);opacity:1}100%{transform:scale(1)}}
+.shout{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;z-index:25;pointer-events:none;padding:16px}
+.shout b{font:400 clamp(52px,11vw,130px)/1 "Lilita One",system-ui,sans-serif;-webkit-text-stroke:4px #1b1f3b;paint-order:stroke fill;text-shadow:0 8px 0 #1b1f3b;animation:slam 1.6s forwards}
+.shout.mini b{font-size:clamp(40px,7vw,84px);animation-duration:.95s}
+.shout span{font:400 clamp(20px,3vw,34px) "Lilita One",system-ui,sans-serif;color:#1b1f3b;background:#ffd23f;border:4px solid #1b1f3b;border-radius:99px;padding:4px 22px;margin-top:14px;animation:slam 1.6s forwards}
+@keyframes slam{0%{transform:scale(3) rotate(-8deg);opacity:0}12%{transform:scale(.9) rotate(-3deg);opacity:1}20%{transform:scale(1.06) rotate(-2deg)}80%{transform:scale(1) rotate(-2deg);opacity:1}100%{transform:scale(.85);opacity:0}}
+.hp{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:60%;z-index:3;text-align:center;font:400 15px "Lilita One",system-ui,sans-serif;color:#1b1f3b}
+.hp i{display:block;height:16px;border-radius:8px;background:linear-gradient(90deg,#ff4d4d,#ffb020);border:3px solid #1b1f3b;transition:width .2s}.hp.hide{display:none}
+.drone.flash svg{animation:flash .25s}@keyframes flash{50%{filter:brightness(2.4) saturate(.3)}}
+.drone.nope svg{animation:wig .35s}
+.bird .wing{transform-box:fill-box;transform-origin:100% 100%;animation:flap .22s infinite alternate}@keyframes flap{to{transform:scaleY(-.6)}}
+.trow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.clock{width:72px;height:72px;flex:none;border-radius:50%;background:var(--card);border:5px solid var(--sky);display:grid;place-items:center;font:400 34px "Lilita One",system-ui,sans-serif}
+.clock.hurry{border-color:#ff4d4d;color:#ff4d4d;animation:breathe .5s infinite}.clock.out{border-color:var(--line);color:var(--soft);animation:none}
+/* Koffer neu */
+.case2{position:absolute;right:3%;top:5%;bottom:5%;width:min(44%,340px);display:flex;flex-direction:column;filter:drop-shadow(0 10px 0 rgba(0,0,0,.12));transition:transform .2s}
+.case2.hot{transform:scale(1.04)}
+.lid{height:30%;background:linear-gradient(#b5652f,#8d4a1f);border:6px solid #5a2c10;border-bottom-width:3px;border-radius:24px 24px 6px 6px;position:relative;display:grid;place-items:center}
+.handle{position:absolute;top:-26px;left:50%;width:34%;height:26px;margin-left:-17%;border:6px solid #5a2c10;border-bottom:0;border-radius:16px 16px 0 0}
+.secret{font:400 clamp(13px,1.6vw,18px) "Lilita One",system-ui,sans-serif;color:#ffd23f;border:3px solid #ffd23f;border-radius:8px;padding:0 10px;transform:rotate(-4deg)}
+.box{flex:1;background:repeating-linear-gradient(45deg,#f6e7cf 0 12px,#efdcbe 12px 24px);border:6px solid #5a2c10;border-top-width:3px;border-radius:6px 6px 24px 24px;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:10px;padding:12px}
+.slot2{width:min(28%,78px);aspect-ratio:1;border:3px dashed #c39a62;border-radius:16px;display:grid;place-items:center;font-size:clamp(28px,3.6vw,42px)}
+.slot2.full{border:3px solid #fff;background:#fff;box-shadow:0 4px 0 #d8bf96}.slot2.full span{animation:pop .45s cubic-bezier(.2,1.6,.5,1)}
+.case2.closed .lid{animation:jump .7s}.case2.hot .slot2:not(.full){border-color:var(--mint);background:rgba(34,196,147,.12)}
+/* Pixel neu */
+.pix div[data-n="0"]{background:#f3f7ff;cursor:default}
+.pix div.nope{animation:wig .3s}
+.pix.launch{background:#1b2a55;overflow:hidden}.pix.launch div[data-n="0"]{background:#1b2a55;color:#ffd23f;transition:background .6s;font-size:18px}
+.pix.launch div:not([data-n="0"]){animation:liftoff 2s .9s ease-in forwards}
+@keyframes liftoff{0%{transform:translate(0,0)}8%{transform:translate(-3px,2px)}16%{transform:translate(3px,-2px)}24%{transform:translate(-3px,1px)}32%{transform:translate(0,0)}100%{transform:translateY(-1200%)}}
+.pix.launch div[data-n="4"]{animation:liftoff 2s .9s ease-in forwards,flick .15s infinite alternate}@keyframes flick{to{filter:brightness(1.5)}}
+/* Geheimschrift neu */
+.how{margin:0 0 12px;padding-left:24px;font-size:18px}.how li{margin:2px 0}
+.cbig{display:flex;align-items:center;justify-content:center;gap:18px;background:var(--night);border-radius:22px;padding:16px}
+.cbig .sym{font-size:84px;line-height:1;color:#ffd23f;width:110px;text-align:center}.cbig .sym.go{animation:slam2 .45s}
+.cbig .eq{font:400 54px "Lilita One",system-ui,sans-serif;color:#5d7099}
+.cbig .q{width:96px;height:106px;border-radius:18px;background:var(--night2);border:4px solid var(--sun);display:grid;place-items:center;font:400 64px "Lilita One",system-ui,sans-serif;color:#fff}
+.cbig .q.bad{border-color:#ff4d4d;color:#ff4d4d;animation:wig .35s}
+.legend div.hint{background:var(--sun);color:#1b1f3b;animation:breathe .8s infinite}
+/* Spiel-Typo */
+h2{color:var(--ink)}
+.act{display:inline-flex;align-items:center;gap:12px;background:var(--sun);border:3px solid #1b1f3b;color:#1b1f3b;border-radius:18px;padding:8px 18px 8px 10px;font:600 21px Fredoka,sans-serif;margin:4px 0 14px;box-shadow:0 4px 0 #1b1f3b}
+.act .ico{width:44px;height:44px;background:#fff;border-radius:12px;display:grid;place-items:center;padding:4px}.act .ico svg{width:100%;height:100%}
+.start{text-align:center}
+.biglogo{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;transform:rotate(-3deg);margin:4px 0 14px}
+.biglogo span{font:400 clamp(56px,10vw,112px)/.95 "Lilita One",sans-serif;color:var(--sun);-webkit-text-stroke:5px #1b1f3b;paint-order:stroke fill;text-shadow:0 8px 0 #1b1f3b}
+.biglogo span+span{color:var(--coral)}
+.startgrid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:24px;align-items:center;text-align:center}
+.pick{font:400 clamp(26px,3vw,36px) "Lilita One",sans-serif;color:var(--sky);margin-bottom:10px}
+.start .pets{grid-template-columns:repeat(5,minmax(0,1fr));margin-top:0}
+.startbtn{margin-top:18px;font-size:40px;padding:12px 56px;animation:breathe 1.4s infinite}
+.brand{margin-top:18px;font:600 15px Fredoka,sans-serif;color:var(--soft)}
+.introt{font-size:clamp(36px,5vw,52px)!important;margin:6px 0 0}
+.introm{font:400 28px "Lilita One",sans-serif;color:var(--coral)}
+.wint{font-size:clamp(48px,7vw,64px)!important;color:var(--mint);-webkit-text-stroke:3px #1b1f3b;paint-order:stroke fill;margin:6px 0}
+.wins{font:600 20px Fredoka,sans-serif;margin:0 0 16px}
+.how{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.how span{background:var(--bg);border-radius:99px;padding:4px 14px 4px 4px;font:600 17px Fredoka,sans-serif;display:inline-flex;align-items:center;gap:8px}
+.how b{width:28px;height:28px;border-radius:50%;background:var(--coral);color:#fff;display:grid;place-items:center;font-size:16px}
+@media(max-width:760px){.startgrid{grid-template-columns:minmax(0,1fr)}.act{font-size:18px}}
+/* Memory */
+.memo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:560px;margin:0 auto}
+.mcard{aspect-ratio:.82;perspective:700px;cursor:pointer;touch-action:manipulation}
+.mi{position:relative;width:100%;height:100%;transition:transform .5s cubic-bezier(.3,1.3,.5,1);transform-style:preserve-3d}
+.mcard.up .mi{transform:rotateY(180deg)}
+.mf{position:absolute;inset:0;border-radius:16px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center;border:4px solid #1b1f3b}
+.front{background:repeating-linear-gradient(45deg,#2f9bff 0 10px,#3aa5ff 10px 20px);box-shadow:0 5px 0 #1f7fd9}
+.front span{width:46%;aspect-ratio:1;border-radius:50%;background:var(--sun);border:3px solid #1b1f3b;display:grid;place-items:center;font:400 clamp(22px,3vw,34px) "Lilita One",sans-serif;color:#1b1f3b}
+.back{background:#fff;transform:rotateY(180deg)}.back svg{width:86%;height:auto}
+.mcard.tap .mi{animation:tap .3s}@keyframes tap{50%{transform:scale(.93)}}
+.mcard.done .back{border-color:var(--mint);box-shadow:0 0 0 4px var(--mint)}
+/* Sticker */
+.sticker{display:inline-flex;align-items:center;gap:12px;background:#1b1f3b;border-radius:18px;padding:10px 20px 10px 12px;transform:rotate(-2deg);box-shadow:0 6px 0 rgba(27,31,59,.25);margin-top:18px;text-align:left}
+.sticker .sico{width:46px;height:46px;border-radius:12px;background:var(--coral);color:#fff;display:grid;place-items:center;font:400 20px "Lilita One",sans-serif}
+.sticker b{display:block;font:400 28px/1 "Lilita One",sans-serif;color:var(--sun);letter-spacing:1px}.sticker i{display:block;font:600 14px Fredoka,sans-serif;color:#fff;font-style:normal;margin-top:3px}
+/* Lampe */
+.lamp span{position:absolute;left:24px;top:-30px;background:var(--sun);color:#1b1f3b;font:400 18px "Lilita One",sans-serif;padding:2px 10px;border-radius:10px;border:3px solid #1b1f3b;opacity:0;transform:scale(.5);transition:.15s;white-space:nowrap}
+.lamp.near{border-color:var(--mint);box-shadow:0 0 22px var(--mint);width:44px;height:44px;margin:-22px 0 0 -22px}.lamp.near span{opacity:1;transform:scale(1);animation:breathe .6s infinite}
+.clue.near{z-index:3;filter:drop-shadow(0 0 14px #fff);animation:breathe .6s infinite}
+/* Timer-Lunte */
+.fuse{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:18px;padding:8px 12px;margin-bottom:10px}
+.fico{width:34px;height:34px;flex:none}.fico svg{width:100%;height:100%}
+.ftrack{flex:1;height:22px;border-radius:11px;background:var(--line);overflow:hidden;border:3px solid #1b1f3b}
+.ftrack i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#22c493,#7be0a8);border-radius:8px}
+.fsec{font:400 34px/1 "Lilita One",sans-serif;min-width:48px;text-align:right}
+.fuse.hurry .ftrack i{background:linear-gradient(90deg,#ff4d4d,#ff8a5b)}.fuse.hurry{animation:wig .4s infinite}.fuse.hurry .fsec{color:#ff4d4d}
+.fuse.out{opacity:.5;animation:none}
+/* Pixel neu */
+.pwrap{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:18px;align-items:center}
+.pix{width:min(100%,470px);gap:4px;padding:8px;background:#e8f2ff;border-radius:18px}
+.pix>div{border-radius:7px!important;background:#fff;font:400 clamp(16px,2.4vw,24px) "Lilita One",sans-serif!important;color:#1b1f3b!important;box-shadow:0 2px 0 #c7d6ee;transition:opacity .2s,transform .15s}
+.pix>div[data-n="0"]{background:transparent!important;box-shadow:none}
+.pix>div.c{color:transparent!important;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
+.pix[data-sel="1"]>div[data-n="1"]:not(.c),.pix[data-sel="2"]>div[data-n="2"]:not(.c),.pix[data-sel="3"]>div[data-n="3"]:not(.c),.pix[data-sel="4"]>div[data-n="4"]:not(.c){background:#fff6c2;box-shadow:0 0 0 3px #ffb020;animation:breathe 1s infinite}
+.pix:not([data-sel])>div,.pix>div:not(.c):not([data-n="0"]){opacity:.55}
+.pix[data-sel="1"]>div[data-n="1"],.pix[data-sel="2"]>div[data-n="2"],.pix[data-sel="3"]>div[data-n="3"],.pix[data-sel="4"]>div[data-n="4"],.pix>div.c{opacity:1}
+.pix.launch>div[data-n="0"]{color:#ffd23f!important;font-size:18px!important}
+.pots{display:flex;flex-direction:column;gap:10px}
+.pot{display:grid;grid-template-columns:54px 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;text-align:left;background:var(--card);border:4px solid var(--line);border-radius:18px;padding:6px 10px;cursor:pointer;transition:transform .15s}
+.pot .blob{grid-row:span 2;width:54px;height:54px;border-radius:50% 50% 46% 54%;border:4px solid #1b1f3b;display:grid;place-items:center}
+.pot .blob b{font:400 26px "Lilita One",sans-serif;color:#1b1f3b;background:#fff;border-radius:50%;width:32px;height:32px;display:grid;place-items:center}
+.pot em{font:400 20px "Lilita One",sans-serif;font-style:normal}.pot small{font:600 14px Fredoka,sans-serif;color:var(--soft)}
+.pot.sel{border-color:var(--coral);transform:scale(1.06);box-shadow:0 0 0 4px rgba(255,107,91,.25)}
+.pot.done{opacity:.45;filter:grayscale(.7);cursor:default;transform:none}.pot.done small{color:var(--mint);font-weight:700}
+@media(max-width:760px){.pwrap{grid-template-columns:minmax(0,1fr)}.pots{flex-direction:row;flex-wrap:wrap}.pot{flex:1 1 120px}}
+/* Labyrinth neu */
+.mhud{display:flex;align-items:center;gap:16px;margin-bottom:10px;font:400 26px "Lilita One",sans-serif}
+.hearts{display:flex;gap:4px}.hearts svg{width:30px;height:28px}
+.gold{display:flex;align-items:center;gap:6px;background:var(--bg);border-radius:99px;padding:2px 14px 2px 6px}
+.lvl{margin-left:auto;color:var(--soft);font-size:20px}
+.coin{display:inline-block;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3b0,#ffd23f 45%,#e0a000);border:3px solid #1b1f3b}
+.coin.spin{width:56%;height:56%;animation:cspin 1.2s linear infinite}@keyframes cspin{50%{transform:scaleX(.15)}}
+.mzwrap{position:relative;border-radius:22px}
+.maze{display:grid;gap:4px;width:min(100%,620px);margin:0 auto;padding:10px;background:var(--night);border-radius:22px}
+.maze>div{aspect-ratio:1;border-radius:8px;display:grid;place-items:center;position:relative}
+.maze .w{background:linear-gradient(#7a72e6,#5149b8);box-shadow:inset 0 -5px 0 rgba(0,0,0,.25),inset 0 3px 0 rgba(255,255,255,.2)}
+.maze .p{background:#f3e6c4;box-shadow:inset 0 2px 0 rgba(0,0,0,.06)}
+.maze .w.hitw{background:#ff4d4d;animation:wig .3s 2}
+.maze .me svg{position:absolute;inset:2%;width:96%;height:96%}.maze .me.bling{animation:jump .5s}
+.maze .dz svg{width:90%;animation:bob 1s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-4px)}}
+.maze .chest svg{width:86%;animation:breathe 1.2s infinite}
+.shakeit{animation:wig .35s}
+.bflash{position:fixed;inset:0;background:#fff;z-index:24;pointer-events:none;animation:bfl .7s forwards}@keyframes bfl{0%,30%{opacity:1}15%,45%{opacity:.2}100%{opacity:0}}
+.battle{position:absolute;inset:0;border-radius:22px;overflow:hidden;background:linear-gradient(#bfe6ff 0 55%,#a5d98a 55%);display:flex;flex-direction:column;z-index:6;animation:pop .4s}
+.arena{flex:1;position:relative}
+.foe{position:absolute;right:6%;top:8%;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.ally{position:absolute;left:6%;bottom:6%;display:flex;align-items:flex-end;gap:12px}
+.esp{width:clamp(110px,18vw,170px)}.esp svg{width:100%;animation:bob .8s ease-in-out infinite alternate}
+.esp::after,.hsp::after{content:"";display:block;width:80%;height:14px;margin:-4px auto 0;border-radius:50%;background:rgba(0,0,0,.15)}
+.hsp{width:clamp(110px,16vw,160px)}.hsp svg{width:100%}
+.hpbox{background:#fff;border:4px solid #1b1f3b;border-radius:14px;padding:4px 10px;min-width:170px;font:400 17px "Lilita One",sans-serif}
+.hpb{height:12px;background:#dfe5f0;border-radius:6px;overflow:hidden;margin-top:3px}.hpb i{display:block;height:100%;width:100%;background:#22c493;transition:width .2s}
+.foe .hpb i{background:#ff4d4d}
+.lunge{animation:lunge .25s}@keyframes lunge{50%{transform:translate(30px,-20px)}}
+.lunge2{animation:lunge2 .3s}@keyframes lunge2{50%{transform:translate(-30px,20px)}}
+.ouch{animation:ouch .3s}@keyframes ouch{25%,75%{opacity:.3;transform:translateX(-6px)}50%{transform:translateX(6px)}}
+.boom{animation:boom .9s forwards}@keyframes boom{40%{transform:scale(1.3) rotate(10deg);filter:brightness(2)}100%{transform:scale(0) rotate(90deg);opacity:0}}
+.dmg{position:absolute;font:400 34px "Lilita One",sans-serif;color:#ff4d4d;-webkit-text-stroke:2px #1b1f3b;paint-order:stroke fill;animation:up .6s forwards;pointer-events:none}
+.bbox{background:#fff;border-top:5px solid #1b1f3b;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;font:600 18px Fredoka,sans-serif}
+.spacebtn{min-width:200px;height:56px;border-radius:14px;border:4px solid #1b1f3b;background:var(--sun);font:400 22px "Lilita One",sans-serif;cursor:pointer;box-shadow:0 6px 0 #1b1f3b}
+.spacebtn.pressed{animation:press .12s}@keyframes press{50%{transform:translateY(5px);box-shadow:0 1px 0 #1b1f3b}}
+/* Roboter neu */
+.board{gap:6px;background:#9fd685;padding:10px;border-radius:22px;border:4px solid #1b1f3b}
+.board>div{border-radius:12px;background:#e3f6d6}.board>div.t2{background:#e3f6d6}
+.board>div.ob{background:#e3f6d6}.board>div.ob svg{width:86%}
+.board>div.gl svg{width:70%;animation:breathe 1.2s infinite;filter:drop-shadow(0 0 8px #5fd0ff)}
+.board .bot{position:absolute;inset:4%;display:block}.board .bot svg{width:100%;height:100%}
+.gs{position:absolute;width:44%;aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.85);border:3px dashed #1b1f3b;display:grid;place-items:center;font:400 clamp(12px,1.8vw,18px) "Lilita One",sans-serif;color:#1b1f3b}
+.gx{position:absolute;font:400 clamp(26px,4vw,44px) "Lilita One",sans-serif;color:#ff4d4d;-webkit-text-stroke:2px #1b1f3b;paint-order:stroke fill;animation:breathe .6s infinite}
+.cmds button[data-c]{box-shadow:0 5px 0 rgba(0,0,0,.25);border:3px solid #1b1f3b;font-size:30px}
+.cmds button.del{border:3px solid #1b1f3b}.cmds button.run{border:3px solid #1b1f3b;font:400 24px "Lilita One",sans-serif}
+.prg span{color:#fff;border:3px solid #1b1f3b;font:400 22px "Lilita One",sans-serif}.prg span.now{outline:4px solid var(--sun);transform:scale(1.15)}
+.prg span.bad{outline:4px solid #ff4d4d;animation:wig .4s infinite}
+/* Ausweis */
+.fin{position:relative;overflow:hidden;text-align:center;background:radial-gradient(circle at 50% 0,light-dark(#fff1c9,#2e2a6e),var(--card) 62%)}
+.fin>*:not(.rays){position:relative;z-index:1}
+.rays{position:absolute;left:50%;top:150px;width:1600px;height:1600px;margin:-800px 0 0 -800px;background:repeating-conic-gradient(rgba(255,197,49,.18) 0 9deg,transparent 9deg 18deg);animation:spinr 60s linear infinite;pointer-events:none;z-index:0}
+@keyframes spinr{to{transform:rotate(360deg)}}
+.ftag{display:inline-block;background:var(--lilac);color:#fff;font:600 16px Fredoka,sans-serif;border-radius:99px;padding:4px 16px;border:3px solid #1b1f3b}
+.ftitle{font:400 clamp(38px,6vw,62px)/1 "Lilita One",sans-serif;color:var(--night);margin:12px 0 18px}
+.ftitle span{color:var(--coral);-webkit-text-stroke:4px #1b1f3b;paint-order:stroke fill;text-shadow:0 6px 0 #1b1f3b}
+:root[data-theme=dark] .ftitle{color:#fff}
+.idc{position:relative;max-width:760px;margin:0 auto 22px;background:#fff;color:#1b1f3b;border-radius:28px;border:5px solid #1b1f3b;box-shadow:0 12px 0 #1b1f3b,0 30px 60px rgba(38,36,99,.25);overflow:hidden;text-align:left;transform:rotate(-1.5deg);animation:cardin .9s cubic-bezier(.2,1.4,.5,1)}
+@keyframes cardin{from{transform:translateY(60px) rotate(6deg) scale(.8);opacity:0}}
+.idtop{display:flex;align-items:center;gap:12px;color:#fff;padding:12px 18px;background:var(--night) repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 10px,transparent 10px 20px)}
+.idlogo svg{width:40px;height:46px}
+.idt b{display:block;font:400 28px/1 "Lilita One",sans-serif;color:var(--sun);letter-spacing:1.5px}.idt i{font:600 13px Fredoka,sans-serif;font-style:normal;opacity:.8}
+.holo{margin-left:auto;width:56px;height:56px;border-radius:50%;background:conic-gradient(#ff9ad5,#8b7bff,#3ba4ff,#19c4a0,#ffc531,#ff6a3d,#ff9ad5);border:3px solid #fff;animation:spinr 5s linear infinite;box-shadow:inset 0 0 12px rgba(255,255,255,.9)}
+.idbody{display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px;padding:24px;background:repeating-radial-gradient(circle at 100% 100%,transparent 0 14px,rgba(139,123,255,.07) 14px 16px),linear-gradient(135deg,#fff,#fff6ea)}
+.photo{position:relative;align-self:start;border:4px solid #1b1f3b;border-radius:18px;padding:12px 10px 0;transform:rotate(2.5deg);background:radial-gradient(circle at 50% 35%,#fff 0 30%,transparent 31%),linear-gradient(160deg,#cfe8ff,#ffe1c2);box-shadow:0 6px 0 #1b1f3b}
+.photo svg{width:100%;height:auto;display:block}
+.tape{position:absolute;width:76px;height:24px;background:rgba(255,197,49,.75);top:-12px;box-shadow:0 2px 0 rgba(0,0,0,.08)}.tape.ta{left:-18px;transform:rotate(-32deg)}.tape.tb{right:-18px;transform:rotate(32deg)}
+.idf label{display:block;font:600 13px Fredoka,sans-serif;color:#7a6f8f;margin:10px 0 2px}.idf label:first-child{margin-top:0}
+.vbig{font:400 clamp(30px,4vw,42px)/1 "Lilita One",sans-serif;color:var(--night)}
+.pill{display:inline-block;background:var(--coral);color:#fff;font:400 clamp(20px,2.6vw,26px) "Lilita One",sans-serif;padding:4px 16px;border-radius:99px;border:3px solid #1b1f3b}
+.two{display:flex;gap:26px;flex-wrap:wrap}
+.digits{display:flex;gap:6px}.digits span{width:40px;height:48px;display:grid;place-items:center;border:3px solid #1b1f3b;border-radius:10px;background:#fff3e3;font:400 28px "Lilita One",sans-serif}
+.rank{display:inline-flex;align-items:center;height:48px;padding:0 16px;border-radius:12px;background:var(--mint);color:#fff;border:3px solid #1b1f3b;font:400 22px "Lilita One",sans-serif}
+.sig{font:700 40px/1 Caveat,cursive;color:#3b3990;border-bottom:2px dashed #c9bfe0;display:inline-block;padding:0 30px 2px 4px;transform:rotate(-3deg)}
+.idfoot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 24px 14px;border-top:3px dashed #eadfce;font:600 14px Fredoka,sans-serif;color:#7a6f8f}
+.barcode{width:180px;height:34px;background:repeating-linear-gradient(90deg,#1b1f3b 0 2px,transparent 2px 4px,#1b1f3b 4px 7px,transparent 7px 9px,#1b1f3b 9px 10px,transparent 10px 13px)}
+.stamp2{position:absolute;right:28px;bottom:78px;transform:rotate(-14deg);border:5px solid var(--coral);color:var(--coral);border-radius:14px;padding:2px 18px;font:400 36px "Lilita One",sans-serif;background:rgba(255,255,255,.75);animation:stampin .45s 1.1s both cubic-bezier(.2,1.6,.5,1)}
+@keyframes stampin{from{transform:rotate(-14deg) scale(3);opacity:0}}
+.stats{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
+.st{display:flex;align-items:center;gap:10px;background:var(--card);border:4px solid #1b1f3b;border-radius:20px;padding:8px 18px 8px 10px;box-shadow:0 5px 0 #1b1f3b}
+.st .si{width:40px;height:40px;border-radius:12px;background:var(--bg);display:grid;place-items:center}.st .si svg{width:28px;height:28px}
+.st b{font:400 32px/1 "Lilita One",sans-serif}.st i{font:600 15px Fredoka,sans-serif;font-style:normal;color:var(--soft)}
+.rec2{display:inline-flex;align-items:center;gap:10px;margin-top:16px;background:var(--sun);color:#1b1f3b;border:3px solid #1b1f3b;border-radius:16px;padding:6px 16px 6px 8px;font:600 16px Fredoka,sans-serif}
+.rec2 .si svg{width:30px;height:30px;display:block}
+.fend{display:flex;justify-content:center;align-items:center;gap:22px;flex-wrap:wrap;margin-top:8px}
+.fend .btn{margin-top:18px}
+@media(max-width:700px){.idbody{grid-template-columns:minmax(0,1fr)}.photo{max-width:200px;margin:0 auto}.stamp2{position:static;display:inline-block;margin:0 24px 14px}.idc{transform:none}}
+/* Roboter-Spur */
+.board{position:relative}.trail{position:absolute;left:0;top:0;pointer-events:none;z-index:3;overflow:visible}
+.board .bot{z-index:4}.march{animation:march .9s linear infinite}@keyframes march{to{stroke-dashoffset:-18.1}}
+/* Kampf neu */
+.battle{background:linear-gradient(#7fcbff,#d8f1ff 58%,#9fdc7c 58%,#7cc35e)!important}
+.cloud{position:absolute;height:26px;border-radius:20px;background:#fff;opacity:.9;box-shadow:18px -12px 0 4px #fff,40px 0 0 0 #fff}
+.cloud.c1{width:70px;left:8%;top:12%;animation:drift 14s linear infinite alternate}.cloud.c2{width:54px;left:46%;top:24%;opacity:.7;animation:drift 18s linear infinite alternate-reverse}
+@keyframes drift{to{transform:translateX(60px)}}
+.esp::after,.hsp::after{width:140%!important;height:30px!important;margin:-14px 0 0 -20%!important;background:radial-gradient(ellipse,#5fa843 0 55%,#4b8f33 56% 70%,transparent 71%)!important}
+.esp,.hsp{position:relative}.esp svg,.hsp svg{position:relative;z-index:1}
+.hpbox{background:#fff8e6!important;border:4px solid #1b1f3b!important;border-radius:16px 6px 16px 6px!important;padding:6px 12px 8px!important;min-width:200px;box-shadow:0 5px 0 #1b1f3b}
+.hpn{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.hpn b{font:400 18px "Lilita One",sans-serif}.hpn i{font:600 13px Fredoka,sans-serif;font-style:normal;color:#7a6f8f}
+.hpl{display:flex;align-items:center;gap:6px;margin-top:3px}.hpl span{background:#ffc531;color:#1b1f3b;font:400 12px "Lilita One",sans-serif;padding:0 5px;border-radius:5px;border:2px solid #1b1f3b}
+.hpl .hpb{flex:1;height:12px;border:2px solid #1b1f3b;margin:0}.hpb i{background:#19c4a0}
+.bbox{border-top:none!important;margin:0 10px 10px;border-radius:16px;border:4px solid #1b1f3b!important;box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 7px #3ba4ff;padding:14px 18px!important;font:400 20px "Lilita One",sans-serif!important}
+.spacebtn{min-width:240px!important;height:58px!important;border-radius:12px!important;border:3px solid #1b1f3b!important;background:linear-gradient(#ffffff,#e4e7f2)!important;box-shadow:0 7px 0 #1b1f3b!important;font:400 22px "Lilita One",sans-serif!important;letter-spacing:2px;animation:breathe 1s infinite}
+.spacebtn.pressed{animation:press .12s!important}
+.hitfx{position:absolute;width:90px;height:90px;margin:-45px;z-index:5;background:#ffc531;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);animation:hitfx .35s forwards;pointer-events:none}
+@keyframes hitfx{from{transform:scale(.3) rotate(0)}to{transform:scale(1.5) rotate(40deg);opacity:0}}
+/* Goldener Ausweis */
+.idwrap{position:relative;max-width:660px;margin:0 auto 60px}
+.goldid{position:relative;aspect-ratio:1.586;border-radius:26px;padding:18px 22px 14px;color:#3a2a0a;text-align:left;overflow:hidden;
+ background:repeating-radial-gradient(circle at 85% 115%,transparent 0 9px,rgba(140,95,15,.1) 9px 10px),repeating-linear-gradient(60deg,transparent 0 22px,rgba(255,255,255,.12) 22px 23px),linear-gradient(135deg,#fff1bd 0%,#e8bf55 26%,#fff6d2 47%,#dca93c 70%,#f8df8f 100%);
+ border:3px solid #9c7420;box-shadow:0 0 0 6px #fff,0 0 0 10px #1b1f3b,0 22px 50px rgba(38,36,99,.35);transform:rotate(-2deg);animation:cardin .9s cubic-bezier(.2,1.4,.5,1)}
+.gshine{position:absolute;inset:0;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.7) 50%,transparent 62%);transform:translateX(-120%);animation:shine 3.8s 1s infinite;pointer-events:none;z-index:3}
+@keyframes shine{40%,100%{transform:translateX(120%)}}
+.ghead{display:flex;align-items:center;gap:10px;border-bottom:2px solid rgba(120,80,10,.35);padding-bottom:8px}
+.gcrest svg{width:34px;height:40px;display:block}
+.gtt b{display:block;font:400 clamp(20px,3vw,27px)/1 "Lilita One",sans-serif;color:#5a3d05;letter-spacing:3px}.gtt i{font:600 clamp(9px,1.2vw,11px) Fredoka,sans-serif;font-style:normal;letter-spacing:2px;color:#7a5a14}
+.goldid .holo{width:50px;height:50px;opacity:.85}
+.gbody{position:relative;display:grid;grid-template-columns:31% minmax(0,1fr);gap:18px;margin-top:12px}
+.gphoto{border-radius:12px;background:linear-gradient(#d7ecff,#fffdf5);border:3px solid #9c7420;aspect-ratio:.82;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;box-shadow:inset 0 0 0 3px rgba(255,255,255,.6)}
+.gphoto svg{width:104%;height:auto;margin-bottom:-6%}
+.gfields{display:flex;flex-direction:column;gap:6px}
+.gf label{display:block;font:600 clamp(9px,1.2vw,11px) Fredoka,sans-serif;color:#7a5a14;letter-spacing:1px}
+.gf b{display:block;font:400 clamp(15px,2.2vw,21px)/1.1 "Lilita One",sans-serif;color:#2e1f02}
+.gf b.gname{font-size:clamp(22px,3.4vw,32px)}
+.grow{display:flex;gap:clamp(12px,2.4vw,26px);flex-wrap:wrap}
+.goldid .sig{font:700 clamp(24px,3.4vw,34px)/1 Caveat,cursive;color:#1f2a6b;border:0;padding:0;transform:rotate(-4deg)}
+.gchip{position:absolute;right:0;top:0;width:clamp(42px,7vw,58px);aspect-ratio:1.3;border-radius:9px;border:2px solid #8a6516;background:linear-gradient(90deg,transparent 32%,#8a6516 32% 35%,transparent 35% 65%,#8a6516 65% 68%,transparent 68%),linear-gradient(transparent 45%,#8a6516 45% 50%,transparent 50%),linear-gradient(135deg,#fbe9a6,#c99a2e)}
+.mrz{position:absolute;left:22px;right:22px;bottom:10px;font:700 clamp(9px,1.4vw,13px)/1.25 "Courier New",monospace;letter-spacing:clamp(1px,.4vw,3px);color:rgba(46,31,2,.7);white-space:nowrap;overflow:hidden}
+.rstamp{position:absolute;right:-26px;bottom:-40px;width:clamp(120px,22vw,170px);transform:rotate(-16deg);mix-blend-mode:multiply;opacity:.92;animation:stampin2 .5s 1.2s both cubic-bezier(.2,1.6,.5,1);z-index:4}
+@keyframes stampin2{from{transform:rotate(-16deg) scale(3);opacity:0}}
+.fend{margin-top:20px!important}.nextbtn{font-size:30px!important;padding:12px 40px!important;display:inline-flex;align-items:center;gap:12px}
+.nextbtn span{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#fff;color:var(--coral);font-size:26px}
+.fbrand{margin-top:26px}
+@media(max-width:640px){.goldid{aspect-ratio:auto;padding-bottom:58px}.gbody{grid-template-columns:38% minmax(0,1fr)}.rstamp{right:-10px}}
+/* Zähler oben */
+.stars{background:none!important;gap:8px!important;padding:0!important}
+.cnt{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.28);border-radius:99px;padding:3px 14px 3px 6px}
+.cnt svg{width:26px!important;height:26px!important}.cnt b{font:400 26px/1 "Lilita One",sans-serif;color:#fff;min-width:16px;text-align:center}
+/* Boss-Aktionen */
+.drone.boss.dash svg{filter:drop-shadow(-16px 0 0 rgba(255,77,77,.45)) drop-shadow(-32px 0 0 rgba(255,77,77,.2))}
+.drone.blink{animation:blinkx .52s}@keyframes blinkx{40%,60%{opacity:0;transform:scale(.2)}}
+.drone.wob svg{animation:wig .35s}
+.drone.shielded::after{content:"";position:absolute;inset:-18%;border-radius:50%;border:5px solid #3ba4ff;background:rgba(59,164,255,.22);box-shadow:0 0 22px #3ba4ff;animation:breathe .5s infinite}
+.drone.rage svg{animation:wig .3s infinite;filter:drop-shadow(0 0 10px #ff4d4d) saturate(1.5)}
+.spark{position:absolute;width:10px;height:10px;margin:-5px;border-radius:50%;background:#ffc531;border:2px solid #1b1f3b;pointer-events:none;z-index:4;animation:spark .5s ease-out forwards}
+@keyframes spark{to{transform:rotate(var(--a)) translateX(70px) scale(.3);opacity:0}}
+/* Kampf v3 */
+.bx{position:absolute;inset:0;border-radius:22px;overflow:hidden;z-index:6;border:4px solid #1b1f3b;font-family:Fredoka,sans-serif}
+.bx-bg{position:absolute;inset:0;background:radial-gradient(circle at 50% 62%,#6a5cf0 0,#3a33a6 40%,#1d1a4f 100%)}
+.bx-rays{position:absolute;left:50%;top:60%;width:1400px;height:1400px;margin:-700px 0 0 -700px;background:repeating-conic-gradient(rgba(255,255,255,.08) 0 7deg,transparent 7deg 14deg);animation:spinr 30s linear infinite}
+.bx-dust{position:absolute;inset:0;background:radial-gradient(#fff 1.2px,transparent 1.8px) 0 0/46px 46px,radial-gradient(#ffc531 1px,transparent 1.6px) 23px 23px/46px 46px;opacity:.35;animation:dust 8s linear infinite}
+@keyframes dust{to{background-position:0 -46px,23px -23px}}
+.bx-foe,.bx-me{position:absolute;display:flex;flex-direction:column;align-items:center;transition:transform .5s cubic-bezier(.2,1.4,.5,1)}
+.bx-foe{right:9%;top:5%;width:clamp(120px,18vw,170px)}.bx-me{left:7%;bottom:92px;width:clamp(130px,19vw,180px)}
+.bx .spr{position:relative;z-index:2;width:100%}.bx .spr svg{width:100%;height:auto;display:block}
+.bx-foe .spr{animation:hover 1.1s ease-in-out infinite alternate}@keyframes hover{to{transform:translateY(-10px)}}
+.bx-me .spr{animation:breathe2 1.6s ease-in-out infinite}@keyframes breathe2{50%{transform:scale(1.03,0.98)}}
+.plat{position:absolute;bottom:-14px;left:-14%;width:128%;height:46px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,255,255,.35) 0 30%,rgba(139,123,255,.55) 31% 62%,transparent 63%);z-index:1}
+.plat.cyan{box-shadow:0 0 0 3px #5fd0ff,0 0 26px 4px rgba(95,208,255,.7)}.plat.red{box-shadow:0 0 0 3px #ff6a3d,0 0 26px 4px rgba(255,106,61,.7);bottom:-26px}
+.bx.intro .bx-foe{transform:translateX(160%)}.bx.intro .bx-me{transform:translateX(-160%)}
+.bx-vs{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) scale(0);font:400 120px/1 "Lilita One",sans-serif;color:var(--sun);-webkit-text-stroke:6px #1b1f3b;paint-order:stroke fill;text-shadow:0 10px 0 #1b1f3b;z-index:5;pointer-events:none}
+.bx.intro .bx-vs{animation:vs 1.3s forwards}@keyframes vs{0%{transform:translate(-50%,-50%) scale(3) rotate(-12deg);opacity:0}25%{transform:translate(-50%,-50%) scale(1) rotate(-6deg);opacity:1}75%{transform:translate(-50%,-50%) scale(1.05) rotate(-6deg);opacity:1}100%{transform:translate(-50%,-50%) scale(.4);opacity:0}}
+.bx-card{position:absolute;z-index:4;background:#fff;border:4px solid #1b1f3b;border-radius:18px;padding:8px 14px 10px;min-width:240px;box-shadow:0 6px 0 #1b1f3b;transition:transform .4s cubic-bezier(.2,1.4,.5,1)}
+.foe-card{left:4%;top:7%;border-left:12px solid var(--coral)}.me-card{right:4%;bottom:104px;border-left:12px solid var(--mint)}
+.bx.intro .bx-card{transform:scale(0)}
+.bx-name{font:400 23px/1.1 "Lilita One",sans-serif;color:#1b1f3b;display:flex;justify-content:space-between;gap:14px;align-items:baseline}.bx-name em{font:600 14px Fredoka,sans-serif;font-style:normal;color:#7a6f8f}
+.bx-hp{height:18px;border:3px solid #1b1f3b;border-radius:10px;background:#e9e6f5;overflow:hidden;margin-top:6px}
+.bx-hp i{display:block;height:100%;width:100%;background:linear-gradient(#3ee0b6,#19c4a0);transition:width .25s}.bx-hp i.mid{background:linear-gradient(#ffd866,#ffb020)}.bx-hp i.low{background:linear-gradient(#ff7a6a,#ff4d4d)}
+.bx-num{font:400 16px "Lilita One",sans-serif;color:#1b1f3b;text-align:right;margin-top:2px}
+.bx-bar{position:absolute;left:10px;right:10px;bottom:10px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:14px;background:rgba(23,21,58,.88);border:3px solid rgba(255,255,255,.85);border-radius:18px;padding:10px 12px 10px 20px;backdrop-filter:blur(4px)}
+.bx-msg{font:400 clamp(18px,2.4vw,26px) "Lilita One",sans-serif;color:#fff}.bx-msg b{font-weight:400;color:var(--sun)}
+.bx-key{min-width:clamp(170px,24vw,260px);height:58px;border-radius:14px;border:3px solid #1b1f3b;background:linear-gradient(#ffffff,#dcdff0);box-shadow:0 7px 0 #1b1f3b,inset 0 -4px 0 rgba(0,0,0,.08);font:400 22px "Lilita One",sans-serif;letter-spacing:3px;color:var(--night);cursor:pointer;animation:breathe 1s infinite}
+.bx-key.pressed{animation:press .12s}
+.bx-me.lunge{animation:mlunge .28s}@keyframes mlunge{45%{transform:translate(60px,-40px) rotate(8deg)}}
+.bx-foe.hit .spr{animation:fhit .3s}@keyframes fhit{0%,100%{filter:none}30%{filter:brightness(4) saturate(0);transform:translateX(10px)}60%{transform:translateX(-8px)}}
+.bx-foe.attack{animation:fatk .45s}@keyframes fatk{40%{transform:translate(-90px,70px) scale(1.15)}}
+.bx-me.hurt .spr{animation:mhurt .4s}@keyframes mhurt{25%,75%{filter:drop-shadow(0 0 0 #ff4d4d) sepia(1) saturate(6) hue-rotate(-30deg);transform:translateX(-10px)}50%{transform:translateX(10px)}}
+.bx.jolt{animation:jolt .18s}@keyframes jolt{50%{transform:translate(3px,-3px)}}
+.bx-star{position:absolute;width:120px;height:120px;margin:-60px;z-index:4;background:radial-gradient(circle,#fff 0 18%,#ffc531 19% 100%);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);animation:hitfx .4s forwards;pointer-events:none}
+.bx-dmg{position:absolute;z-index:6;font:400 52px "Lilita One",sans-serif;color:var(--sun);-webkit-text-stroke:5px #1b1f3b;paint-order:stroke fill;text-shadow:0 5px 0 #1b1f3b;animation:dmgup .7s forwards;pointer-events:none}
+@keyframes dmgup{0%{transform:scale(.4)}25%{transform:scale(1.15)}100%{transform:translateY(-60px) scale(1);opacity:0}}
+.bx-slash{position:absolute;z-index:5;width:220px;height:16px;margin:-8px -110px;border-radius:8px;background:linear-gradient(90deg,transparent,#fff,#ff4d4d,transparent);transform:rotate(-30deg);animation:slash .35s forwards;pointer-events:none}
+@keyframes slash{from{transform:rotate(-30deg) scaleX(0);opacity:1}to{transform:rotate(-30deg) scaleX(1.2);opacity:0}}
+.bx-foe.boom .spr{animation:boom .9s forwards}.bx-foe.boom .plat{opacity:.3}
+.bx-part{position:absolute;left:50%;top:45%;width:16px;height:16px;margin:-8px;border-radius:4px;background:#a066ff;border:3px solid #1b1f3b;z-index:3;animation:part .8s ease-out forwards}
+.bx-part:nth-child(odd){background:#ffc531}@keyframes part{to{transform:rotate(var(--a)) translateX(130px) rotate(200deg);opacity:0}}
+.bx-coin{position:absolute;width:34px;height:34px;margin:-17px;border-radius:50%;z-index:6;background:radial-gradient(circle at 35% 35%,#fff3b0,#ffd23f 45%,#e0a000);border:3px solid #1b1f3b;animation:coinfly .7s ease-out forwards}
+@keyframes coinfly{to{transform:translate(-160px,-300px) scale(.6);opacity:0}}
+@media(max-width:640px){.bx-card{min-width:170px;padding:6px 10px}.bx-name{font-size:17px}.bx-vs{font-size:70px}.me-card{bottom:96px}}
+/* Feinschliff */
+.khint{margin-top:12px;font:600 15px Fredoka,sans-serif;color:var(--soft)}
+kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 6px;margin:0 2px;border-radius:7px;background:var(--card);border:2px solid #1b1f3b;box-shadow:0 3px 0 #1b1f3b;font:400 15px "Lilita One",sans-serif;color:var(--ink)}
+.pet.hop{animation:jump .5s}.swap{animation:pop .35s cubic-bezier(.2,1.6,.5,1)}
+.flyer{position:fixed;z-index:40;width:64px;height:64px;pointer-events:none;filter:drop-shadow(0 0 12px #ffc531)}.flyer svg{width:100%;height:100%}
+.cnt.bump,.gold.bump,.st.bump{animation:bumpit .45s cubic-bezier(.2,1.8,.5,1)}@keyframes bumpit{40%{transform:scale(1.35)}}
+.mcard.match .mi{animation:mmatch .6s}@keyframes mmatch{40%{transform:rotateY(180deg) translateY(-14px) scale(1.08)}}
+.mcard.miss .back{border-color:#ff4d4d;animation:wig .35s}
+.box{position:relative}.ready{position:absolute;inset:0;display:grid;place-items:center;font:400 clamp(26px,3.4vw,40px) "Lilita One",sans-serif;color:#fff;background:rgba(25,196,160,.88);border-radius:4px 4px 18px 18px;opacity:0;transform:scale(.6);transition:.35s cubic-bezier(.2,1.6,.5,1);z-index:2}
+.case2.closed .ready{opacity:1;transform:none}.case2.closed{animation:jump .7s}
+.slot2.full{position:relative}.slot2.full::after{content:"";position:absolute;inset:-6px;border-radius:20px;border:4px solid var(--sun);animation:ring .5s forwards}@keyframes ring{from{transform:scale(.7);opacity:1}to{transform:scale(1.35);opacity:0}}
+.cc .sl.just{animation:flipin .45s cubic-bezier(.2,1.4,.5,1)}@keyframes flipin{from{transform:rotateY(90deg) scale(1.3)}}
+.cipher.solved .sl{animation:glowup 1s infinite alternate}@keyframes glowup{to{box-shadow:0 0 18px #19c4a0;transform:translateY(-3px)}}
+.maze .p.v::after{content:"";width:22%;height:22%;border-radius:50%;background:rgba(139,123,255,.45)}
+.plus{position:absolute;left:50%;top:0;transform:translateX(-50%);font:400 22px "Lilita One",sans-serif;color:var(--sun);-webkit-text-stroke:3px #1b1f3b;paint-order:stroke fill;animation:up .8s forwards;z-index:3;pointer-events:none}
+.fring{position:absolute;z-index:4;width:30px;height:30px;margin:-15px;border-radius:50%;border:4px solid var(--sun);box-shadow:0 0 16px var(--sun);animation:fring .7s forwards;pointer-events:none}@keyframes fring{to{transform:scale(4);opacity:0}}
+.board .bot.hop svg{animation:hopb .42s}@keyframes hopb{40%{transform:translateY(-22%) scale(1.06)}}
+canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
+@media(max-width:760px){.play,.hero,.idcard{grid-template-columns:minmax(0,1fr)}.helper{position:static;flex-direction:row}.klick{width:90px;height:100px;flex:none}.bubble::after{display:none}.path .dash{display:none}.path{gap:3px}.stop{width:30px;height:30px}.stop svg{width:18px;height:18px}.item{width:64px;height:64px;font-size:34px}.case{width:44%;font-size:17px}.stamp{position:static;display:inline-block;margin-top:12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" id="logo">Maus-Mission</div>
+  <div class="path" id="path"></div>
+  <div class="stars" id="stars"></div>
+  <button class="reset" id="reset">Neu starten</button>
+</header>
+<main id="stage"></main>
+<canvas id="fx"></canvas>
+
+<script>
+{
+const stage=document.getElementById('stage'),pathEl=document.getElementById('path'),starsEl=document.getElementById('stars'),resetBtn=document.getElementById('reset');
+const COLORS=['#ff6b5b','#2f9bff','#22c493','#ffb020','#a066ff','#ff5fa8'];
+let agent='',color=COLORS[1],pet='fuchs',num='',cur=0,stars=0,cleanup=null,codename='',bolts=0,t0=0,tStart=0,barRaf=0;
+const PAR=[0,110,90,50,45,80,90,75,110,180];
+const INTRO=3400;
+const MOD=['','Drohnen-Alarm!','Memory-Zeit!','Licht aus …','Schnell packen!','Was ist das Bild?','Tipp-Rennen!','Geheimschrift!','Ab ins Labyrinth!','Das Finale!'];
+const N=9;
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+/* Figuren: Agent Klick (weiß) und die Agenten-Maus des Kindes (farbig) */
+function mouse(fill,mood='',cls=''){
+  const mouth=mood==='oops'?'<path d="M50 112 Q62 104 74 112" fill="none" stroke="#1b1f3b" stroke-width="5" stroke-linecap="round"/>'
+    :'<path d="M46 104 Q62 122 78 104" fill="#1b1f3b"/><path d="M54 110 Q62 116 70 110" fill="#ff8a7a"/>';
+  return `<svg class="${cls}" viewBox="0 -14 124 168" aria-hidden="true">
+  <path d="M62 22 C62 4 86 -8 100 2 S118 18 122 6" fill="none" stroke="#1b1f3b" stroke-width="5" stroke-linecap="round"/>
+  <ellipse cx="62" cy="148" rx="40" ry="6" fill="rgba(0,0,0,.12)"/>
+  <path d="M62 20 C30 20 18 44 18 74 L18 100 C18 126 38 142 62 142 C86 142 106 126 106 100 L106 74 C106 44 94 20 62 20Z" fill="${fill}" stroke="#1b1f3b" stroke-width="5"/>
+  <path d="M62 22 V62 M20 62 H104" stroke="#1b1f3b" stroke-width="4" opacity=".55"/>
+  <rect x="56" y="32" width="12" height="20" rx="6" fill="#1b1f3b"/>
+  <path d="M30 34 Q40 26 52 28" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/>
+  <rect x="28" y="74" width="30" height="18" rx="8" fill="#1b1f3b"/><rect x="66" y="74" width="30" height="18" rx="8" fill="#1b1f3b"/>
+  <path d="M58 80 H66" stroke="#1b1f3b" stroke-width="4"/><path d="M33 79 l8 0" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/><path d="M71 79 l8 0" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+  <circle cx="34" cy="104" r="6" fill="#ff8a7a" opacity=".6"/><circle cx="90" cy="104" r="6" fill="#ff8a7a" opacity=".6"/>
+  ${mouth}</svg>`}
+const bolt=()=>`<svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-2 8 10-13h-6z" fill="#ffd23f" stroke="#1b1f3b" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
+const star=(c='#ffd23f')=>`<svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21l1.5-7L2 9.3l7-.8z" fill="${c}" stroke="#1b1f3b" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
+const icons=[
+  '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#1b1f3b" stroke-width="2.5"/><circle cx="12" cy="12" r="4" fill="#ff6b5b"/></svg>',
+  '<svg viewBox="0 0 24 24"><rect x="2" y="5" width="11" height="15" rx="2.5" fill="#2f9bff" stroke="#1b1f3b" stroke-width="2"/><rect x="11" y="3" width="11" height="15" rx="2.5" fill="#fff" stroke="#1b1f3b" stroke-width="2"/><text x="16.5" y="14" text-anchor="middle" font-size="9" font-weight="800" fill="#1b1f3b">?</text></svg>',
+  '<svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="3" fill="#e0773c" stroke="#1b1f3b" stroke-width="2"/><path d="M9 8V5h6v3" fill="none" stroke="#1b1f3b" stroke-width="2"/></svg>',
+  '<svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="2.5" fill="none" stroke="#1b1f3b" stroke-width="2.2"/><path d="M6 11h2M11 11h2M16 11h2M8 14.5h8" stroke="#1b1f3b" stroke-width="2" stroke-linecap="round"/></svg>',
+  '<svg viewBox="0 0 24 24"><path d="M4 4h6v6h4v-6h6M4 20h6v-6" fill="none" stroke="#1b1f3b" stroke-width="2.5" stroke-linecap="round"/><circle cx="18" cy="17" r="3" fill="#ffd23f" stroke="#1b1f3b" stroke-width="1.5"/></svg>',
+  '<svg viewBox="0 0 24 24"><rect x="3" y="9" width="10" height="6" rx="1.5" fill="#1b1f3b"/><path d="M13 8l5-3v14l-5-3z" fill="#ffd23f" stroke="#1b1f3b" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+  '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" fill="#ff6b5b"/><rect x="13" y="3" width="8" height="8" fill="#2f9bff"/><rect x="3" y="13" width="8" height="8" fill="#ffd23f"/><rect x="13" y="13" width="8" height="8" fill="#22c493"/></svg>',
+  '<svg viewBox="0 0 24 24"><text x="12" y="17" text-anchor="middle" font-size="15" font-weight="800" fill="#1b1f3b">★?</text></svg>',
+  '<svg viewBox="0 0 24 24"><path d="M8 6l-5 6 5 6M16 6l5 6-5 6" fill="none" stroke="#1b1f3b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'];
+{const [a,b,c,d,e,f,g,h,i]=icons;icons.splice(0,9,a,b,f,c,g,d,h,e,i)}
+document.getElementById('logo').insertAdjacentHTML('afterbegin',mouse('#fff'));
+
+
+/* Tier-Agenten: eigene Figuren mit Hut und Trenchcoat */
+const O='#1b1f3b';
+const ANIMALS=[
+ {k:'fuchs',name:'Fuchs',fur:'#f07b2d',ear:'point',in:'#ffe2c4',lid:'#f07b2d'},
+ {k:'eule',name:'Eule',fur:'#8a6a4f',ear:'tuft',in:'#8a6a4f',lid:'#8a6a4f'},
+ {k:'panda',name:'Panda',fur:'#ffffff',ear:'round',earc:O,in:O,lid:O},
+ {k:'pinguin',name:'Pinguin',fur:'#2b3350',ear:'none',lid:'#2b3350'},
+ {k:'tiger',name:'Tiger',fur:'#ff9a2e',ear:'round',earc:'#ff9a2e',in:'#ffe2c4',lid:'#ff9a2e'},
+ {k:'koala',name:'Koala',fur:'#9aa3b5',ear:'fluff',in:'#eef0f6',lid:'#9aa3b5'},
+ {k:'frosch',name:'Frosch',fur:'#4cc36a',ear:'none',lid:'#4cc36a'},
+ {k:'waschbaer',name:'Waschbär',fur:'#8e939e',ear:'point',in:'#f1f2f5',lid:O},
+ {k:'loewe',name:'Löwe',fur:'#f6b33c',ear:'mane',mane:'#c9711c',lid:'#f6b33c'},
+ {k:'baer',name:'Bär',fur:'#9a6a3f',ear:'round',earc:'#9a6a3f',in:'#d9a877',lid:'#9a6a3f'},
+ {k:'hase',name:'Hase',fur:'#e9e4ee',ear:'long',in:'#ffb3c1',lid:'#e9e4ee'},
+ {k:'katze',name:'Katze',fur:'#3a3f55',ear:'point',in:'#ffb3c1',lid:'#3a3f55'},
+ {k:'elefant',name:'Elefant',fur:'#9fb0c8',ear:'big',in:'#f2c6d0',lid:'#9fb0c8'},
+ {k:'zebra',name:'Zebra',fur:'#ffffff',ear:'point',in:'#cfd3dc',lid:'#ffffff'},
+ {k:'igel',name:'Igel',fur:'#ecd1a8',ear:'spikes',mane:'#7a5634',lid:'#ecd1a8'},
+ {k:'hoernchen',name:'Eichhörnchen',fur:'#c8642b',ear:'point',in:'#ffd9b8',lid:'#c8642b'},
+ {k:'wolf',name:'Wolf',fur:'#6f7d99',ear:'point',in:'#d9deea',lid:'#6f7d99'},
+ {k:'papagei',name:'Papagei',fur:'#e8463c',ear:'none',lid:'#fff'},
+ {k:'faultier',name:'Faultier',fur:'#b89a7a',ear:'none',lid:'#e7d6bd'},
+ {k:'erdmann',name:'Erdmännchen',fur:'#d8a86a',ear:'round',earc:'#8a5f33',in:'#5a3d22',lid:'#5a3d22'}];
+{const keep=['fuchs','frosch','pinguin','loewe','hase','elefant','zebra','igel','papagei','eule'];ANIMALS.splice(0,ANIMALS.length,...keep.map(k=>ANIMALS.find(a=>a.k===k)))}
+function eye(x,y,lid,r=12){return `<ellipse cx="${x}" cy="${y}" rx="${r+1}" ry="${r}" fill="#fff" stroke="${O}" stroke-width="3"/><circle cx="${x+3}" cy="${y+2}" r="${r*.5}" fill="${O}"/><circle cx="${x+5}" cy="${y}" r="2" fill="#fff"/>
+ <path d="M${x-r-3} ${y-r-3}H${x+r+3}V${y-2}Q${x} ${y-6} ${x-r-3} ${y-2}Z" fill="${lid}"/><path d="M${x-r} ${y-2}Q${x} ${y-7} ${x+r} ${y-2}" stroke="${O}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`}
+function animal(k,cls=''){
+ const a=ANIMALS.find(x=>x.k===k)||ANIMALS[0];let ears='',face='',nose='',eyes='';
+ if(a.ear==='point')ears=`<path d="M46 108 L34 44 L84 74Z" fill="${a.fur}" stroke="${O}" stroke-width="4" stroke-linejoin="round"/><path d="M48 96 L42 58 L72 76Z" fill="${a.in}"/><path d="M154 108 L166 44 L116 74Z" fill="${a.fur}" stroke="${O}" stroke-width="4" stroke-linejoin="round"/><path d="M152 96 L158 58 L128 76Z" fill="${a.in}"/>`;
+ if(a.ear==='tuft')ears=`<path d="M50 100 L40 52 L80 78Z" fill="#6b4f39" stroke="${O}" stroke-width="4" stroke-linejoin="round"/><path d="M150 100 L160 52 L120 78Z" fill="#6b4f39" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>`;
+ if(a.ear==='round')ears=`<circle cx="50" cy="78" r="22" fill="${a.earc}" stroke="${O}" stroke-width="4"/><circle cx="50" cy="78" r="11" fill="${a.in}"/><circle cx="150" cy="78" r="22" fill="${a.earc}" stroke="${O}" stroke-width="4"/><circle cx="150" cy="78" r="11" fill="${a.in}"/>`;
+ if(a.ear==='fluff')ears=`<circle cx="40" cy="96" r="32" fill="${a.fur}" stroke="${O}" stroke-width="4"/><circle cx="42" cy="98" r="18" fill="${a.in}"/><circle cx="160" cy="96" r="32" fill="${a.fur}" stroke="${O}" stroke-width="4"/><circle cx="158" cy="98" r="18" fill="${a.in}"/>`;
+ if(a.ear==='big')ears=`<ellipse cx="34" cy="122" rx="34" ry="44" fill="${a.fur}" stroke="${O}" stroke-width="4"/><ellipse cx="38" cy="122" rx="20" ry="30" fill="${a.in}"/><ellipse cx="166" cy="122" rx="34" ry="44" fill="${a.fur}" stroke="${O}" stroke-width="4"/><ellipse cx="162" cy="122" rx="20" ry="30" fill="${a.in}"/>`;
+ if(a.ear==='long')ears=`<g transform="rotate(-14 66 70)"><ellipse cx="66" cy="44" rx="16" ry="46" fill="${a.fur}" stroke="${O}" stroke-width="4"/><ellipse cx="66" cy="48" rx="8" ry="34" fill="${a.in}"/></g><g transform="rotate(14 134 70)"><ellipse cx="134" cy="44" rx="16" ry="46" fill="${a.fur}" stroke="${O}" stroke-width="4"/><ellipse cx="134" cy="48" rx="8" ry="34" fill="${a.in}"/></g>`;
+ if(a.ear==='mane')ears=Array.from({length:16},(_,i)=>{const t=i/16*Math.PI*2;return `<circle cx="${(100+Math.cos(t)*68).toFixed(1)}" cy="${(124+Math.sin(t)*64).toFixed(1)}" r="22" fill="${a.mane}" stroke="${O}" stroke-width="4"/>`}).join('')+`<ellipse cx="100" cy="124" rx="74" ry="70" fill="${a.mane}"/>`;
+ if(a.ear==='spikes')ears=Array.from({length:18},(_,i)=>{const t=Math.PI*(.92+i/17*1.16),c=Math.cos(t),d=Math.sin(t),tw=.17;
+   return `<path d="M${(100+Math.cos(t-tw)*58).toFixed(1)} ${(124+Math.sin(t-tw)*54).toFixed(1)} L${(100+c*92).toFixed(1)} ${(124+d*86).toFixed(1)} L${(100+Math.cos(t+tw)*58).toFixed(1)} ${(124+Math.sin(t+tw)*54).toFixed(1)}Z" fill="${a.mane}" stroke="${O}" stroke-width="3.5" stroke-linejoin="round"/>`}).join('');
+ let ex=[78,122],ey=118,lid=a.lid;
+ const smirk=`<path d="M84 156 Q102 166 120 150" stroke="${O}" stroke-width="4.5" fill="none" stroke-linecap="round"/>`;
+ const brows=`<path d="M64 98 L90 100" stroke="${O}" stroke-width="5" stroke-linecap="round"/><path d="M110 98 L136 92" stroke="${O}" stroke-width="5" stroke-linecap="round"/>`;
+ switch(a.k){
+  case 'fuchs':face=`<path d="M40 128 Q72 124 100 168 Q128 124 160 128 Q152 178 100 182 Q48 178 40 128Z" fill="#fff"/>`;nose=`<ellipse cx="100" cy="146" rx="9" ry="7" fill="${O}"/>`+smirk;break;
+  case 'eule':face=`<circle cx="78" cy="118" r="25" fill="#e8d3b5"/><circle cx="122" cy="118" r="25" fill="#e8d3b5"/><path d="M70 160 Q100 176 130 160" stroke="#6b4f39" stroke-width="4" fill="none"/>`;lid='#e8d3b5';nose=`<path d="M92 136 L108 136 L100 154Z" fill="#ffb020" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>`;break;
+  case 'panda':face=`<ellipse cx="76" cy="120" rx="20" ry="16" fill="${O}" transform="rotate(-20 76 120)"/><ellipse cx="124" cy="120" rx="20" ry="16" fill="${O}" transform="rotate(20 124 120)"/>`;nose=`<ellipse cx="100" cy="146" rx="10" ry="7" fill="${O}"/>`+smirk;break;
+  case 'pinguin':face=`<path d="M100 104 Q74 84 54 108 Q44 150 100 180 Q156 150 146 108 Q126 84 100 104Z" fill="#fff"/>`;lid='#fff';nose=`<path d="M86 140 Q100 132 114 140 Q100 156 86 140Z" fill="#ffb020" stroke="${O}" stroke-width="3"/>`;break;
+  case 'tiger':face=`<path d="M100 72 l-6 18 l12 0z M62 82 l12 14 M138 82 l-12 14 M42 120 l20 4 M44 136 l18 -2 M158 120 l-20 4 M156 136 l-18 -2" stroke="${O}" stroke-width="5" stroke-linecap="round" fill="${O}"/><ellipse cx="86" cy="152" rx="18" ry="14" fill="#fff"/><ellipse cx="114" cy="152" rx="18" ry="14" fill="#fff"/>`;nose=`<path d="M92 140 Q100 136 108 140 L100 150Z" fill="#ff7a8a" stroke="${O}" stroke-width="2.5"/>`+smirk;break;
+  case 'koala':nose=`<ellipse cx="100" cy="144" rx="14" ry="19" fill="#3a3f55" stroke="${O}" stroke-width="3"/><path d="M92 170 Q104 176 114 166" stroke="${O}" stroke-width="4" fill="none" stroke-linecap="round"/>`;break;
+  case 'frosch':face=`<circle cx="76" cy="146" r="7" fill="#ff8a7a" opacity=".55"/><circle cx="124" cy="146" r="7" fill="#ff8a7a" opacity=".55"/>`;nose=`<path d="M66 152 Q100 176 136 148" stroke="${O}" stroke-width="5" fill="none" stroke-linecap="round"/>`;break;
+  case 'loewe':face=`<ellipse cx="88" cy="152" rx="16" ry="12" fill="#fff3d6"/><ellipse cx="112" cy="152" rx="16" ry="12" fill="#fff3d6"/>`;nose=`<path d="M90 140 Q100 134 110 140 L100 150Z" fill="#8a4a1f" stroke="${O}" stroke-width="2.5"/>`+smirk;break;
+  case 'baer':face=`<ellipse cx="100" cy="152" rx="28" ry="20" fill="#e3c19a"/>`;nose=`<ellipse cx="100" cy="142" rx="10" ry="7" fill="${O}"/>`+smirk;break;
+  case 'hase':face=`<ellipse cx="88" cy="152" rx="15" ry="11" fill="#fff"/><ellipse cx="112" cy="152" rx="15" ry="11" fill="#fff"/><rect x="93" y="160" width="14" height="12" rx="3" fill="#fff" stroke="${O}" stroke-width="2.5"/><path d="M100 160v12" stroke="${O}" stroke-width="2"/>`;nose=`<path d="M93 142 Q100 138 107 142 L100 149Z" fill="#ff7a8a" stroke="${O}" stroke-width="2.5"/>`;break;
+  case 'katze':face=`<path d="M60 146 L36 140 M60 152 L36 156 M140 146 L164 140 M140 152 L164 156" stroke="#cfd3dc" stroke-width="3" stroke-linecap="round"/>`;nose=`<path d="M94 140 Q100 136 106 140 L100 146Z" fill="#ffb3c1"/><path d="M88 152 Q94 158 100 150 Q106 158 112 152" stroke="#cfd3dc" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;break;
+  case 'elefant':nose=`<path d="M90 136 Q88 170 96 186 Q102 196 112 188" stroke="${O}" stroke-width="4" fill="${a.fur}" stroke-linecap="round"/><path d="M90 136 Q92 176 112 188" fill="${a.fur}"/><path d="M95 160h8M95 172h8" stroke="${O}" stroke-width="2.5" stroke-linecap="round"/>`;break;
+  case 'zebra':face=`<path d="M84 72 Q80 90 88 100 M116 72 Q120 90 112 100 M100 72 V96 M46 112 Q58 116 62 126 M154 112 Q142 116 138 126 M44 136 Q56 136 60 146 M156 136 Q144 136 140 146" stroke="${O}" stroke-width="6" fill="none" stroke-linecap="round"/><ellipse cx="100" cy="158" rx="34" ry="22" fill="#4a5068"/>`;nose=`<ellipse cx="88" cy="154" rx="4" ry="5" fill="${O}"/><ellipse cx="112" cy="154" rx="4" ry="5" fill="${O}"/><path d="M90 168 Q102 174 112 166" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;break;
+  case 'igel':nose=`<ellipse cx="100" cy="146" rx="10" ry="8" fill="${O}"/>`+smirk;break;
+  case 'hoernchen':face=`<path d="M46 76 l-6 -18 M154 76 l6 -18" stroke="${O}" stroke-width="5" stroke-linecap="round"/><ellipse cx="100" cy="156" rx="30" ry="22" fill="#ffd9b8"/><rect x="93" y="162" width="14" height="12" rx="3" fill="#fff" stroke="${O}" stroke-width="2.5"/>`;nose=`<ellipse cx="100" cy="146" rx="8" ry="6" fill="${O}"/>`;break;
+  case 'wolf':face=`<path d="M44 130 Q72 128 100 166 Q128 128 156 130 Q150 178 100 182 Q50 178 44 130Z" fill="#d9deea"/>`;nose=`<ellipse cx="100" cy="146" rx="10" ry="7" fill="${O}"/>`+smirk;break;
+  case 'papagei':face=`<ellipse cx="78" cy="118" rx="22" ry="20" fill="#fff"/><ellipse cx="122" cy="118" rx="22" ry="20" fill="#fff"/><path d="M60 170 Q100 186 140 170" stroke="#ffb020" stroke-width="8" fill="none" stroke-linecap="round"/>`;nose=`<path d="M86 134 Q100 124 116 136 Q118 160 100 168 Q104 152 86 146Z" fill="#ffd23f" stroke="${O}" stroke-width="3.5" stroke-linejoin="round"/><path d="M90 150 Q98 156 104 158" stroke="${O}" stroke-width="3" fill="none"/>`;break;
+  case 'faultier':face=`<ellipse cx="100" cy="132" rx="50" ry="42" fill="#e7d6bd"/><path d="M58 112 Q74 104 92 118 Q88 136 72 138 Q58 130 58 112Z M142 112 Q126 104 108 118 Q112 136 128 138 Q142 130 142 112Z" fill="#5a4330"/>`;nose=`<ellipse cx="100" cy="144" rx="9" ry="6" fill="${O}"/><path d="M88 156 Q100 166 112 156" stroke="${O}" stroke-width="4" fill="none" stroke-linecap="round"/>`;break;
+  case 'erdmann':face=`<ellipse cx="78" cy="120" rx="20" ry="17" fill="#5a3d22"/><ellipse cx="122" cy="120" rx="20" ry="17" fill="#5a3d22"/><ellipse cx="100" cy="156" rx="22" ry="16" fill="#f1d7ac"/>`;nose=`<ellipse cx="100" cy="148" rx="8" ry="6" fill="${O}"/>`+smirk;break;
+  case 'waschbaer':face=`<path d="M44 118 Q70 98 100 118 Q130 98 156 118 Q150 138 124 134 Q100 126 76 134 Q50 138 44 118Z" fill="#3a3f55"/><ellipse cx="100" cy="156" rx="30" ry="22" fill="#fff"/>`;nose=`<ellipse cx="100" cy="146" rx="9" ry="7" fill="${O}"/>`+smirk;break;
+ }
+ eyes=eye(ex[0],ey,lid)+eye(ex[1],ey,lid);
+ const head=a.k==='frosch'?`<ellipse cx="100" cy="128" rx="66" ry="52" fill="${a.fur}" stroke="${O}" stroke-width="4"/>`:`<ellipse cx="100" cy="124" rx="62" ry="58" fill="${a.fur}" stroke="${O}" stroke-width="4"/>`;
+ return `<svg class="${cls}" viewBox="0 0 200 232" aria-hidden="true">
+ <ellipse cx="100" cy="226" rx="62" ry="6" fill="rgba(0,0,0,.14)"/>
+ <path d="M40 228 Q42 180 100 176 Q158 180 160 228Z" fill="#d8b47a" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M100 178 L78 228 M100 178 L122 228 M74 184 L92 206 M126 184 L108 206" stroke="${O}" stroke-width="3.5" fill="none"/>
+ <path d="M88 186 L100 178 L112 186 L100 228Z" fill="#fff" stroke="${O}" stroke-width="3"/><path d="M96 190 L104 190 L106 222 L94 222Z" fill="#ff6b5b"/>
+ ${ears}${head}${face}${eyes}${['eule','pinguin','koala','frosch','papagei','faultier','elefant'].includes(a.k)?'':brows}${nose}
+ <g transform="rotate(-8 100 70)"><ellipse cx="100" cy="72" rx="62" ry="12" fill="#2b2d42" stroke="${O}" stroke-width="4"/>
+ <path d="M64 72 Q62 30 100 26 Q138 30 136 72Z" fill="#2b2d42" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>
+ <path d="M84 32 Q100 44 116 32" stroke="#454866" stroke-width="4" fill="none"/>
+ <path d="M64 60 Q100 66 136 60 L136 70 Q100 76 64 70Z" fill="#ff6b5b"/>
+ <path d="M72 40 Q74 34 80 32" stroke="#5a5e80" stroke-width="4" fill="none" stroke-linecap="round"/></g></svg>`}
+
+function hud(){
+  pathEl.innerHTML=icons.map((ic,i)=>(i?'<span class="dash"></span>':'')+`<span class="stop ${i+1<cur?'done':i+1===cur?'on':''}">${i+1<cur?star('#fff'):ic}</span>`).join('');
+  starsEl.innerHTML=`<span class="cnt">${star()}<b>${stars}</b></span><span class="cnt">${bolt()}<b>${bolts}</b></span>`}
+
+/* Helfer-Spalte */
+function play(n,title,task,body){
+  stage.innerHTML=`<div class="card"><div class="play"><div><span class="tag">Mission ${cur} von ${N}</span><h2>${title}</h2>${task}${body}</div>
+  <div class="helper"><div class="bonus"><div class="bl">${bolt()} Blitz-Bonus</div><div class="bar" id="bar"><i></i></div><div class="note" id="bn">Schnell sein!</div></div><div class="bubble" id="bub"></div><div id="kl"></div></div></div></div>`;
+  t0=performance.now()+INTRO;const bar=document.getElementById('bar'),fill=bar.firstChild,par=PAR[cur]*1000;
+  intro(title);
+  const tickBar=t=>{const left=Math.min(1,Math.max(0,1-(t-t0)/par));fill.style.width=left*100+'%';
+    if(left>0)barRaf=requestAnimationFrame(tickBar);else{bar.classList.add('gone');document.getElementById('bn').textContent='Weiter so!'}};
+  barRaf=requestAnimationFrame(tickBar)}
+const ICO={
+ klick:'<svg viewBox="0 0 40 48"><rect x="6" y="4" width="28" height="40" rx="14" fill="#fff" stroke="#1b1f3b" stroke-width="3"/><path d="M20 4 V20 H6 V18 A14 14 0 0 1 20 4Z" fill="#ff6b5b" stroke="#1b1f3b" stroke-width="3"/><path d="M20 4V20M6 20H34" stroke="#1b1f3b" stroke-width="3"/></svg>',
+ doppel:'<svg viewBox="0 0 40 48"><rect x="6" y="4" width="28" height="40" rx="14" fill="#fff" stroke="#1b1f3b" stroke-width="3"/><path d="M20 4 V20 H6 V18 A14 14 0 0 1 20 4Z" fill="#ff6b5b" stroke="#1b1f3b" stroke-width="3"/><path d="M20 4V20M6 20H34" stroke="#1b1f3b" stroke-width="3"/><text x="20" y="38" text-anchor="middle" font-size="13" font-weight="700" fill="#1b1f3b">2×</text></svg>',
+ ziehen:'<svg viewBox="0 0 48 48"><rect x="4" y="4" width="26" height="38" rx="13" fill="#fff" stroke="#1b1f3b" stroke-width="3"/><path d="M17 4 V19 H4 V17 A13 13 0 0 1 17 4Z" fill="#ff6b5b" stroke="#1b1f3b" stroke-width="3"/><path d="M34 24 h10 m-4 -4 l4 4 -4 4" stroke="#1b1f3b" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
+ bewegen:'<svg viewBox="0 0 48 48"><rect x="11" y="6" width="26" height="38" rx="13" fill="#fff" stroke="#1b1f3b" stroke-width="3"/><path d="M4 18 v12 M44 18 v12 M8 14 v20 M40 14 v20" stroke="#ffb020" stroke-width="3" stroke-linecap="round"/></svg>',
+ tasten:'<svg viewBox="0 0 56 40"><rect x="3" y="5" width="50" height="30" rx="6" fill="#fff" stroke="#1b1f3b" stroke-width="3"/><path d="M11 14h4M21 14h4M31 14h4M41 14h4M11 22h4M21 22h4M31 22h4M41 22h4M17 29h22" stroke="#1b1f3b" stroke-width="3" stroke-linecap="round"/></svg>',
+ pfeile:'<svg viewBox="0 0 56 40"><rect x="20" y="2" width="16" height="16" rx="4" fill="#fff" stroke="#1b1f3b" stroke-width="3"/><rect x="2" y="21" width="16" height="16" rx="4" fill="#fff" stroke="#1b1f3b" stroke-width="3"/><rect x="20" y="21" width="16" height="16" rx="4" fill="#fff" stroke="#1b1f3b" stroke-width="3"/><rect x="38" y="21" width="16" height="16" rx="4" fill="#fff" stroke="#1b1f3b" stroke-width="3"/><path d="M28 14V7m-3 3l3-3 3 3" stroke="#1b1f3b" stroke-width="2.4" fill="none"/></svg>'};
+function droneArt(col,boss){return `<svg viewBox="0 0 100 70"><rect class="rotor" x="2" y="6" width="34" height="6" rx="3" fill="#1b1f3b"/><rect class="rotor" x="64" y="6" width="34" height="6" rx="3" fill="#1b1f3b"/>
+    <path d="M19 12v10M81 12v10" stroke="#1b1f3b" stroke-width="4"/><path d="M14 22h72" stroke="#1b1f3b" stroke-width="6" stroke-linecap="round"/>
+    ${boss?'<path d="M22 40 L8 30 L14 46Z M78 40 L92 30 L86 46Z" fill="#ff4d4d" stroke="#1b1f3b" stroke-width="3" stroke-linejoin="round"/>':''}
+    <ellipse cx="50" cy="40" rx="30" ry="20" fill="${col}" stroke="#1b1f3b" stroke-width="4"/><circle cx="50" cy="40" r="9" fill="#fff" stroke="#1b1f3b" stroke-width="3"/><circle cx="50" cy="40" r="4" fill="${boss?'#ff2d2d':'#1b1f3b'}"/>
+    ${boss?'<path d="M36 26 L46 32 M64 26 L54 32" stroke="#fff" stroke-width="4" stroke-linecap="round"/>':''}
+    <path d="M30 60 l-6 8M70 60 l6 8" stroke="#1b1f3b" stroke-width="4" stroke-linecap="round"/></svg>`}
+function act(k,t){return `<div class="act"><span class="ico">${ICO[k]}</span><span>${t}</span></div>`}
+function intro(title){
+  const my=cur,o=document.createElement('div');o.className='over intro';
+  o.innerHTML=`<div class="card"><div class="introk">${mouse('#fff','','klick happy')}</div><span class="tag">Mission ${cur} von ${N}</span><h2 class="introt">${title}</h2><div class="introm">${MOD[cur]||''}</div><div class="cd" id="cd"></div></div>`;
+  document.body.appendChild(o);const cd=o.querySelector('#cd');
+  ['3','2','1','LOS!'].forEach((n,i)=>setTimeout(()=>{if(cur!==my)return;cd.textContent=n;cd.classList.remove('go');void cd.offsetWidth;cd.classList.add('go');cd.style.color=n==='LOS!'?'var(--mint)':'var(--coral)'},1400+i*500));
+  setTimeout(()=>o.remove(),INTRO)}
+let shoutEl=null;
+function shout(t,sub='',col=null,mini=false){if(shoutEl)shoutEl.remove();const el=document.createElement('div');el.className='shout'+(mini?' mini':'');
+  el.innerHTML=`<b style="color:${col||'var(--coral)'}">${t}</b>${sub?`<span>${sub}</span>`:''}`;document.body.appendChild(el);shoutEl=el;
+  setTimeout(()=>{el.remove();if(shoutEl===el)shoutEl=null},mini?950:1600)}
+function clock(sec,el,onOut,bar){let end=performance.now()+sec*1000,lastS=-1,id=0,stopped=false;
+  const f=t=>{if(stopped)return;const left=Math.max(0,Math.ceil((end-t)/1000));if(bar){const fr=Math.max(0,(end-t)/(sec*1000));bar.style.width=fr*100+'%';bar.parentNode.classList.toggle('hurry',left<=5)}
+    if(left!==lastS){lastS=left;el.textContent=left;el.classList.toggle('hurry',left<=5);
+      if(left<=5&&left>0)shout(String(left),left===5?'SEKUNDEN!':'',left<=3?'#ff4d4d':'#ffb020',true)}
+    if(left===0){stopped=true;onOut&&onOut();return}
+    id=requestAnimationFrame(f)};
+  id=requestAnimationFrame(f);return{stop(){stopped=true;cancelAnimationFrame(id)},left(){return Math.max(0,(end-performance.now())/1000)}}}
+function say(t,mood=''){const b=document.getElementById('bub'),k=document.getElementById('kl');if(!b)return;
+  b.className='bubble'+(mood==='happy'?' good':mood==='oops'?' bad':'');b.textContent=t;
+  k.innerHTML=mouse('#fff',mood,'klick '+mood)}
+
+function go(i){cancelAnimationFrame(barRaf);if(cleanup){cleanup();cleanup=null}if(i===1)tStart=performance.now();cur=i;hud();window.scrollTo(0,0);screens[i]()}
+
+/* Konfetti */
+const fx=document.getElementById('fx'),ctx=fx.getContext('2d');let parts=[],fxOn=false;
+function confetti(n=140){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  fx.width=innerWidth;fx.height=innerHeight;
+  for(let i=0;i<n;i++)parts.push({x:innerWidth/2+rnd(-80,80),y:innerHeight*.45,vx:rnd(-9,9),vy:rnd(-16,-5),r:rnd(5,10),c:pick(['#ff6b5b','#2f9bff','#22c493','#ffd23f','#a066ff']),a:rnd(0,6),life:0});
+  if(!fxOn){fxOn=true;requestAnimationFrame(tick)}}
+function tick(){ctx.clearRect(0,0,fx.width,fx.height);
+  parts=parts.filter(p=>p.life<160&&p.y<fx.height+20);
+  for(const p of parts){p.life++;p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=.15;
+    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.a);ctx.fillStyle=p.c;ctx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);ctx.restore()}
+  if(parts.length)requestAnimationFrame(tick);else{fxOn=false;ctx.clearRect(0,0,fx.width,fx.height)}}
+
+/* Erfolg */
+function fly(from,to,html,cb){if(!from||!to){cb();return}const r1=from.getBoundingClientRect(),r2=to.getBoundingClientRect(),f=document.createElement('div');f.className='flyer';f.innerHTML=html;document.body.appendChild(f);
+  const x=r1.left+r1.width/2,y=r1.top+r1.height/2,dx=r2.left+r2.width/2-x,dy=r2.top+r2.height/2-y;f.style.left=x+'px';f.style.top=y+'px';
+  const an=f.animate([{transform:'translate(-50%,-50%) scale(1.8) rotate(0)'},{transform:`translate(calc(-50% + ${dx*.35}px),calc(-50% + ${dy*.35-120}px)) scale(1.4) rotate(180deg)`},{transform:`translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.6) rotate(360deg)`}],{duration:950,easing:'cubic-bezier(.45,0,.55,1)'});
+  an.onfinish=()=>{f.remove();cb()}}
+function bump(i){const c=starsEl.querySelectorAll('.cnt')[i];if(c){c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump')}}
+function win(text){
+  cancelAnimationFrame(barRaf);const fast=(performance.now()-t0)<=PAR[cur]*1000;if(fast)bolts++;
+  stars++;confetti(fast?220:140);
+  const o=document.createElement('div');o.className='over';
+  o.innerHTML=`<div class="card">${animal(pet,'me2')}<div class="bigstar">${star()}</div>
+  ${fast?`<div class="boltwin">${bolt()} Blitz-Bonus!</div>`:''}<h2 class="wint">GESCHAFFT!</h2><p class="wins">${text}</p><button class="btn" id="nx">${cur<N?'Zur nächsten Mission':'Zum Agentenausweis'}</button></div>`;
+  document.body.appendChild(o);const b=o.querySelector('#nx');b.focus();
+  setTimeout(()=>{const cn=starsEl.querySelectorAll('.cnt');fly(o.querySelector('.bigstar'),cn[0],star(),()=>{hud();bump(0)});
+    if(fast)setTimeout(()=>fly(o.querySelector('.boltwin')||o.querySelector('.bigstar'),cn[1],bolt(),()=>{hud();bump(1)}),250)},500);
+  b.onclick=()=>{o.remove();go(cur+1)}}
+
+/* Start */
+function start(){
+  stage.innerHTML=`<div class="card start"><div class="biglogo"><span>MAUS</span><span>MISSION</span></div>
+  <div class="startgrid"><div class="me" id="me"></div>
+  <div><div class="pick">Wähle deinen Agenten!</div>
+  <div class="pets">${ANIMALS.map(a=>`<button class="pet${a.k===pet?' sel':''}" data-k="${a.k}" aria-label="${a.name}">${animal(a.k)}<span>${a.name}</span></button>`).join('')}</div>
+  <button class="btn startbtn" id="go">START</button></div></div>
+  <div class="sticker"><span class="sico">&lt;/&gt;</span><span><b>INFORMATIK</b><i>an der Erich-Kästner-Gesamtschule</i></span></div></div>`;
+  const me=document.getElementById('me');
+  const draw=()=>{const a=ANIMALS.find(x=>x.k===pet);me.innerHTML=`<div class="swap">${animal(pet,'klick happy')}</div><div class="petname">Agent ${a.name}</div>`};draw();
+  const select=k=>{pet=k;stage.querySelectorAll('.pet').forEach(x=>{const on=x.dataset.k===k;x.classList.toggle('sel',on);if(on){x.classList.remove('hop');void x.offsetWidth;x.classList.add('hop')}});draw()};
+  stage.querySelectorAll('.pet').forEach(b=>b.onclick=()=>select(b.dataset.k));
+  const keys=e=>{if(!document.getElementById('go'))return;const i=ANIMALS.findIndex(a=>a.k===pet),M={ArrowRight:1,ArrowLeft:9,ArrowDown:5,ArrowUp:5}[e.key];
+    if(M){e.preventDefault();select(ANIMALS[(i+M)%10].k)}else if(e.key==='Enter'){e.preventDefault();document.getElementById('go').click()}};
+  document.addEventListener('keydown',keys);const off=()=>document.removeEventListener('keydown',keys);cleanup=off;
+  document.getElementById('go').onclick=()=>{const a=ANIMALS.find(x=>x.k===pet);agent=a.name;
+    codename=pick(['Blitz','Turbo','Schatten','Nebel','Donner','Funken','Mondschein','Sternen','Wirbel','Glitzer'])+'-'+a.name;
+    num='0-'+Math.floor(rnd(1,10))+'-'+Math.floor(rnd(0,10));off();cleanup=null;scan()};
+}
+
+/* Mission 1: Drohnen-Jagd in 4 Wellen */
+function m1(){
+  const waves=[{s:'DROHNEN-ALARM!',sub:'Fang 10 Drohnen!',n:10,k:'normal',tip:'Klick auf jede Drohne!'},
+    {s:'NUR DIE ROTEN!',sub:'Klick nur auf rote Drohnen!',n:8,k:'red',tip:'Nur die ROTEN! Die anderen gehören zu uns.'},
+    {s:'VORSICHT, VÖGEL!',sub:'Fang die Drohnen – aber keine Vögel!',n:8,k:'birds',tip:'Lass die Vögel in Ruhe!'},
+    {s:'MEGA-DROHNE!',sub:'Klick sie 15-mal!',n:15,k:'boss',tip:'Der Boss! Klick, klick, klick!'}];
+  let w=-1,hit=0,raf=0,last=performance.now(),ds=[],combo=0,lastHit=0,live=false;const timers=[];
+  play(1,'Drohnen-Jagd',act('klick','Klick die Drohnen weg!'),
+    `<div class="count" id="c">Gleich geht's los …</div><div class="field" id="fd"><div class="hp hide" id="hp"><span>MEGA-DROHNE</span><i></i></div></div>`);
+  say('Mach dich bereit!');
+  const fd=document.getElementById('fd'),c=document.getElementById('c'),hp=document.getElementById('hp'),hpi=hp.querySelector('i');
+  const droneSvg=(col,boss)=>`<svg viewBox="0 0 100 70"><rect class="rotor" x="2" y="6" width="34" height="6" rx="3" fill="#1b1f3b"/><rect class="rotor" x="64" y="6" width="34" height="6" rx="3" fill="#1b1f3b"/>
+    <path d="M19 12v10M81 12v10" stroke="#1b1f3b" stroke-width="4"/><path d="M14 22h72" stroke="#1b1f3b" stroke-width="6" stroke-linecap="round"/>
+    ${boss?'<path d="M22 40 L8 30 L14 46Z M78 40 L92 30 L86 46Z" fill="#ff4d4d" stroke="#1b1f3b" stroke-width="3" stroke-linejoin="round"/>':''}
+    <ellipse cx="50" cy="40" rx="30" ry="20" fill="${col}" stroke="#1b1f3b" stroke-width="4"/><circle cx="50" cy="40" r="9" fill="#fff" stroke="#1b1f3b" stroke-width="3"/><circle cx="50" cy="40" r="4" fill="${boss?'#ff2d2d':'#1b1f3b'}"/>
+    ${boss?'<path d="M36 26 L46 32 M64 26 L54 32" stroke="#fff" stroke-width="4" stroke-linecap="round"/>':''}
+    <path d="M30 60 l-6 8M70 60 l6 8" stroke="#1b1f3b" stroke-width="4" stroke-linecap="round"/></svg>`;
+  const birdSvg=`<svg viewBox="0 0 100 70"><path class="wing" d="M44 36 Q34 4 10 8 Q26 26 44 42Z" fill="#3d8fe0" stroke="#1b1f3b" stroke-width="3.5" stroke-linejoin="round"/><path d="M26 44 L6 34 L10 54Z" fill="#3d8fe0" stroke="#1b1f3b" stroke-width="3.5" stroke-linejoin="round"/><ellipse cx="52" cy="44" rx="30" ry="19" fill="#5fb8ff" stroke="#1b1f3b" stroke-width="4"/><circle cx="70" cy="38" r="5" fill="#1b1f3b"/><circle cx="71.5" cy="36.5" r="1.6" fill="#fff"/><path d="M80 42 L97 46 L80 50Z" fill="#ffb020" stroke="#1b1f3b" stroke-width="3" stroke-linejoin="round"/></svg>`;
+  const RED='#ff4d4d',OTHER=['#2f9bff','#22c493','#ffb020','#a066ff'];
+  function make(type,col){const s=type==='boss'?170:type==='mini'?58:type==='bird'?96:Math.max(70,100-hit*2),b=document.createElement('button');
+    b.className='drone'+(type==='bird'?' bird':'');b.setAttribute('aria-label',type==='bird'?'Vogel':'Drohne');b.style.width=s+'px';b.style.height=s*.7+'px';
+    b.innerHTML=type==='bird'?birdSvg:droneSvg(type==='mini'?'#ff9a3d':col,type==='boss');
+    const W=fd.clientWidth,H=fd.clientHeight,d={el:b,w:s,h:s*.7,x:rnd(10,Math.max(12,W-s-10)),y:rnd(30,Math.max(32,H-s*.7-10)),type,hp:15};
+    const sp=type==='boss'?110:type==='mini'?170:type==='bird'?75:45+w*12+hit*2,a=rnd(0,Math.PI*2);d.vx=Math.cos(a)*sp;d.vy=Math.sin(a)*sp;
+    if(type==='boss'){d.next=performance.now()+1400;b.classList.add('boss')}if(type==='mini'){d.x=Math.max(4,Math.min(W-s-4,col.x));d.y=Math.max(4,Math.min(H-s*.7-4,col.y));d.die=performance.now()+4500}
+    b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();click(d)});fd.appendChild(b);ds.push(d)}
+  const cnt=k=>ds.filter(d=>d.type===k).length;
+  function fill(){if(!live)return;const W=waves[w];
+    while(cnt('drone')<2&&hit+cnt('drone')<W.n)make('drone',W.k==='red'?RED:pick(OTHER.concat(RED)));
+    if(W.k==='red')while(cnt('decoy')<3)make('decoy',pick(OTHER));
+    if(W.k==='birds')while(cnt('bird')<2)make('bird')}
+  function pop(d,text,col){const p=document.createElement('div');p.className='poof';p.textContent=text;if(col)p.style.color=col;p.style.left=d.x+'px';p.style.top=d.y+'px';fd.appendChild(p);setTimeout(()=>p.remove(),700)}
+  function del(d){ds=ds.filter(x=>x!==d);d.el.remove()}
+  function click(d){if(!live)return;const W=waves[w];
+    if(d.type==='decoy'){pop(d,'Nicht die!','#2f9bff');d.el.classList.remove('nope');void d.el.offsetWidth;d.el.classList.add('nope');say('Das ist eine von uns! Nur die ROTEN!','oops');combo=0;return}
+    if(d.type==='bird'){pop(d,'Piep! Aua!','#2f9bff');say('Lass die Vögel in Ruhe!','oops');combo=0;d.vx*=-1.3;d.vy*=-1.3;return}
+    if(d.type==='mini'){del(d);pop(d,'Zack!','#ffb020');return}
+    if(d.type==='boss'&&d.shield){pop(d,'SCHILD!','#3ba4ff');say('Das Schild blockt! Kurz warten …','oops');return}
+    if(d.type==='boss'){d.hp--;fd.classList.remove('shakeit');void fd.offsetWidth;fd.classList.add('shakeit');
+      for(let k=0;k<6;k++){const sp=document.createElement('i');sp.className='spark';sp.style.left=(d.x+d.w/2)+'px';sp.style.top=(d.y+d.h/2)+'px';sp.style.setProperty('--a',(k*60+rnd(0,40))+'deg');fd.appendChild(sp);setTimeout(()=>sp.remove(),500)}
+      if(d.hp===5&&!d.rage){d.rage=true;d.el.classList.add('rage');d.vx*=1.35;d.vy*=1.35;timers.push(setTimeout(()=>shout('SIE WIRD WÜTEND!','Jetzt geht es schneller!','#ff4d4d'),300))}d.el.classList.remove('flash');void d.el.offsetWidth;d.el.classList.add('flash');d.vx*=1.07;d.vy*=1.07;
+      hpi.style.width=(d.hp/15*100)+'%';pop(d,pick(['BÄM!','ZACK!','POW!','WUMM!']),'#ff4d4d');c.textContent=`Boss: noch ${d.hp} Treffer`;
+      if(d.hp<=0){del(d);next()}return}
+    del(d);hit++;pop(d,pick(['Hab dich!','Zack!','Erwischt!']));
+    const now=performance.now();combo=now-lastHit<1200?combo+1:1;lastHit=now;
+    if(combo===3||combo===5||combo===8)shout(`${combo}er-COMBO!`,'','#ffb020',true);
+    else say(pick(['Super Klick!','Erwischt!','Weiter so!','Volltreffer!']),'happy');
+    c.textContent=`Welle ${w+1} von 4: ${hit} von ${W.n}`;
+    if(hit>=W.n)next();else fill()}
+  function next(){live=false;ds.forEach(d=>d.el.remove());ds=[];hp.classList.add('hide');
+    if(w===waves.length-1){shout('BOSS BESIEGT!','Du bist der Drohnen-Chef!');confetti(200);timers.push(setTimeout(()=>win('Klick-Profi!'),1700));return}
+    if(w>=0){shout('WELLE GESCHAFFT!','','#22c493',true);say('Stark! Gleich kommt die nächste Welle …','happy')}
+    timers.push(setTimeout(startWave,w>=0?1100:0))}
+  function startWave(){w++;hit=0;combo=0;const W=waves[w];shout(W.s,W.sub);say(W.tip);
+    c.textContent=W.k==='boss'?'Boss: noch 15 Treffer':`Welle ${w+1} von 4: 0 von ${W.n}`;
+    timers.push(setTimeout(()=>{live=true;if(W.k==='boss'){hp.classList.remove('hide');hpi.style.width='100%';make('boss','#4b2fa0')}else fill()},1500))}
+  function bossAct(d,t){if(t<d.next||!live)return;d.next=t+rnd(d.rage?900:1300,d.rage?1700:2300);
+    const ev=pick(['dash','dash','turn','blink','minis','shield']);const el=d.el;
+    if(ev==='dash'){d.vx*=2.6;d.vy*=2.6;el.classList.add('dash');say(pick(['Achtung, Turbo!','Sie rast los!']),'oops');timers.push(setTimeout(()=>{d.vx/=2.6;d.vy/=2.6;el.classList.remove('dash')},750))}
+    if(ev==='turn'){const sp=Math.hypot(d.vx,d.vy),a=rnd(0,Math.PI*2);d.vx=Math.cos(a)*sp;d.vy=Math.sin(a)*sp;el.classList.remove('wob');void el.offsetWidth;el.classList.add('wob')}
+    if(ev==='blink'){el.classList.add('blink');say('Wo ist sie hin?!','oops');timers.push(setTimeout(()=>{d.x=rnd(10,Math.max(12,fd.clientWidth-d.w-10));d.y=rnd(30,Math.max(32,fd.clientHeight-d.h-10))},250),setTimeout(()=>el.classList.remove('blink'),520))}
+    if(ev==='minis'){say('Sie schickt Mini-Drohnen! Klick sie weg!','oops');for(let k=0;k<3;k++)make('mini',{x:d.x+d.w/2-29,y:d.y+d.h/2-20})}
+    if(ev==='shield'){d.shield=true;el.classList.add('shielded');say('SCHILD! Kurz warten …','oops');timers.push(setTimeout(()=>{d.shield=false;el.classList.remove('shielded')},1300))}}
+  function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;const W=fd.clientWidth,H=fd.clientHeight;
+    for(const d of ds.slice()){if(d.type==='mini'&&t>d.die){del(d);continue}if(d.type==='boss')bossAct(d,t);d.x+=d.vx*dt;d.y+=d.vy*dt;
+      if(d.x<4||d.x>W-d.w-4){d.vx*=-1;d.x=Math.max(4,Math.min(W-d.w-4,d.x))}
+      if(d.y<4||d.y>H-d.h-4){d.vy*=-1;d.y=Math.max(4,Math.min(H-d.h-4,d.y))}
+      d.el.style.transform=`translate(${d.x}px,${d.y}px)`+(d.type==='bird'&&d.vx<0?' scaleX(-1)':'')}
+    raf=requestAnimationFrame(loop)}
+  raf=requestAnimationFrame(loop);
+  fd.addEventListener('pointerdown',e=>{if(live&&e.target===fd){combo=0;say('Knapp daneben!','oops')}});
+  timers.push(setTimeout(next,INTRO));
+  cleanup=()=>{cancelAnimationFrame(raf);timers.forEach(clearTimeout);live=false};
+}
+
+/* Mission 2: Agenten-Memory (Doppelklick zum Umdrehen) */
+function m2(){
+  const pool=ANIMALS.map(a=>a.k).filter(k=>k!==pet).sort(()=>Math.random()-.5).slice(0,6);
+  const deck=pool.concat(pool).sort(()=>Math.random()-.5);let open=[],pairs=0,lock=false,tries=0,streak=0;
+  play(2,'Agenten-Memory',act('doppel','Doppelklick dreht eine Karte um!'),
+    `<div class="count" id="mc">0 von 6 Paaren</div><div class="memo">${deck.map((k,i)=>`<div class="mcard" data-k="${k}"><div class="mi"><div class="mf front"><span>?</span></div><div class="mf back">${animal(k)}</div></div></div>`).join('')}</div>`);
+  say('Finde immer zwei gleiche Agenten!');
+  const mc=document.getElementById('mc');
+  stage.querySelectorAll('.mcard').forEach(c=>{let lastT=0;
+    c.addEventListener('pointerdown',()=>{if(lock||c.classList.contains('up'))return;const now=Date.now();
+      if(now-lastT<520){lastT=0;flip(c)}
+      else{lastT=now;c.classList.remove('tap');void c.offsetWidth;c.classList.add('tap');
+        setTimeout(()=>{if(lastT&&Date.now()-lastT>=520&&!c.classList.contains('up'))say('Zweimal schnell klicken: klick-klick!','oops')},560)}})});
+  function flip(c){c.classList.add('up');open.push(c);
+    if(open.length<2)return;tries++;lock=true;const [a,b]=open;open=[];
+    if(a.dataset.k===b.dataset.k){setTimeout(()=>{a.classList.add('done','match');b.classList.add('done','match');pairs++;streak++;if(streak>=2&&pairs<6)shout(`${streak}er-SERIE!`,'','#ffb020',true);mc.textContent=`${pairs} von 6 Paaren`;lock=false;
+        if(pairs===6){shout('ALLE GEFUNDEN!','',null);confetti(120);setTimeout(()=>win('Super Gedächtnis!'),1200)}
+        else{say(pick(['Ein Paar!','Treffer!','Super Gedächtnis!']),'happy');if(pairs===3)shout('HALBZEIT!','','#22c493',true)}},450)}
+    else{streak=0;setTimeout(()=>{a.classList.add('miss');b.classList.add('miss')},450);setTimeout(()=>{a.classList.remove('up','miss');b.classList.remove('up','miss');lock=false;say('Leider nicht gleich. Merk sie dir!','oops')},1100)}}
+}
+
+/* Mission 3: Koffer packen (Ziehen) */
+function m3(){
+  const APPLE=`<svg viewBox="0 0 60 60" width="54" height="54"><path d="M30 18 C22 10 8 12 8 30 C8 46 20 56 30 52 C40 56 52 46 52 30 C52 12 38 10 30 18Z" fill="#ff4d4d" stroke="#1b1f3b" stroke-width="3"/>
+    <circle cx="53" cy="27" r="10" fill="#fff3d6"/><circle cx="52" cy="40" r="9" fill="#fff3d6"/><circle cx="57" cy="27" r="8" style="fill:var(--card)"/><circle cx="56" cy="40" r="7" style="fill:var(--card)"/>
+    <path d="M30 18 Q30 10 34 5" stroke="#6b4220" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M33 10 Q42 3 47 11 Q38 14 33 10Z" fill="#22c493" stroke="#1b1f3b" stroke-width="2"/></svg>`;
+  const items=[['🔍',1],['🔦',1],['🕶️',1],['📷',1],['🗺️',1],['🧦',0,'sock'],['🧸',0,'teddy']];
+  const need=items.filter(i=>i[1]).length;let packed=0;
+  play(3,'Koffer packen',act('ziehen','Sachen in den Koffer ziehen!'),
+    `<div class="field" id="fd"><div class="case2" id="cs"><div class="lid"><span class="handle"></span><span class="secret">STRENG GEHEIM</span></div>
+    <div class="box"><span class="ready">✓ Bereit</span>${Array.from({length:need},()=>'<div class="slot2"></div>').join('')}</div></div></div>`);
+  say('Festhalten, ziehen, loslassen!');
+  const fd=document.getElementById('fd'),cs=document.getElementById('cs'),slots=[...cs.querySelectorAll('.slot2')];
+  const spots=[[3,5],[20,9],[37,4],[5,38],[24,42],[6,70],[28,72]].sort(()=>Math.random()-.5);
+  items.forEach((it,i)=>{
+    const el=document.createElement('div');el.className='item';el.innerHTML=it[0];
+    el.style.left=spots[i][0]+'%';el.style.top=spots[i][1]+'%';fd.appendChild(el);
+    let ox=0,oy=0,sl,st;
+    el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);el.classList.remove('back');el.classList.add('drag');
+      sl=el.style.left;st=el.style.top;const r=el.getBoundingClientRect();ox=e.clientX-r.left;oy=e.clientY-r.top});
+    el.addEventListener('pointermove',e=>{if(!el.classList.contains('drag'))return;const f=fd.getBoundingClientRect();
+      el.style.left=(e.clientX-f.left-ox)+'px';el.style.top=(e.clientY-f.top-oy)+'px';cs.classList.toggle('hot',over(e))});
+    el.addEventListener('pointerup',e=>{if(!el.classList.contains('drag'))return;el.classList.remove('drag');cs.classList.remove('hot');
+      if(over(e)&&it[1]){el.remove();const sl2=slots[packed];sl2.innerHTML=`<span>${it[0]}</span>`;sl2.classList.add('full');packed++;
+        if(packed===need){fd.querySelectorAll('.item').forEach(x=>{if(!x.classList.contains('drag'))x.remove()});cs.classList.add('closed');shout('ZU!','Koffer ist bereit!','#19c4a0',true);setTimeout(()=>win('Koffer gepackt!'),1300)}
+        else say(pick(['Eingepackt!','Perfekt!','Genau richtig!']),'happy')}
+      else{if(over(e)){say(it[2]==='sock'?'Eine Stinkesocke? Bäh! Die bleibt hier!':'Ein Teddy? Der bleibt zu Hause!','oops');shout(it[2]==='sock'?'BÄH!':'NEE!','',null,true)}
+        el.classList.add('back');el.style.left=sl;el.style.top=st}});
+  });
+  function over(e){const r=cs.getBoundingClientRect();return e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom}
+}
+
+/* Mission 4: Geheimcodes mit Tastatur */
+function m4(){
+  const words=['MAUS','CODE','AGENT','TASTE','COMPUTER'];let w=0,pos=0;
+  const rows=['QWERTZUIOP','ASDFGHJKL','YXCVBNM'];
+  play(4,'Geheimcodes tippen',act('tasten','Tippe die Buchstaben!'),
+    `<div class="count" id="c"></div><div class="fuse" id="fu"><span class="fico"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8" fill="#fff" stroke="#1b1f3b" stroke-width="2.5"/><path d="M12 14V9M10 3h4M12 3v3" stroke="#1b1f3b" stroke-width="2.5" stroke-linecap="round"/></svg></span><div class="ftrack"><i id="fz"></i></div><span class="fsec" id="ck">–</span></div><div class="screen" id="sc"></div><div class="kb">${rows.map(r=>`<div>${[...r].map(k=>`<button class="key" data-k="${k}">${k}</button>`).join('')}</div>`).join('')}</div>`);
+  say('Finde die gelbe Taste auf deiner Tastatur!');
+  const sc=document.getElementById('sc'),c=document.getElementById('c'),ck=document.getElementById('ck');let tm=null,my=cur;
+  const fz=document.getElementById('fz'),fu=document.getElementById('fu');
+  function newClock(){if(tm)tm.stop();fu.classList.remove('out');tm=clock(6+2*words[w].length,ck,()=>{ck.textContent='0';fu.classList.add('out');shout('ZEIT UM!','Weiter geht\'s – ohne Uhr!')},fz)}
+  setTimeout(()=>{if(cur===my&&w===0&&pos===0)newClock()},INTRO);
+  function draw(){const word=words[w];c.textContent=`Code ${w+1} von ${words.length}`;
+    sc.innerHTML=[...word].map((ch,i)=>`<span class="slot ${i<pos?'hit':i===pos?'next':''}">${ch}</span>`).join('');
+    stage.querySelectorAll('.key').forEach(k=>k.classList.toggle('glow',k.dataset.k===word[pos]))}
+  function key(ch){if(w>=words.length)return;const word=words[w];ch=ch.toUpperCase();
+    const kEl=stage.querySelector(`.key[data-k="${ch}"]`);if(kEl){kEl.classList.add('press');setTimeout(()=>kEl.classList.remove('press'),120)}
+    if(ch===word[pos]){pos++;
+      if(pos===word.length){w++;pos=0;
+        const fastW=tm&&tm.left()>0;if(tm)tm.stop();
+        if(w===words.length){if(fastW)shout('RICHTIG SCHNELL!','','#22c493',true);stage.querySelectorAll('.key').forEach(k=>k.classList.remove('glow'));sc.innerHTML=[...word].map(x=>`<span class="slot hit">${x}</span>`).join('');setTimeout(()=>win('Tasten-Profi!'),400);return}
+        if(fastW)shout(pick(['SCHNELL!','BLITZ-FINGER!','WOW!']),'','#22c493',true);say('Code geknackt! Hier kommt der nächste.','happy');newClock()}
+      draw()}
+    else{sc.classList.remove('shake');void sc.offsetWidth;sc.classList.add('shake');say(`Das war ${ch}. Such die Taste ${word[pos]}!`,'oops')}}
+  const onKey=e=>{if(/^[a-zA-Z]$/.test(e.key)){e.preventDefault();key(e.key)}};
+  document.addEventListener('keydown',onKey);cleanup=()=>{document.removeEventListener('keydown',onKey);if(tm)tm.stop()};
+  stage.querySelectorAll('.key').forEach(k=>k.onclick=()=>key(k.dataset.k));
+  draw();
+}
+
+/* Mission 5: Schatz-Labyrinth mit Leben, Gold und Drohnen-Kampf */
+function m5(){
+  const LV=[['###########','#S..#..c..#','#.#.#.###.#','#c#...#d..#','#.#####.#.#','#...c.d.#Z#','###########'],
+    ['#############','#S....#..c..#','#.###.#.###.#','#.#c..#...#.#','#.#.#####.#.#','#d#...c.#.#.#','#.###.#.#d#.#','#..c..#...#Z#','#############']];
+  let lv=0,map,x,y,lives,gold=0,mode='maze',fin=false,seen=new Set();const my=cur;
+  play(5,'Das Schatz-Labyrinth',act('pfeile','Mit den Pfeiltasten zum Schatz!'),
+    `<div class="mhud"><span class="hearts" id="hz"></span><span class="gold" id="gd"></span><span class="lvl" id="ml"></span></div>
+    <div class="mzwrap" id="mw"><div class="maze" id="mz"></div></div>
+    <div class="pad"><span></span><button data-d="0,-1" aria-label="hoch">↑</button><span></span><button data-d="-1,0" aria-label="links">←</button><button data-d="0,1" aria-label="runter">↓</button><button data-d="1,0" aria-label="rechts">→</button></div>`);
+  say('Sammle Gold! Vorsicht vor Wänden und Drohnen!');
+  const mz=document.getElementById('mz'),mw=document.getElementById('mw'),hz=document.getElementById('hz'),gd=document.getElementById('gd'),ml=document.getElementById('ml');
+  const heart=on=>`<svg viewBox="0 0 24 22"><path d="M12 21 C2 13 1 8 3 5 C5 2 10 2 12 6 C14 2 19 2 21 5 C23 8 22 13 12 21Z" fill="${on?'#ff4d4d':'#cfd6e6'}" stroke="#1b1f3b" stroke-width="2"/></svg>`;
+  function load(){map=LV[lv].map(r=>[...r]);lives=5;seen=new Set();map.forEach((r,j)=>r.forEach((c,i)=>{if(c==='S'){x=i;y=j;r[i]='.'}}));
+    mz.style.gridTemplateColumns=`repeat(${map[0].length},1fr)`;ml.textContent=`Level ${lv+1} von ${LV.length}`;draw()}
+  function hud(){hz.innerHTML=[0,1,2,3,4].map(i=>heart(i<lives)).join('');gd.innerHTML=`<i class="coin"></i>${gold}`}
+  function draw(bump){hud();mz.innerHTML=map.map((r,j)=>r.map((c,i)=>{
+    if(i===x&&j===y)return `<div class="p me">${animal(pet)}</div>`;
+    if(c==='#')return `<div class="w${bump&&bump[0]===i&&bump[1]===j?' hitw':''}"></div>`;
+    if(c==='c')return '<div class="p"><i class="coin spin"></i></div>';
+    if(c==='.'&&seen.has(i+','+j))return '<div class="p v"></div>';
+    if(c==='d')return `<div class="p dz">${droneArt('#a066ff')}</div>`;
+    if(c==='Z')return '<div class="p chest"><svg viewBox="0 0 40 36"><rect x="4" y="14" width="32" height="18" rx="3" fill="#c98b4b" stroke="#1b1f3b" stroke-width="3"/><path d="M4 16 Q4 4 20 4 Q36 4 36 16Z" fill="#e0a35c" stroke="#1b1f3b" stroke-width="3"/><rect x="16" y="13" width="8" height="9" rx="2" fill="#ffd23f" stroke="#1b1f3b" stroke-width="2.5"/></svg></div>';
+    return '<div class="p"></div>'}).join('')).join('')}
+  function move(dx,dy){if(mode!=='maze'||fin)return;const nx=x+dx,ny=y+dy,c=map[ny][nx];
+    if(c==='#'){lives--;draw([nx,ny]);mw.classList.remove('shakeit');void mw.offsetWidth;mw.classList.add('shakeit');
+      if(lives<=0){mode='wait';shout('AUTSCH!','Nochmal von vorne!');setTimeout(()=>{if(cur!==my)return;mode='maze';load()},1500)}
+      else say(lives===1?'Nur noch ein Leben! Pass auf!':'Autsch, eine Wand! Ein Herz weg.','oops');return}
+    seen.add(x+','+y);x=nx;y=ny;
+    if(c==='c'){map[y][x]='.';gold++;say(pick(['Gold!','Klimper!','Reich!']),'happy');draw();const m=mz.querySelector('.me');if(m){m.classList.add('bling');m.insertAdjacentHTML('beforeend','<span class="plus">+1</span>')}const g=document.getElementById('gd');g.classList.remove('bump');void g.offsetWidth;g.classList.add('bump');return}
+    if(c==='d'){draw();battle(()=>{map[y][x]='.';draw()});return}
+    if(c==='Z'){draw();fin=true;lv++;
+      if(lv<LV.length){shout(`LEVEL ${lv+1}!`,'Ein größeres Labyrinth …','#ffb020');setTimeout(()=>{if(cur!==my)return;fin=false;load()},1700)}
+      else{shout('SCHATZ!','',null);setTimeout(()=>win(`Schatz gefunden! ${gold} Gold gesammelt.`),1400)}return}
+    draw()}
+  function battle(done){mode='battle';let ehp=10,php=10,tmr=0;
+    shout('KAMPF!','',null,true);
+    const b=document.createElement('div');b.className='bx intro';
+    b.innerHTML=`<div class="bx-bg"></div><div class="bx-rays"></div><div class="bx-dust"></div>
+      <div class="bx-foe" id="es"><div class="plat red"></div><div class="spr">${droneArt('#a066ff',true)}</div></div>
+      <div class="bx-me" id="hs"><div class="plat cyan"></div><div class="spr">${animal(pet)}</div></div>
+      <div class="bx-card foe-card"><div class="bx-name">Wilde Drohne <em>Lv. 5</em></div><div class="bx-hp"><i id="eh"></i></div><div class="bx-num" id="en">10 / 10</div></div>
+      <div class="bx-card me-card"><div class="bx-name">Agent ${esc(agent)} <em>Lv. 9</em></div><div class="bx-hp mine"><i id="ph"></i></div><div class="bx-num" id="pn">10 / 10</div></div>
+      <div class="bx-vs">VS</div>
+      <div class="bx-bar"><div class="bx-msg" id="bt">Drück die <b>LEERTASTE</b>!</div><button class="bx-key" id="sb">LEERTASTE</button></div>`;
+    mw.appendChild(b);
+    const $=q=>b.querySelector(q),eh=$('#eh'),ph=$('#ph'),en=$('#en'),pn=$('#pn'),es=$('#es'),hs=$('#hs'),bt=$('#bt'),sb=$('#sb');
+    setTimeout(()=>b.classList.remove('intro'),1300);
+    const re=(el,c)=>{el.classList.remove(c);void el.offsetWidth;el.classList.add(c)};
+    function fxAt(cls,txt,x,y){const f=document.createElement('div');f.className=cls;if(txt)f.textContent=txt;f.style.left=x+'%';f.style.top=y+'%';b.appendChild(f);setTimeout(()=>f.remove(),700)}
+    function hitE(){if(mode!=='battle'||ehp<=0)return;ehp--;
+      eh.style.width=ehp*10+'%';eh.className=ehp>5?'':ehp>2?'mid':'low';en.textContent=`${ehp} / 10`;
+      re(hs,'lunge');re(es,'hit');re(b,'jolt');re(sb,'pressed');
+      fxAt('bx-star','',rnd(68,80),rnd(20,34));fxAt('bx-dmg',pick(['-1','ZACK!','BÄM!','-1','POW!']),rnd(60,78),rnd(8,22));
+      if(ehp===5){bt.innerHTML='<b>Weiter so!</b> Gleich hast du sie!'}
+      if(ehp===0){clearInterval(tmr);es.classList.add('boom');for(let k=0;k<10;k++){const p=document.createElement('i');p.className='bx-part';p.style.setProperty('--a',k*36+'deg');es.appendChild(p)}
+        bt.innerHTML='<b>GEWONNEN!</b> +3 Gold';gold+=3;
+        for(let k=0;k<3;k++)setTimeout(()=>fxAt('bx-coin','',40+k*10,55),k*120);
+        setTimeout(()=>{if(cur!==my)return;b.remove();mode='maze';shout('+3 GOLD','','#ffc531',true);done()},1500)}}
+    tmr=setInterval(()=>{if(mode!=='battle'||ehp<=0||b.classList.contains('intro'))return;
+      re(es,'attack');setTimeout(()=>{if(ehp<=0)return;re(hs,'hurt');fxAt('bx-slash','',24,58);
+        php=Math.max(3,php-1);ph.style.width=php*10+'%';ph.className=php>5?'':'mid';pn.textContent=`${php} / 10`;
+        bt.innerHTML=pick(['Gegenangriff! <b>LEERTASTE!</b>','Schneller drücken!','Gib alles! <b>LEERTASTE!</b>'])},220)},1600);
+    sb.onclick=hitE;battleKey=hitE}
+  let battleKey=null;
+  const dirs={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]};
+  const onKey=e=>{if(mode==='battle'&&(e.key===' '||e.code==='Space')){e.preventDefault();battleKey&&battleKey();return}
+    if(dirs[e.key]){e.preventDefault();move(...dirs[e.key])}};
+  document.addEventListener('keydown',onKey);cleanup=()=>{document.removeEventListener('keydown',onKey);mode='off'};
+  stage.querySelectorAll('.pad button').forEach(b=>b.onclick=()=>move(...b.dataset.d.split(',').map(Number)));
+  load();
+}
+
+/* Agentenausweis */
+function finish(){
+  const a=ANIMALS.find(x=>x.k===pet),d=new Date().toLocaleDateString('de-DE'),total=Math.round((performance.now()-tStart)/1000);
+  const fmt=x=>Math.floor(x/60)+':'+String(x%60).padStart(2,'0');let rec=null,newRec=false;
+  try{rec=JSON.parse(localStorage.getItem('mausmission-rekord')||'null');
+    if(!rec||total<rec.t){newRec=true;rec={t:total,n:codename};localStorage.setItem('mausmission-rekord',JSON.stringify(rec))}}catch(e){rec=null}
+  const mz=t=>t.toUpperCase().replace(/Ä/g,'AE').replace(/Ö/g,'OE').replace(/Ü/g,'UE').replace(/ß/g,'SS').replace(/[^A-Z0-9]/g,'<');
+  const mrz1=('IDEKG<<AGENT<'+mz(a.name)+'<<'+mz(codename)).padEnd(36,'<').slice(0,36),mrz2=(mz(num.replace(/-/g,''))+'<'+mz(d)+'<<INFORMATIK<EKG').padEnd(36,'<').slice(0,36);
+  const rank=bolts>=9?'Legende':bolts>=6?'Meister-Agent':bolts>=3?'Super-Agent':'Agent';
+  const clk='<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="9" fill="#fff" stroke="#1b1f3b" stroke-width="2.4"/><path d="M12 13V8M12 13l3 2M9 2h6" stroke="#1b1f3b" stroke-width="2.4" stroke-linecap="round"/></svg>';
+  const cup='<svg viewBox="0 0 24 24"><path d="M7 3h10v5a5 5 0 0 1-10 0z" fill="#ffc531" stroke="#1b1f3b" stroke-width="2"/><path d="M7 5H3c0 4 2 5 4 5M17 5h4c0 4-2 5-4 5M12 13v4M8 21h8l-1-4H9z" fill="none" stroke="#1b1f3b" stroke-width="2" stroke-linejoin="round"/></svg>';
+  stage.innerHTML=`<div class="card fin"><div class="rays"></div>
+  <div class="ftag">Alle ${N} Missionen geschafft</div>
+  <h1 class="ftitle">Super gemacht,<br><span>Agent ${esc(a.name)}!</span></h1>
+  <div class="idwrap"><div class="goldid"><div class="gshine"></div>
+    <div class="ghead"><span class="gcrest">${mouse('#fff3c4')}</span><span class="gtt"><b>AGENTENAUSWEIS</b><i>GEHEIMDIENST MAUS-MISSION</i></span><span class="holo"></span></div>
+    <div class="gbody"><div class="gphoto">${animal(pet)}</div>
+      <div class="gfields">
+        <div class="gf"><label>Name</label><b class="gname">Agent ${esc(a.name)}</b></div>
+        <div class="gf"><label>Codename</label><b>${esc(codename)}</b></div>
+        <div class="grow"><div class="gf"><label>Nummer</label><b>${num}</b></div><div class="gf"><label>Rang</label><b>${rank}</b></div><div class="gf"><label>Ausgestellt</label><b>${d}</b></div></div>
+        <div class="gf"><label>Unterschrift</label><span class="sig">Agent Klick</span></div>
+      </div><span class="gchip"></span></div>
+    <div class="mrz">${esc(mrz1)}<br>${esc(mrz2)}</div></div>
+    <svg class="rstamp" viewBox="0 0 200 200" aria-hidden="true"><defs><path id="scir" d="M100,100 m-68,0 a68,68 0 1,1 136,0 a68,68 0 1,1 -136,0"/></defs>
+      <circle cx="100" cy="100" r="93" fill="none" stroke="#e8462a" stroke-width="7"/><circle cx="100" cy="100" r="82" fill="none" stroke="#e8462a" stroke-width="2.5"/>
+      <text fill="#e8462a" font-family="Lilita One, sans-serif" font-size="21" letter-spacing="2"><textPath href="#scir" textLength="420" lengthAdjust="spacing">MISSION ERFÜLLT ★ MISSION ERFÜLLT ★</textPath></text>
+      <circle cx="100" cy="100" r="46" fill="#e8462a"/><path d="M100 68l9 20 22 2-17 14 5 22-19-12-19 12 5-22-17-14 22-2z" fill="#fff"/></svg></div>
+  <div class="stats"><div class="st"><span class="si">${star()}</span><b data-to="${stars}">0</b><i>Sterne</i></div>
+    <div class="st"><span class="si">${bolt()}</span><b data-to="${bolts}">0</b><i>Blitze</i></div>
+    <div class="st"><span class="si">${clk}</span><b>${fmt(total)}</b><i>Minuten</i></div></div>
+  ${rec?`<div class="rec2"><span class="si">${cup}</span><span>${newRec?'<b>NEUER REKORD!</b> ':''}Bestzeit an diesem Computer: <b>${fmt(rec.t)}</b> · ${esc(rec.n)}</span></div>`:''}
+  <div class="fend"><button class="btn nextbtn" id="again">Nächster Agent <span>→</span></button></div>
+  <div class="fbrand"><div class="sticker"><span class="sico">&lt;/&gt;</span><span><b>INFORMATIK</b><i>an der Erich-Kästner-Gesamtschule</i></span></div></div></div>`;
+  confetti(220);setTimeout(()=>confetti(160),1300);
+  setTimeout(()=>stage.querySelectorAll('.st b[data-to]').forEach(el=>{const to=+el.dataset.to;let k=0;const t=setInterval(()=>{el.textContent=++k>to?to:k;if(k>=to){clearInterval(t);el.parentNode.classList.add('bump')}},90)}),1500);
+  document.getElementById('again').onclick=()=>{agent='';stars=0;bolts=0;go(0)};
+}
+
+
+/* Fingerabdruck-Scanner (vor Mission 1) */
+function scan(){
+  cur=0;hud();const a=ANIMALS.find(x=>x.k===pet);
+  const rings=[12,20,28,36,44,52].map(r=>`<ellipse cx="60" cy="74" rx="${(r*.78).toFixed(1)}" ry="${r}" fill="none" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(r*1.4).toFixed(0)} 9"/>`).join('');
+  stage.innerHTML=`<div class="card"><span class="tag">Sicherheitskontrolle</span><h2>Fingerabdruck-Scanner</h2>
+  ${act('klick','Maustaste gedrückt halten!')}
+  <div class="scanrow"><div><div class="fp" id="fp"><svg viewBox="0 0 120 140">${rings}</svg><div class="beam"></div></div><div class="prog"><i id="pg"></i></div></div>
+  <div class="scanme">${animal(pet)}<div class="petname">Agent ${a.name}</div><p class="msg" id="sm">Warte auf Fingerabdruck …</p></div></div></div>`;
+  const fp=document.getElementById('fp'),pg=document.getElementById('pg'),sm=document.getElementById('sm');let raf=0,st=0,done=false;
+  const stop=()=>{if(done)return;cancelAnimationFrame(raf);if(st){fp.classList.remove('on');pg.style.width='0';sm.className='msg bad';sm.textContent='Zu früh losgelassen! Länger festhalten.'}st=0};
+  const step=t=>{const p=Math.min(1,(t-st)/2500);pg.style.width=p*100+'%';
+    if(p<1){raf=requestAnimationFrame(step);return}
+    done=true;fp.classList.remove('on');fp.classList.add('ok');sm.className='msg good';sm.textContent=`Zugang erlaubt! Willkommen, Agent ${a.name}.`;confetti(90);setTimeout(()=>{if(cur===0&&stage.contains(fp))go(1)},1500)};
+  fp.addEventListener('pointerdown',e=>{if(done)return;e.preventDefault();fp.setPointerCapture(e.pointerId);fp.classList.add('on');sm.className='msg';sm.textContent='Scanne …';st=performance.now();raf=requestAnimationFrame(step)});
+  fp.addEventListener('pointerup',stop);fp.addEventListener('pointercancel',stop);
+}
+
+/* Taschenlampe: versteckte Hinweise finden */
+function mLight(){
+  const things=[['🧤','Handschuh'],['👣','Fußspuren'],['📱','Handy'],['🗝️','Schlüssel'],['🕶️','Sonnenbrille'],['💌','Brief'],['🧩','Puzzleteil']];
+  let found=0;
+  play(0,'Im Dunkeln suchen',act('bewegen','Maus bewegen, Hinweise anklicken!'),
+    `<div class="field dark" id="fd"><div class="mask" id="mk"></div><div class="lamp" id="lp"><span>KLICK!</span></div></div><div class="todo" id="td">${things.map((t,i)=>`<span data-i="${i}">${t[0]} ${t[1]}</span>`).join('')}</div>`);
+  say('Leuchte langsam alles ab. Die Hinweise sind gut versteckt!');
+  const fd=document.getElementById('fd'),mk=document.getElementById('mk'),lp=document.getElementById('lp');
+  const W=fd.clientWidth,H=fd.clientHeight,pts=[];
+  things.forEach((t,i)=>{let x,y,tries=0;
+    do{x=rnd(14,W-60);y=rnd(14,H-60);tries++}while(tries<200&&pts.some(p=>Math.hypot(p[0]-x,p[1]-y)<95));
+    pts.push([x,y]);const b=document.createElement('button');b.className='clue';b.textContent=t[0];b.style.left=x+'px';b.style.top=y+'px';b.setAttribute('aria-label',t[1]);
+    b.onclick=()=>{if(b.classList.contains('found'))return;b.classList.add('found');found++;const rg=document.createElement('i');rg.className='fring';rg.style.left=(parseFloat(b.style.left)+22)+'px';rg.style.top=(parseFloat(b.style.top)+22)+'px';fd.appendChild(rg);setTimeout(()=>rg.remove(),700);
+      stage.querySelector(`#td span[data-i="${i}"]`).classList.add('ok');
+      if(found===things.length){mk.style.display='none';lp.style.display='none';fd.classList.remove('dark');setTimeout(()=>win('Adleraugen!'),500)}
+      else say(`${t[1]} gefunden! Noch ${things.length-found}.`,'happy')};
+    fd.appendChild(b)});
+  let shown=false;
+  fd.addEventListener('pointermove',e=>{const r=fd.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+    mk.style.setProperty('--x',x+'px');mk.style.setProperty('--y',y+'px');lp.style.left=x+'px';lp.style.top=y+'px';
+    let near=null;fd.querySelectorAll('.clue:not(.found)').forEach(b=>{const bx=parseFloat(b.style.left)+22,by=parseFloat(b.style.top)+22;if(Math.hypot(bx-x,by-y)<70)near=b});
+    fd.querySelectorAll('.clue.near').forEach(b=>{if(b!==near)b.classList.remove('near')});
+    lp.classList.toggle('near',!!near);if(near){near.classList.add('near');if(!shown){shown=true;say('Da ist was! Jetzt KLICKEN!','happy')}}});
+}
+
+/* Geheimbild malen: Farbtopf wählen, nur passende Felder leuchten */
+function mPixel(){
+  const img=['0000220000','0002112000','0001111000','0001331000','0001331000','0001111000','0021111200','0221111220','0000440000','0004444000'].join('');
+  const pal={1:'#c9d6f2',2:'#ff4d4d',3:'#2f9bff',4:'#ffd23f'},nm={1:'Silber',2:'Rot',3:'Blau',4:'Gelb'};
+  const total=[...img].filter(n=>n!=='0').length;let col=1,down=false,doneP=false,right=0,warned=0;
+  play(0,'Geheimbild malen',act('ziehen','Farbe wählen, leuchtende Felder anmalen!'),
+    `<div class="pwrap"><div class="pix" id="px">${[...img].map(n=>`<div data-n="${n}">${n==='0'?'':`<span>${n}</span>`}</div>`).join('')}</div>
+    <div class="pots" id="pl">${[1,2,3,4].map(n=>`<button class="pot" data-n="${n}"><span class="blob" style="background:${pal[n]}"><b>${n}</b></span><em>${nm[n]}</em><small id="left${n}"></small></button>`).join('')}</div></div>
+    <div class="count" id="pc"></div>`);
+  say('Die leuchtenden Felder anmalen. Maustaste gedrückt halten und drüberwischen!');
+  const px=document.getElementById('px'),pc=document.getElementById('pc'),cells=[...px.children];
+  const leftOf=n=>cells.filter(x=>x.dataset.n===String(n)&&!x.classList.contains('c')).length;
+  function ui(){px.dataset.sel=col;[1,2,3,4].forEach(n=>{const b=stage.querySelector(`.pot[data-n="${n}"]`),l=leftOf(n);
+      b.classList.toggle('sel',n===col);b.classList.toggle('done',l===0);b.disabled=l===0;document.getElementById('left'+n).textContent=l===0?'✓ fertig':`noch ${l}`});
+    pc.textContent=`${right} von ${total} Feldern`}
+  stage.querySelectorAll('.pot').forEach(b=>b.onclick=()=>{if(b.disabled)return;col=+b.dataset.n;ui();say(`${nm[col]}! Mal alle Felder mit der ${col} an.`)});
+  function paint(c){if(doneP||!c||!c.dataset||!c.dataset.n||c.dataset.n==='0'||c.classList.contains('c'))return;
+    if(c.dataset.n!==String(col)){c.classList.remove('nope');void c.offsetWidth;c.classList.add('nope');
+      if(Date.now()-warned>1800){warned=Date.now();say(`Hier gehört die ${c.dataset.n} hin. Nur die leuchtenden Felder!`,'oops')}return}
+    c.classList.add('c');c.style.background=pal[col];right++;
+    if(leftOf(col)===0&&right<total){shout(`${nm[col]} FERTIG!`,'','#22c493',true);const nx=[1,2,3,4].find(n=>leftOf(n)>0);col=nx;say(`Weiter mit ${nm[nx]}!`,'happy')}
+    ui();
+    if(right===total){doneP=true;down=false;say('Eine Rakete! 3 … 2 … 1 …','happy');px.classList.add('launch');
+      cells.forEach(x=>{if(x.dataset.n==='0'&&Math.random()<.22)x.textContent='✦'});
+      setTimeout(()=>shout('START!','Die Rakete fliegt!','#ffb020'),900);setTimeout(()=>win('Rakete gestartet!'),3000)}}
+  px.addEventListener('pointerdown',e=>{e.preventDefault();down=true;paint(e.target.closest('#px > div'))});
+  px.addEventListener('pointermove',e=>{if(down){const el=document.elementFromPoint(e.clientX,e.clientY);paint(el&&el.closest('#px > div'))}});
+  const up=()=>{down=false};window.addEventListener('pointerup',up);cleanup=()=>window.removeEventListener('pointerup',up);
+  ui();
+}
+
+/* Geheimschrift knacken – Zeichen für Zeichen */
+function mCipher(){
+  const msg=['DU','BIST','TOLL'],flat=msg.join(''),letters=[...new Set(flat)];
+  const SYM=[...'★●▲■◆♥☾♣'].sort(()=>Math.random()-.5),key={};letters.forEach((l,i)=>key[l]=SYM[i]);
+  let pos=0,hintT=0;const my=cur;
+  play(0,'Geheimschrift knacken',act('tasten','Zeichen suchen, Buchstaben tippen!'),
+    `<div class="how"><span><b>1</b> Zeichen ansehen</span><span><b>2</b> In der Tabelle suchen</span><span><b>3</b> Buchstaben tippen</span></div>
+    <div class="cbig"><div class="sym" id="bs"></div><div class="eq">=</div><div class="q" id="bq">?</div></div>
+    <p class="lbl" style="margin-top:14px">Geheimtabelle:</p><div class="legend" id="lg">${letters.slice().sort(()=>Math.random()-.5).map(l=>`<div data-l="${l}"><b>${key[l]}</b>= ${l}</div>`).join('')}</div>
+    <p class="lbl" style="margin-top:14px">Die Botschaft:</p><div class="cipher" id="cp"></div>`);
+  say('Ich zeige dir das erste Zeichen vor!');
+  const cp=document.getElementById('cp'),bs=document.getElementById('bs'),bq=document.getElementById('bq'),lg=document.getElementById('lg');
+  function draw(){let k=0;cp.innerHTML=msg.map(w=>`<div class="word">${[...w].map(l=>{const i=k++;return `<div class="cc"><div class="sy">${key[l]}</div><div class="sl ${i<pos?'hit':i===pos?'next':''}${i===pos-1?' just':''}">${i<pos?l:''}</div></div>`}).join('')}</div>`).join('');
+    lg.querySelectorAll('div').forEach(d=>d.classList.remove('hint'));
+    if(pos<flat.length){bs.textContent=key[flat[pos]];bs.classList.remove('go');void bs.offsetWidth;bs.classList.add('go');bq.textContent='?';
+      clearTimeout(hintT);hintT=setTimeout(()=>{if(cur!==my||pos>=flat.length)return;lg.querySelector(`[data-l="${flat[pos]}"]`).classList.add('hint');say('Tipp: Das leuchtende Feld in der Tabelle!')},4000)}}
+  function type(ch){if(pos>=flat.length)return;
+    if(ch===flat[pos]){bq.textContent=ch;pos++;
+      if(pos===flat.length){draw();cp.classList.add('solved');bs.textContent='✓';say('DU BIST TOLL – das stimmt!','happy');shout('GEKNACKT!','Die Botschaft: DU BIST TOLL','#22c493');setTimeout(()=>win('Code geknackt! So schützen Computer Geheimnisse.'),1700);return}
+      setTimeout(()=>{if(cur===my)draw()},350);if(pos===2||pos===6)say('Wort geknackt! Weiter so.','happy');else if(pos>1)say(pick(['Richtig!','Genau!','Super!']),'happy')}
+    else{bq.textContent=ch;bq.classList.remove('bad');void bq.offsetWidth;bq.classList.add('bad');say(`${ch} ist es nicht. Such ${key[flat[pos]]} in der Tabelle!`,'oops')}}
+  const onKey=e=>{if(!/^[a-zA-Z]$/.test(e.key)||pos===0)return;e.preventDefault();type(e.key.toUpperCase())};
+  document.addEventListener('keydown',onKey);
+  const demo=setTimeout(()=>{if(cur!==my)return;const d=lg.querySelector(`[data-l="${flat[0]}"]`);d.classList.add('hint');
+    say(`Schau: ${key[flat[0]]} steht in der Tabelle bei ${flat[0]}. Also tippe ich ${flat[0]}!`);
+    setTimeout(()=>{if(cur===my&&pos===0){type(flat[0]);setTimeout(()=>{if(cur===my)say('Jetzt du! Welcher Buchstabe ist das nächste Zeichen?')},900)}},2600)},INTRO+300);
+  cleanup=()=>{document.removeEventListener('keydown',onKey);clearTimeout(demo);clearTimeout(hintT)};
+  draw();
+}
+
+/* Roboter programmieren mit Vorschau-Pfad */
+function mRobot(){
+  const LV=[{s:[0,2],g:[4,2],o:[]},{s:[0,4],g:[5,0],o:[[2,2],[2,3],[2,4],[4,1],[4,2]]},{s:[0,0],g:[5,4],o:[[1,0],[1,1],[1,2],[3,2],[3,3],[3,4]]}];
+  const D={'↑':[0,-1],'↓':[0,1],'←':[-1,0],'→':[1,0]},CC={'↑':'#2f9bff','↓':'#a066ff','←':'#ffb020','→':'#22c493'};const MAX=16;
+  let lv=0,prog=[],pos,running=false;const timers=[];
+  play(0,'Roboter programmieren',act('klick','Pfeile sammeln, dann Start!'),
+    `<div class="count" id="lvl"></div><div class="board" id="bd"></div>
+    <div class="prg" id="pr"></div>
+    <div class="cmds">${Object.keys(D).map(k=>`<button data-c="${k}" style="background:${CC[k]}" aria-label="Befehl ${k}">${k}</button>`).join('')}<button class="del" id="dl" aria-label="Löschen">⌫</button><button class="run" id="rn">▶ START</button></div>`);
+  const bd=document.getElementById('bd'),pr=document.getElementById('pr'),lvl=document.getElementById('lvl'),me=animal(pet);
+  const CRATE='<svg viewBox="0 0 40 40"><rect x="3" y="3" width="34" height="34" rx="5" fill="#d99a55" stroke="#6b4220" stroke-width="3"/><path d="M6 6L34 34M34 6L6 34" stroke="#a8692f" stroke-width="4"/><rect x="3" y="3" width="34" height="34" rx="5" fill="none" stroke="#6b4220" stroke-width="3"/></svg>';
+  const GEM='<svg viewBox="0 0 40 40"><path d="M8 14 L14 6 H26 L32 14 L20 34Z" fill="#5fd0ff" stroke="#1b1f3b" stroke-width="3" stroke-linejoin="round"/><path d="M8 14H32M14 6L20 14L26 6M20 14V34" stroke="#1b1f3b" stroke-width="2" fill="none"/></svg>';
+  const isOb=(x,y)=>LV[lv].o.some(o=>o[0]===x&&o[1]===y);
+  function path(){const out=[];let p=LV[lv].s.slice(),bad=-1;
+    prog.forEach((c,i)=>{if(bad>=0)return;const nx=p[0]+D[c][0],ny=p[1]+D[c][1];
+      if(nx<0||ny<0||nx>5||ny>4||isOb(nx,ny)){bad=i;out.push({x:Math.max(0,Math.min(5,nx)),y:Math.max(0,Math.min(4,ny)),bad:true,i});return}
+      p=[nx,ny];out.push({x:nx,y:ny,i,c})});return {out,bad,end:p}}
+  function setLevel(){pos=LV[lv].s.slice();prog=[];lvl.textContent=`Level ${lv+1} von ${LV.length}`;render();
+    say(lv===0?'Klick auf Pfeile. Die Spur zeigt dir den Weg!':lv===1?'Plane den Weg um die Kisten!':'Das schwerste Level. Du schaffst das!')}
+  function trail(P){if(running||!prog.length)return;
+    const br=bd.getBoundingClientRect(),cells=[...bd.children],c=(x,y)=>{const r=cells[y*6+x].getBoundingClientRect();return [r.left-br.left+r.width/2,r.top-br.top+r.height/2]};
+    const pts=[c(...LV[lv].s)];P.out.forEach(st=>{if(!st.bad)pts.push(c(st.x,st.y))});
+    const B=P.out.find(st=>st.bad);let tip;
+    if(B){const l=pts[pts.length-1],t=c(B.x,B.y),m=[(l[0]+t[0])/2,(l[1]+t[1])/2];pts.push(m);
+      tip=`<g transform="translate(${m[0].toFixed(1)},${m[1].toFixed(1)})"><circle r="17" fill="#ff4d4d" stroke="#1b1f3b" stroke-width="3"/><path d="M-6-6L6 6M6-6L-6 6" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>`}
+    else{const e=pts[pts.length-1];tip=`<circle cx="${e[0].toFixed(1)}" cy="${e[1].toFixed(1)}" r="11" fill="#ffc531" stroke="#1b1f3b" stroke-width="3"/>`}
+    const d='M'+pts.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' L');
+    bd.insertAdjacentHTML('beforeend',`<svg class="trail" width="${br.width}" height="${br.height}"><path d="${d}" stroke="#ffc531" stroke-opacity=".9" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/>${pts.slice(1,B?-1:undefined).map(q=>`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="6" fill="#fff" stroke="#1b1f3b" stroke-width="2.5"/>`).join('')}${tip}</svg>`)}
+  function render(now=-1){const P=path();let h='';
+    for(let y=0;y<5;y++)for(let x=0;x<6;x++){const at=pos[0]===x&&pos[1]===y,g=LV[lv].g[0]===x&&LV[lv].g[1]===y,steps=P.out.filter(s=>s.x===x&&s.y===y);
+      h+=`<div class="${(x+y)%2?'t2':'t1'}${isOb(x,y)?' ob':''}${g?' gl':''}">${isOb(x,y)?CRATE:''}${g&&!at?GEM:''}${at?`<span class="bot${running?' hop':''}">${me}</span>`:''}</div>`}
+    bd.innerHTML=h;trail(P);
+    pr.innerHTML=prog.length?prog.map((c,i)=>`<span class="${i===now?'now':''}${P.bad===i&&!running?' bad':''}" style="background:${CC[c]}">${c}</span>`).join(''):'<em>Klicke unten auf die Pfeile!</em>';
+    if(!running&&P.bad>=0)say(`Achtung: Befehl ${P.bad+1} fährt gegen ${isOb(P.out[P.bad].x,P.out[P.bad].y)?'eine Kiste':'die Wand'}! Lösch ihn mit ⌫.`,'oops');
+    else if(!running&&prog.length&&P.end[0]===LV[lv].g[0]&&P.end[1]===LV[lv].g[1])say('Die Spur erreicht den Diamanten! Jetzt START drücken!','happy')}
+  function lock(v){running=v;stage.querySelectorAll('.cmds button').forEach(b=>b.disabled=v)}
+  stage.querySelectorAll('.cmds button[data-c]').forEach(b=>b.onclick=()=>{if(running)return;if(prog.length>=MAX){say('Das Programm ist voll!','oops');return}prog.push(b.dataset.c);render()});
+  document.getElementById('dl').onclick=()=>{if(running)return;prog.pop();render()};
+  document.getElementById('rn').onclick=()=>{if(running)return;if(!prog.length){say('Füge zuerst Befehle hinzu!','oops');return}
+    lock(true);pos=LV[lv].s.slice();render();say('Programm läuft …');
+    prog.forEach((c,i)=>timers.push(setTimeout(()=>{if(!running)return;const nx=pos[0]+D[c][0],ny=pos[1]+D[c][1];
+      if(nx<0||ny<0||nx>5||ny>4||isOb(nx,ny)){running=false;render(i);bd.classList.remove('shakeit');void bd.offsetWidth;bd.classList.add('shakeit');shout('BUMM!','',null,true);say('Bumm! Ändere dein Programm.','oops');timers.push(setTimeout(()=>{pos=LV[lv].s.slice();lock(false);render()},1100));return}
+      pos=[nx,ny];render(i);
+      if(i===prog.length-1){
+        if(pos[0]===LV[lv].g[0]&&pos[1]===LV[lv].g[1]){lv++;
+          if(lv===LV.length){shout('ALLE LEVEL!','Du bist Programmierer!');timers.push(setTimeout(()=>win('Du hast programmiert – wie echte Informatiker!'),1500))}
+          else{shout('DIAMANT!',`Level ${lv+1} kommt!`,'#2f9bff');confetti(70);timers.push(setTimeout(()=>{lock(false);setLevel()},1600))}}
+        else{say('Fast! Füge noch Befehle hinzu.','oops');timers.push(setTimeout(()=>{pos=LV[lv].s.slice();lock(false);render()},1300))}}},450*(i+1))))};
+  cleanup=()=>{running=false;timers.forEach(clearTimeout)};
+  setLevel();
+}
+
+const screens=[start,m1,m2,mLight,m3,mPixel,m4,mCipher,m5,mRobot,finish];
+
+let askT=null;
+resetBtn.onclick=()=>{
+  if(resetBtn.classList.contains('ask')){clearTimeout(askT);resetBtn.classList.remove('ask');resetBtn.textContent='Neu starten';
+    document.querySelectorAll('.over,.shout').forEach(o=>o.remove());agent='';stars=0;bolts=0;go(0);return}
+  resetBtn.classList.add('ask');resetBtn.textContent='Wirklich neu?';
+  askT=setTimeout(()=>{resetBtn.classList.remove('ask');resetBtn.textContent='Neu starten'},3000)};
+
+go(0);
+}
+</script>
+</body>
+</html>

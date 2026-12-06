@@ -49,12 +49,6 @@ lehrer=(html.replace('<link rel="manifest" href="manifest.webmanifest">','<link 
 for a in ('href="manifest','href="favicon.ico"','href="icon.svg"','href="apple-touch-icon.png"','src="vendor/','url("fonts/'):
   assert a in lehrer,a; lehrer=lehrer.replace(a,a.replace('"','"../',1))
 open('lehrer/index.html','w').write(lehrer)
-# Maus-Mission ohne Anmeldung: gleiche App im Ordner mission/ (Adresse …/mission/), Pfade wie bei lehrer/ mit ../
-os.makedirs('mission',exist_ok=True)
-mission=html.replace('<title>Informatik 5</title>','<title>Maus-Mission · Informatik 5</title>')
-for a in ('href="manifest','href="favicon.ico"','href="icon.svg"','href="apple-touch-icon.png"','src="vendor/','url("fonts/'):
-  assert a in mission,a; mission=mission.replace(a,a.replace('"','"../',1))
-open('mission/index.html','w').write(mission)
 # Keine lehrer.html neben lehrer/: GitHub Pages würde sonst für …/lehrer/ die lehrer.html ausliefern.
 # Alte Adressen (…/lehrer.html, …/lehrer/lehrer/ …) landen auf der 404-Seite und werden von dort umgeleitet.
 open('404.html','w').write(r'<!doctype html><meta charset="utf-8"><title>Informatik 5</title><script>var p=location.pathname,m=p.match(/^(.*?\/)lehrer/),z=m?m[1]+"lehrer/":(p.match(/^\/[^\/]+\//)||["/"])[0];if(z!==p)location.replace(z+location.search+(m?(location.hash||"#lehrer"):location.hash))</script><p>Seite nicht gefunden. <a href="/info5/">Zu Informatik 5</a></p>'+'\n')
