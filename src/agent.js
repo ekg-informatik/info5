@@ -44,7 +44,7 @@ function agentFigur(tierName,cls=""){const t=tierInfo(tierName);
 </svg>`}
 
 /* Welches Tier ist der Agent? Kind: sein eigenes Tier. Lehrer-Vorschau: der Fuchs. */
-const agentTier=()=>VS||!sitzung?"Fuchs":sitzung.tier;
+const agentTier=()=>GAST?(gastTier||"Fuchs"):VS||!sitzung?"Fuchs":sitzung.tier;
 const agentName=()=>{const n=agentTier();return `${artikel(n)==="die"?"Agentin":"Agent"} ${n}`};
 
 /* Helfer: das Tier mit Sprechblase. Breite Bildschirme: links neben dem Blatt; schmale: über der Aufgabe. */

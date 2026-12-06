@@ -987,3 +987,7 @@ button.nchip.lehrer{outline:2px solid var(--ink);outline-offset:1px}
 .st-zeile.jetzt .st-t b{color:var(--accent)}
 @media (prefers-reduced-motion:reduce){.gr-pille,.gr-pille i{transition:none}}
 .link.lm{opacity:.3;filter:grayscale(1)}.link.lm.an{opacity:1;filter:none}.nw{white-space:nowrap}
+
+/* Gast-Modus mission/ (06.12.2026) */
+.gast-tiere{margin:14px 0 22px}.gast-tiere .tier.gewaehlt{outline:4px solid var(--ink);transform:translateY(-3px)}
+.gast-missionen{display:grid;gap:14px}.gast-missionen .heute-karte{margin:0}.gast-karte[disabled]{opacity:.45}

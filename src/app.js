@@ -49,6 +49,11 @@ const FERIEN=[["2026-12-23","2027-01-06"],["2027-03-22","2027-04-03"],["2027-05-
 
 /* Alle Stationen tragen sich selbst hier ein (Dateien in src/stationen/) */
 const STATIONEN=[];
+const APP_WURZEL=(location.pathname.match(/^(.*?\/)(lehrer(\/|\.html)|mission(\/|$)|index\.html$|$)/)||[,location.pathname])[1];
+/* mission/ = Maus-Mission ohne Anmeldung (seit 06.12.2026, für Vertretungsstunden und Schnupper-Besuche):
+   nur Station 1 und 2, das Kind wählt ein Tier, nichts geht an die Datenbank. Der Stand bleibt nur in diesem Tab. */
+const GAST=location.pathname.startsWith(APP_WURZEL+"mission/");
+const LEHRER_SEITE=location.pathname.startsWith(APP_WURZEL+"lehrer/"),WURZEL=LEHRER_SEITE||GAST?"../":"";
 function station(s){STATIONEN.push(s)}
 
 /* Kapitel des Lernpfads (Reihenfolge = Reihenfolge im Schuljahr) */
@@ -209,11 +214,14 @@ function aufraeumen(){aufraeumListe.forEach(f=>{try{f()}catch(e){}});aufraeumLis
 /* Alte Versionen hatten die Anmeldung dauerhaft gespeichert: nur übernehmen, wenn die Stunde gerade läuft */
 (()=>{const alt=lsGet("if5-sitzung");if(alt&&!ssGet("if5-sitzung")&&planOffen(alt.klasse)){ssSet("if5-sitzung",alt);ssSet("if5-staende",lsGet("if5-staende")||{})}
   lsDel("if5-sitzung");lsDel("if5-staende")})();
-let sitzung=ssGet("if5-sitzung");      // {klasse, tier, token} – nur in diesem Tab
+let sitzung=GAST?null:ssGet("if5-sitzung");      // {klasse, tier, token} – nur in diesem Tab
 let staende=ssGet("if5-staende")||{};  // {stationId: prog}
 let laufend=null;                      // {st, prog}
 /* Lehrer-Vorschau (#v): alle Stationen und Teile frei durchklicken, nichts wird gespeichert */
 let VS=false,vStaende={};
+const VL=()=>VS&&!GAST;   // echte Lehrer-Vorschau (nicht der Gast-Modus)
+let gastTier=GAST?ssGet("if5-gast-tier"):null;
+if(GAST)vStaende=ssGet("if5-gast")||{};
 const basis=()=>VS?"v/":"",home=()=>VS?"v":"";
 const meineStaende=()=>VS?vStaende:standAlias(staende);
 
@@ -318,7 +326,7 @@ function lernAbgeben(nr,woerter){
 }
 function speichern(sofort){
   if(!laufend)return;
-  if(VS){vStaende[laufend.st.id]=laufend.prog;return}
+  if(VS){vStaende[laufend.st.id]=laufend.prog;if(GAST)ssSet("if5-gast",vStaende);return}
   staende[laufend.st.id]=laufend.prog;staendeLokal();
   if(laufend.st.spiel)return;   // Spielplatz bleibt nur auf diesem Gerät
   pushWarte.add(laufend.st.id);
@@ -375,8 +383,6 @@ document.addEventListener("dblclick",e=>{if(!e.target.closest("input,textarea"))
 /* lehrer/ = dieselbe App, aber als eigene Startbildschirm-App für Lehrkräfte (eigenes Manifest): öffnet die Lehrer-Ansicht.
    Dateien liegen eine Ebene höher (WURZEL). Alte Adressen …/#lehrer und …/lehrer.html leiten hierher um. */
 /* Alles vor dem ersten „lehrer…“ ist die Wurzel der App (z. B. /info5/). Doppelte Pfade (…/lehrer/lehrer/) werden repariert. */
-const APP_WURZEL=(location.pathname.match(/^(.*?\/)(lehrer(\/|\.html)|index\.html$|$)/)||[,location.pathname])[1];
-const LEHRER_SEITE=location.pathname.startsWith(APP_WURZEL+"lehrer/"),WURZEL=LEHRER_SEITE?"../":"";
 if(LEHRER_SEITE&&!/^\/?(index\.html)?$/.test(location.pathname.slice(APP_WURZEL.length+7)))location.replace(APP_WURZEL+"lehrer/"+location.search+location.hash);
 if(LEHRER_SEITE&&!location.hash)history.replaceState(null,"",location.pathname+location.search+"#lehrer");
 /* Die Lehrer-Seite zeigt nie die Schüler-Ansicht: nur #lehrer… oder die Vorschau #v… */
@@ -387,6 +393,9 @@ function render(){
   if(!LEHRER_SEITE&&location.hash.startsWith("#lehrer")&&location.pathname!==APP_WURZEL+"lehrer/"){location.replace(APP_WURZEL+"lehrer/"+location.search+location.hash);return}
   aufraeumen();
   document.body.dataset.seite=location.hash.startsWith("#lehrer")?"lehrer":"kind";
+  if(GAST){let g=location.hash.slice(1);if(!VS){VS=true;laufend=null}if(g==="v"||g.startsWith("v/"))g=g.slice(2);
+    if(gastTier&&g.startsWith("s/")){const st=GAST_STATIONEN().find(s=>s.id===g.slice(2));if(st)return seiteStation(st)}
+    laufend=null;return seiteGast()}
   if(ONLINE.url&&/github\.io$/.test(location.hostname)&&!db.online){$("#app").innerHTML=`<div class="msg no">Die Verbindung zur Datenbank konnte nicht geladen werden. Lade die Seite neu. Wenn das nicht hilft, sag deiner Lehrkraft Bescheid.</div>`;return}
   let h=location.hash.slice(1);
   if(h==="lehrer"||h.startsWith("lehrer/"))return seiteLehrer();
@@ -431,8 +440,8 @@ PIX.lampen=["0011100","0111110","0111110","0111110","0011100","0011100","0001000
 const pix=(id,px=28,kl="")=>{const m=PIX[id]||PIX[String(id).replace(/27$/,"")]||PIX.pixel;
   return`<svg class="pix ${kl}" width="${px}" height="${px}" viewBox="0 0 7 7" aria-hidden="true" shape-rendering="crispEdges">${m.map((r,y)=>[...r].map((c,x)=>c==="1"?`<rect x="${x}" y="${y}" width="1.02" height="1.02" fill="currentColor"/>`:"").join("")).join("")}</svg>`};
 const LOGO=pix("logo",26,"blau");
-const ich=()=>{if(VS)return"Lehrkraft";const t=tierInfo(sitzung.tier);return`${t.emoji} ${esc(t.name)}`};
-const kopf=()=>`<div class="top noprint"><div class="brand">${LOGO}<span>Informatik 5</span></div>${VS?`<div class="row"><span class="who">Vorschau für Lehrkräfte</span><a class="link" href="#lehrer">Zur Lehrer-Ansicht</a></div>`:sitzung?`<div class="row"><span class="who">${ich()}, ${esc(sitzung.klasse)}</span><button class="link" id="raus">Abmelden</button></div>`:""}</div>`;
+const ich=()=>{if(GAST){const t=tierInfo(gastTier||"Fuchs");return`${t.emoji} ${esc(t.name)}`}if(VS)return"Lehrkraft";const t=tierInfo(sitzung.tier);return`${t.emoji} ${esc(t.name)}`};
+const kopf=()=>`<div class="top noprint"><div class="brand">${LOGO}<span>Informatik 5</span></div>${GAST?`<div class="row">${gastTier?`<span class="who">${ich()}</span>`:""}<a class="link" href="#">Missionen</a></div>`:VS?`<div class="row"><span class="who">Vorschau für Lehrkräfte</span><a class="link" href="#lehrer">Zur Lehrer-Ansicht</a></div>`:sitzung?`<div class="row"><span class="who">${ich()}, ${esc(sitzung.klasse)}</span><button class="link" id="raus">Abmelden</button></div>`:""}</div>`;
 function kopfAktiv(){const b=$("#raus");if(b)b.onclick=async()=>{
   if(!confirm("Abmelden? Dein Stand ist gespeichert."))return;
   clearTimeout(pushTimer);await hochladen();notkopie();try{await db.abmelden(sitzung.token)}catch(e){}
@@ -471,6 +480,26 @@ async function seiteKlasse(direkt=true){
   <div class="kl-karten">${karten}</div>
   ${pfadVorschau()}${vorschauHinweis()}`;
   document.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>seiteTier(b.dataset.k));
+}
+
+/* Gast-Start (mission/): Tier wählen, dann Mission 1 oder 2. Keine Anmeldung, keine Noten in der Datenbank. */
+const GAST_STATIONEN=()=>["maus27","computer27"].map(id=>STATIONEN.find(s=>s.id===id)).filter(Boolean);
+function seiteGast(){
+  document.body.dataset.seite="kind";
+  const s=vStaende,liste=GAST_STATIONEN();
+  const karten=liste.map((x,i)=>{const p=s[x.id],fertig=!!p?.fertig,teile=x.schritte.length,da=Object.keys(p?.punkte||{}).length;
+    return`<button class="heute-karte gast-karte" data-g="${x.id}"${gastTier?"":" disabled"}>${pix(x.id,56,"blau")}<div><p class="eyebrow">Mission ${i+1} · ${teile} Teile</p><h2>${esc(x.titel)}</h2><p class="muted">${fertig?"Geschafft! Du kannst sie noch mal spielen.":da?`${da} von ${teile} Teilen geschafft`:esc(x.kurz)}</p></div><span class="btn">${fertig?"Ergebnis":da?"Weitermachen":"Los"}</span></button>`}).join("");
+  $("#app").innerHTML=kopf()+`
+  <div class="plate"><p class="eyebrow">Ohne Anmeldung · nichts wird gespeichert</p><h1>${gastTier?`Hallo ${ich()}!`:"Maus-Mission"}</h1>
+    <p style="margin:6px 0 0">${gastTier?"Wähl deine Mission. Fang mit Mission 1 an.":"Welches Tier bist du? Tipp dein Agenten-Tier an."}</p></div>
+  <div class="tiere klein gast-tiere">${TIERE.map(([e,n])=>`<button class="tier${n===gastTier?" gewaehlt":""}" data-w="${esc(n)}" aria-pressed="${n===gastTier}"><span class="e">${e}</span><span>${esc(n)}</span></button>`).join("")}</div>
+  <div class="gast-missionen">${karten}</div>
+  ${Object.keys(s).length?`<p style="margin-top:18px"><button class="btn ghost" id="gneu">Neu starten (nächstes Kind)</button></p>`:""}
+  <p class="muted small" style="margin-top:22px">Informatik 5 · Erich-Kästner-Gesamtschule · Version ${VERSION}</p>`;
+  document.querySelectorAll(".gast-tiere [data-w]").forEach(b=>b.onclick=()=>{gastTier=b.dataset.w;ssSet("if5-gast-tier",gastTier);seiteGast();
+    setTimeout(()=>document.querySelector(".gast-missionen")?.scrollIntoView({behavior:"smooth",block:"center"}),60)});
+  document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{if(!gastTier)return toast("Wähl zuerst dein Tier.");location.hash="s/"+b.dataset.g});
+  if($("#gneu"))$("#gneu").onclick=()=>{vStaende={};laufend=null;gastTier=null;ssDel("if5-gast");ssDel("if5-gast-tier");seiteGast();scrollTo(0,0)};
 }
 
 /* 2. Tier wählen (oder neu anlegen) */
@@ -649,7 +678,7 @@ function seiteStation(st){
   if(stt==="zu"||stt==="morgen"||stt==="schluss"||stt==="vorbei"){location.hash=home();return}
   {const ap=VS?null:meineStaende()[st.id];if(ap?._def&&ap._def!==st)return seiteStation(ap._def)}   // alter Stand: in der alten Fassung weiter
   if(st.spiel&&!spielplatzOffen()){toast(plusHeute()?"🔒 Der Spielplatz öffnet erst am Ende der Stunde.":"🔒 Der Spielplatz öffnet, wenn du heute deine Station mit + geschafft hast.");location.hash=home();return}
-  const frei=VS||!!st.spiel;   // frei: „Weiter“ geht immer (Vorschau und Spielplatz)
+  const frei=VL()||!!st.spiel;   // frei: „Weiter“ geht immer (Vorschau und Spielplatz)
   if(st.spiel){if(!laufend||laufend.st!==st)spielStat(st.id,g=>g.n++);
     const t0=Date.now();aufraeumListe.push(()=>spielStat(st.id,g=>g.ms=(g.ms||0)+Math.min(Date.now()-t0,20*60000)))}
   if(!laufend||laufend.st!==st){
@@ -670,16 +699,16 @@ function seiteStation(st){
   const geloest=erledigt(i);
   const rest=st.schritte.map((_,k)=>k).filter(k=>k!==i&&!erledigt(k)).length;
   $("#app").innerHTML=`
-  <div class="leiste noprint"><button class="haus" id="haus" title="Zur Übersicht – dein Stand bleibt gespeichert" aria-label="Zur Übersicht"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 9.5 10 3l7 6.5M5 8v9h4v-5h2v5h4V8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg><span>Übersicht</span></button><div class="wo">${pix(st.id,22)}<span>${esc(st.titel)}</span></div><span>Teil ${i+1} von ${st.schritte.length}${vb?` · <b>Note verbessern</b>`:""}</span>${st.spiel?`<span class="pts">Spielplatz, ohne Note</span>`:`<span class="pts">${summe(prog)} Punkte</span>`}</div>
-  <div class="steps noprint springen">${st.schritte.map((_,k)=>{const darf=VS||(vb?vb.offen.includes(k):k in prog.punkte||k<=(prog.weitester||0));
+  <div class="leiste noprint"><button class="haus" id="haus" title="Zur Übersicht – dein Stand bleibt gespeichert" aria-label="Zur Übersicht"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 9.5 10 3l7 6.5M5 8v9h4v-5h2v5h4V8" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg><span>${GAST?"Missionen":"Übersicht"}</span></button><div class="wo">${pix(st.id,22)}<span>${esc(st.titel)}</span></div><span>Teil ${i+1} von ${st.schritte.length}${vb?` · <b>Note verbessern</b>`:""}</span>${st.spiel?`<span class="pts">Spielplatz, ohne Note</span>`:`<span class="pts">${summe(prog)} Punkte</span>`}</div>
+  <div class="steps noprint springen">${st.schritte.map((_,k)=>{const darf=VL()||(vb?vb.offen.includes(k):k in prog.punkte||k<=(prog.weitester||0));
     return`<i class="${k===i&&!erledigt(k)?"now":erledigt(k)?"ok":""}${k===i?" hier":""}${darf?"":" zu"}"${darf?` data-sp="${k}" title="Zu Teil ${k+1}"`:""}></i>`}).join("")}</div>
   ${sch.art?`<p class="art"><i></i>${esc(sch.art)}</p>`:""}<h1>${esc(sch.titel)}</h1>
   ${sch.merke?`<div class="aha merke"><b>Merke</b> ${sch.merke}</div>`:""}
   <div id="body"></div>
   <div id="hilfe"></div>
   <div class="nav noprint">
-    <button class="btn ghost pfeil" id="zur">${vb?"Zum Ergebnis":i===0?"Zum Lernpfad":"Zurück"}</button>
-    <button class="btn pfeil" id="weiter">${(VS||st.spiel?i===st.schritte.length-1:rest===0)?"Fertig":"Weiter"}</button>
+    <button class="btn ghost pfeil" id="zur">${vb?"Zum Ergebnis":i===0?(GAST?"Zu den Missionen":"Zum Lernpfad"):"Zurück"}</button>
+    <button class="btn pfeil" id="weiter">${(VL()||st.spiel?i===st.schritte.length-1:rest===0)?"Fertig":"Weiter"}</button>
   </div>`;
   if(!vb)prog.weitester=Math.max(prog.weitester||0,i);
   kopfAktiv();
@@ -693,7 +722,7 @@ function seiteStation(st){
   $("#haus").onclick=()=>{if(Object.keys(prog.punkte||{}).length||vb)speichern(true);location.hash=home()};
   prog.daten[i]=prog.daten[i]||{};
   /* Hilfe-Kasten: nach 3 Fehlversuchen ein Schubs, nach 6 (oder 6 Minuten am selben Teil) darf man überspringen */
-  const hilfeBox=mitSkip=>{const h=$("#hilfe");if(!h||VS||erledigt(i))return;
+  const hilfeBox=mitSkip=>{const h=$("#hilfe");if(!h||VL()||erledigt(i))return;
     h.innerHTML=`<div class="hilfe-box"><b>Kurz durchatmen.</b> ${sch.tipp||"Lies die Aufgabe oben noch einmal langsam, Wort für Wort. Schau dir das Beispiel und den Merke-Kasten an."} Kommst du trotzdem nicht weiter? <b>Heb die Hand.</b> Fragen ist schlau, nicht peinlich.
       ${mitSkip?`<div class="skip-zeile">Du hast es oft versucht. Das ist okay. <button class="btn ghost" id="skip">Diesen Teil überspringen</button><span class="muted small">Dafür gibt es keine Punkte. Du kannst den Teil später noch einmal machen.</span></div>`:""}</div>`;
     if(mitSkip)$("#skip").onclick=()=>{if(erledigt(i))return;
@@ -732,7 +761,7 @@ function seiteStation(st){
   /* Auftrags-Karte vor jedem Laptop-Spiel (seit 04.12.2026, Talib: Kinder wissen nicht, was dran ist): Erst steht der Auftrag groß
      in der Mitte, mit „Los geht's“. Das Spiel startet erst danach (Timer laufen noch nicht). Einmal pro Teil, nicht in der Lehrer-Vorschau. */
   const starte=()=>{sch.zeige($("#body"),ctx);rundenBeobachten($("#body"));nachZeige()};
-  if(AG&&sch.auftrag&&!geloest&&!VS&&!prog.daten[i].intro){
+  if(AG&&sch.auftrag&&!geloest&&!VL()&&!prog.daten[i].intro){
     $("#body").innerHTML=`<div class="ag-intro" role="dialog" aria-label="Dein Auftrag"><p class="ai-kopf">${agentArtIcon(sch.art)}<span>Teil ${i+1} von ${st.schritte.length}</span></p>
       <div class="ai-tier" aria-hidden="true">${tierInfo(agentTier()).emoji}</div><h2>${esc(sch.titel)}</h2><p class="ai-auftrag">${lpDateiChips(sch.auftrag)}</p>
       <button class="btn ai-los" id="ailos">Los geht's <span aria-hidden="true">➜</span></button><small class="ai-taste">oder <b>Enter</b> drücken</small></div>`;
@@ -755,7 +784,7 @@ function seiteStation(st){
       agentSag("Lies hier: Was sollst du tun?","oops");t=setTimeout(schubs,25000)};
     const neu=()=>{clearTimeout(t);t=setTimeout(schubs,20000)};neu();
     b.addEventListener("pointerdown",neu);b.addEventListener("keydown",neu);aufraeumListe.push(()=>clearTimeout(t))}
-  if(VS&&ctx.loesung){{const pts=document.querySelector(".leiste .pts");if(pts)pts.insertAdjacentHTML("beforebegin",`<button class="btn ghost noprint lsg-klein" id="loesung">Lösung zeigen</button>`);else $("#body").insertAdjacentHTML("beforebegin",`<button class="btn ghost noprint" id="loesung" style="margin:0 0 14px;min-height:40px;padding:6px 14px">Lösung zeigen (nur Vorschau)</button>`)}
+  if(VL()&&ctx.loesung){{const pts=document.querySelector(".leiste .pts");if(pts)pts.insertAdjacentHTML("beforebegin",`<button class="btn ghost noprint lsg-klein" id="loesung">Lösung zeigen</button>`);else $("#body").insertAdjacentHTML("beforebegin",`<button class="btn ghost noprint" id="loesung" style="margin:0 0 14px;min-height:40px;padding:6px 14px">Lösung zeigen (nur Vorschau)</button>`)}
     $("#loesung").onclick=()=>{ctx.loesung();$("#loesung").remove()}}
   }
   const geheZu=k=>{if(vb)vb.schritt=k;else prog.schritt=k;speichern();seiteStation(st);scrollTo(0,0)};
@@ -873,7 +902,7 @@ function seiteErgebnis(st,prog){
   $("#app").innerHTML=kopf()+`
   <p class="eyebrow">Ergebnis, ${esc(st.titel)}</p>
   <div class="ergebnis result">
-    <div><h1 style="margin:0 0 4px">${ich()}</h1><p class="muted" style="margin:0">${VS?"Vorschau":"Klasse "+esc(sitzung.klasse)}</p>
+    <div><h1 style="margin:0 0 4px">${ich()}</h1><p class="muted" style="margin:0">${GAST?"Maus-Mission":VS?"Vorschau":"Klasse "+esc(sitzung.klasse)}</p>
       <dl><dt>Punkte</dt><dd>${summe(prog)} von ${wertMax(st,prog)} (${bw.pz} %)</dd>
       <dt>Fehlversuche</dt><dd>${Object.values(prog.fehler||{}).reduce((a,b)=>a+b,0)}</dd>
       <dt>Gearbeitet</dt><dd>${zeit(prog.aktiv)}</dd>
@@ -887,7 +916,7 @@ function seiteErgebnis(st,prog){
   ${st.ergebnis?`<div class="block">${st.ergebnis(prog.daten)}</div>`:""}
   ${VS?"":offen.length?`<p class="muted" style="margin:0 0 14px">Du kannst deine Note verbessern: Du machst nur ${teile} noch einmal, bei denen du Punkte verloren hast. Deine Punkte können dabei nur mehr werden.</p>`
     :""}
-  <div class="nav noprint"><button class="btn ghost" id="zur">Zum Lernpfad</button>${offen.length?`<button class="btn${z==="+"&&spielZeit()?" ghost":""}" id="besser">Note verbessern</button>`:""}${!VS&&z==="+"&&spielZeit()?`<button class="btn" id="spielen">Zum Spielplatz</button>`:""}</div>
+  <div class="nav noprint"><button class="btn ghost" id="zur">${GAST?"Zu den Missionen":"Zum Lernpfad"}</button>${offen.length?`<button class="btn${z==="+"&&spielZeit()?" ghost":""}" id="besser">Note verbessern</button>`:""}${!VS&&z==="+"&&spielZeit()?`<button class="btn" id="spielen">Zum Spielplatz</button>`:""}</div>
   `;
   kopfAktiv();
   if(agentAn(st)){document.body.classList.add("agent");aufraeumListe.push(()=>document.body.classList.remove("agent"));
