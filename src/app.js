@@ -493,7 +493,7 @@ function seiteStart(){
       ${nachholen.length?`<div class="sn-nach"><b>Wieder offen:</b> ${nachholen.map(x=>`<button class="sn-chip" data-id="${x.id}">${pix(x.id,16)}${pfad.indexOf(x)+1}. ${esc(x.titel)}</button>`).join("")}</div>`:""}
     </div></section>`;
   const KF={fit:"#2f9bd6",netz:"#f2643b",daten:"#8a5bd6",algo:"#19b48f",ki:"#e0a21b",ich:"#e0508a"};
-  const weg=`<section class="sn-weg"><div class="sn-weg-kopf"><h2>${VS?"Lernpfad":"Dein Weg"}</h2><span>${fertig} von ${pfad.length} geschafft</span></div>
+  const weg=`<section class="sn-weg"><div class="sn-weg-kopf"><h2 class="sn-kopf"><span class="sn-kopf-ic weg">${W_IC.pfad}</span>${VS?"Lernpfad":"Dein Weg"}</h2><span class="sn-fort"><i><u style="width:${Math.round(fertig/pfad.length*100)}%"></u></i><b>${fertig}</b>&nbsp;von ${pfad.length} geschafft</span></div>
     <ol class="sn-knoten">${pfad.map((x,i)=>{const p=s[x.id],stt=status(x),bw=p?.fertig&&!p.gestoppt?bewertung(x,p):null;
       const hier=x===akt&&!heroText;
       const tip=stt==="fertig"?`Note ${bw.z}${bw.stern?" ⭐":""}`:stt==="offen"?(p?"angefangen":"offen"):stt==="vorbei"?(p?"Woche vorbei":"vorbei"):stt==="schluss"?"nächste Stunde":"kommt noch";
@@ -514,7 +514,7 @@ function seiteStart(){
   const warm=STATIONEN.some(x=>x.id==="aufwaermen")?`<button class="sn-karte sn-warm" data-sp="aufwaermen"><span class="sn-flamme sn-uhr" aria-hidden="true"><svg viewBox="0 0 40 40" width="38" height="38"><rect x="15.5" y="1.5" width="9" height="5" rx="1.5" fill="#ffc531" stroke="#1f2340" stroke-width="2"/><path d="M30 9.5l3-3" stroke="#1f2340" stroke-width="2.6" stroke-linecap="round"/><circle cx="20" cy="22.5" r="14" fill="#fff" stroke="#1f2340" stroke-width="2.6"/><path d="M8.5 22.5h2M29.5 22.5h2M20 11v2" stroke="#1f2340" stroke-width="1.8" stroke-linecap="round"/><path d="M22 12.5l-7.5 11.5h6l-2 9 8.5-12.5h-6z" fill="#ffc531" stroke="#1f2340" stroke-width="1.8" stroke-linejoin="round"/></svg></span>
     <span class="sn-k-text"><h3>Aufwärmen</h3><p>90 Sekunden Blitz-Fragen${rek!=null?` · Rekord: ${rek}`:""}</p></span><span class="sn-pfeil" aria-hidden="true">›</span></button>`:"";
   const platzFrei=VS||!akt||stAkt==="morgen"||stAkt==="schluss";
-  const spiele=`<section class="sn-karte sn-spielzeile"><div class="sn-sz-kopf"><h3>Spielplatz</h3><span>ohne Note</span></div>
+  const spiele=`<section class="sn-karte sn-spielzeile"><div class="sn-sz-kopf"><span class="sn-kopf-ic spiel">${W_IC.spiel}</span><div><h3>Spielplatz</h3><span>ohne Note</span></div></div>
     <div class="sn-sz-liste">${SPIELE().map(x=>`<button class="sn-spiel" data-sp="${x.id}" title="${esc(x.titel)}${spielRekord(x.id)!=null?` · Rekord ${spielRekord(x.id)}`:""}">${pix(x.id,22)}<small>${esc(x.titel)}</small></button>`).join("")}</div>
     ${typeof kampfPlatzKarte==="function"?`<div class="sn-sz-kampf">${kampfPlatzKarte(platzFrei)}</div>`:""}</section>`;
   document.body.classList.add("agent","sn");aufraeumListe.push(()=>document.body.classList.remove("agent","sn"));
