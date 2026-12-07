@@ -109,8 +109,9 @@ async function seiteTier(klasse){
         ${zeilen?`<div class="w-zeiten">${zeilen}</div>`:""}</section>${wegVorschau()}${vorschauFuss()}`;
     $("#neu").onclick=()=>seiteTier(klasse);return}
   /* Auf diesem PC war zuletzt dieses Tier angemeldet: groß vorschlagen (die meisten sitzen am selben Platz) */
-  const zl=lsGet(APP.pre+"-zuletzt"),zt=zl&&zl.klasse===klasse&&r.liste.find(x=>x.tier===zl.tier&&!x.besetzt);
-  const liste=[...r.liste].sort((a,b)=>a.tier.localeCompare(b.tier,"de"));
+  const zl=lsGet(APP.pre+"-zuletzt"),zt=zl&&zl.klasse===klasse&&r.liste.find(x=>x.tier===zl.tier&&!x.besetzt&&!x.fremd);
+  /* Seit 07.12.2026 Gruppensperre: Figuren der anderen Halbgruppe erscheinen in dieser Stunde gar nicht (Server meldet „fremd“) */
+  const liste=r.liste.filter(x=>!x.fremd).sort((a,b)=>a.tier.localeCompare(b.tier,"de"));
   $("#liste").innerHTML=`<section class="w-buehne w-tierkopf flach">
       <div class="w-figur">${wMaskott(58)}</div>
       <div><p class="w-eyebrow">${APP.klasse} ${esc(klasse)} · ${grussText()}</p><h1>${APP.welches}</h1><p class="w-unter">Tippe auf ${APP.deins}.</p></div>
@@ -119,7 +120,7 @@ async function seiteTier(klasse){
       return`<button class="w-tier" data-t="${esc(x.tier)}" ${x.besetzt?"disabled":""}>${x.besetzt?`<span class="w-besetzt">besetzt</span>`:""}${wBild(x.tier,60)}<span>${esc(t.name)}</span></button>`}).join("")}</div>`
       :`<p class="muted">In dieser ${APP.klasse} gibt es noch keine ${APP.tiere}. Frag Herrn Gündoğdu.</p>`}</section>
     <div id="m" class="w-meldung no"></div>
-    <div class="w-fuss"><span>${APP.deinsG} ist grau? Dann sag sofort Herrn Gündoğdu Bescheid.</span><span>Du weißt ${APP.deins} nicht mehr? Frag Herrn Gündoğdu.</span></div>`;
+    <div class="w-fuss"><span>${APP.deinsG} ist grau? Dann sag sofort Herrn Gündoğdu Bescheid.</span><span>Du findest ${APP.deins} nicht oder weißt es nicht mehr? Frag Herrn Gündoğdu.</span></div>`;
   const listeEl=$("#liste");
   const rein=async(tier,knoepfe)=>{knoepfe.forEach(x=>x.disabled=true);listeEl.dataset.busy="1";
     let r;try{r=await db.anmelden(klasse,tier)}catch(e){r={fehler:"netz"}}
@@ -133,6 +134,7 @@ async function seiteTier(klasse){
     let r2;try{r2=await db.tiere(klasse)}catch(e){return}
     if(!document.body.contains(listeEl)||listeEl.dataset.busy||!r2||!r2.offen)return;
     (r2.liste||[]).forEach(x=>{const b=[...listeEl.querySelectorAll(".w-tier[data-t]")].find(e=>e.dataset.t===x.tier);if(!b)return;
+      if(x.fremd){b.hidden=true;b.disabled=true;return}
       const bes=!!x.besetzt;if(b.disabled===bes)return;b.disabled=bes;const s=b.querySelector(".w-besetzt");
       if(bes&&!s)b.insertAdjacentHTML("afterbegin",`<span class="w-besetzt">besetzt</span>`);if(!bes&&s)s.remove()})},5000);
   if(zt)$("#dasbinich").onclick=()=>rein(zt.tier,[...document.querySelectorAll("#app button")]);
@@ -158,9 +160,9 @@ function anmeldeErgebnis(klasse,tier,r,nochmal){
       lsSet(APP.pre+"-ungesendet",(lsGet(APP.pre+"-ungesendet")||[]).filter(x=>x!==un&&!(x.klasse===klasse&&x.tier===tier)));setTimeout(hochladen,500)}
     staendeLokal();toast(`Hallo ${t.name}!`);ssSet(APP.pre+"-lz-erinnern",1);location.hash="";render();planLaden();return}
   const T={besetzt:`Diese${APP.tier==="Figur"?" Figur":"s Tier"} ist schon an einem anderen Platz angemeldet. Sag Herrn Gündoğdu Bescheid.`,zu:`Die ${APP.klasse} ist gerade geschlossen.`,
-    unbekannt:`Diese${APP.tier==="Figur"?" Figur":"s Tier"} gibt es nicht mehr.`,vergeben:"Das hat sich gerade jemand anderes genommen.",voll:`Die ${APP.klasse} ist voll. Sag Herrn Gündoğdu Bescheid.`,netz:"Keine Verbindung. Versuch es noch mal."};
+    unbekannt:`Diese${APP.tier==="Figur"?" Figur":"s Tier"} gibt es nicht mehr.`,fremd:`Diese${APP.tier==="Figur"?" Figur":"s Tier"} gehört zur anderen Gruppe. Nimm ${APP.deins.replace("dein ","dein eigenes ")}! Du weißt es nicht? Frag Herrn Gündoğdu.`,vergeben:"Das hat sich gerade jemand anderes genommen.",voll:`Die ${APP.klasse} ist voll. Sag Herrn Gündoğdu Bescheid.`,netz:"Keine Verbindung. Versuch es noch mal."};
   const m=document.querySelector("dialog[open] #dm")||$("#m");if(m){m.textContent=T[r.fehler]||"Das hat nicht geklappt.";m.scrollIntoView?.({block:"center",behavior:"smooth"})}
-  if(r.fehler==="netz")nochmal();else if(r.fehler==="vergeben"||r.fehler==="besetzt"||r.fehler==="unbekannt")setTimeout(()=>seiteTier(klasse),2800);else nochmal();
+  if(r.fehler==="netz")nochmal();else if(r.fehler==="vergeben"||r.fehler==="besetzt"||r.fehler==="unbekannt"||r.fehler==="fremd")setTimeout(()=>seiteTier(klasse),r.fehler==="fremd"?4500:2800);else nochmal();
 }
 
 /* ---------- Ergebnis einer Station ---------- */
@@ -374,6 +376,20 @@ function listeDialog(kl,kinder){const dlg=wDialog();
   ok.onclick=async()=>{ok.disabled=true;if(await namenZuteilen(kl,kinder,neuN()))dlg.close();else ok.disabled=false};
   dlg.showModal();f.focus()}
 
+/* Seit 07.12.2026: Figuren, mit denen in der Stunde der ANDEREN Halbgruppe gearbeitet wurde (zwei Kinder teilen sich eine Figur?).
+   Grundlage: Beginn und Ende jeder Station. Die Lehrkraft kann einen Fund mit „Passt“ ausblenden (bleibt in diesem Browser). */
+function fremdeStunden(kl,kinder){const d=lDaten,ok=new Set(lsGet(APP.pre+"-fremd-ok")||[]),plan=STUNDENPLAN.filter(s=>s.klasse===kl&&s.gruppe),z=[];
+  if(!plan.length)return z;
+  kinder.forEach(k=>{if(!k.gruppe)return;const s=d.staende[k.id]||{},tage=new Map();
+    Object.entries(s).forEach(([id,p])=>{const st=STATIONEN.find(x=>x.id===id);if(!st||st.spiel||!p)return;
+      [p.start,p.fertig].forEach(ms=>{if(!ms)return;const t=new Date(ms),m=t.getHours()*60+t.getMinutes();
+        const x=plan.find(s=>s.tag===t.getDay()&&s.gruppe!==k.gruppe&&m>=hm(s.von)-PUFFER&&m<hm(s.von)+s.min+30);if(!x)return;
+        const tag=t.toLocaleDateString("sv"),key=k.id+"|"+tag;if(ok.has(key))return;
+        const e=tages(tage,key,()=>({k,key,tag:t,g:x.gruppe,st:new Set()}));e.st.add(st.titel)})});
+    tage.forEach(e=>z.push(e))});
+  return z.sort((a,b)=>b.tag-a.tag)}
+const tages=(m,key,neu)=>{if(!m.has(key))m.set(key,neu());return m.get(key)};
+
 /* Was heute in der Klasse passiert (für Reiter „Heute“ und die Zahlen oben) */
 function heuteZeilen(kl,kinder){const d=lDaten,heute=new Date().toDateString(),z=[];
   kinder.forEach(k=>{const t=tierInfo(k.tier),s=d.staende[k.id]||{};
@@ -468,6 +484,11 @@ function lehrerZeigen(){
   const ohneNamen=kinder.length&&!kinder.some(k=>namen[k.id]);
   const namenFehlen=ohneNamen?`<section class="w-namen-fehlen noprint"><span class="w-nf-ic">${W_IC.liste}</span><div><b>Die Namen fehlen noch</b><small>Lade einmal deine Namensliste${APP.pre==="if7"?" (Datei <code>WP7-Namensliste.json</code>)":""}. Danach stehen die Namen hier statt „${esc(tierInfo(kinder[0].tier).name)} – wer?“. Sie bleiben nur in deinem Lehrer-Konto.</small></div>
     <label class="w-btn"><input type="file" id="laden2" accept=".json" hidden>${W_IC.ordner}Namensliste laden</label></section>`:"";
+  const fremd=fremdeStunden(kl,kinder);
+  const fremdHtml=fremd.length?`<section class="w-namen-fehlen w-fremd noprint"><span class="w-nf-ic">${W_IC.liste}</span><div><b>Richtiges Kind an ${fremd.length===1?"dieser Figur":"diesen Figuren"}?</b>
+      <small>Hier wurde in der Stunde der anderen Gruppe gearbeitet. Vielleicht hat sich ein Kind die falsche Figur genommen. Seit heute geht das nicht mehr: In jeder Stunde sind nur die Figuren der Gruppe wählbar. Stimmt die Gruppe eines Kindes nicht, änderst du sie im Kind-Fenster.</small>
+      <ul class="w-fremd-liste">${fremd.slice(0,8).map(e=>`<li>${wBild(e.k.tier,26)}<div class="w-fl-t"><b>${esc(namen[e.k.id]||tierInfo(e.k.tier).name)}</b> (${namen[e.k.id]?esc(tierInfo(e.k.tier).name)+", ":""}Gruppe ${e.k.gruppe}) · ${e.tag.toLocaleDateString("de-DE",{weekday:"short",day:"2-digit",month:"2-digit"})} in der Stunde von Gruppe ${e.g} · ${esc([...e.st].join(", "))}</div><button class="w-btn zwei klein" data-fremdok="${esc(e.key)}">Passt</button></li>`).join("")}</ul>
+      ${fremd.length>8?`<small>… und ${fremd.length-8} weitere</small>`:""}</div></section>`:"";
   const reiter=`<nav class="w-reiter noprint" role="tablist">${L_TABS.map(([t,n])=>`<button role="tab" class="${t===lTab?"an":""}" aria-selected="${t===lTab}" data-tab="${t}">${n}${t==="heute"&&hilfe?`<em>${hilfe}</em>`:""}</button>`).join("")}</nav>`;
   const nk=(x)=>`<button class="w-note ${noteKl(x.note)}${x.lehrer?" lehrer":""}${x.vorl&&!x.lehrer?" vorl":""}" data-ln="${x.kid}|${x.sid}" title="${x.lehrer?"Von dir festgelegt. ":x.vorl?"Nicht fertig: Note nach demselben Maßstab wie alle. Das Kind sieht sie nicht. ":""}Klicken: Note selbst festlegen">${x.note}${x.lehrer?" ✎":""}</button>`;
   let inhalt="";
@@ -569,7 +590,7 @@ function lehrerZeigen(){
       </div></div>`;
   }
   const y=scrollY;
-  $("#app").innerHTML=kopfHtml+status+namenFehlen+reiter+`<div class="w-seite" id="lb">${inhalt}</div><p class="w-hinweis" style="text-align:right;margin-top:14px">${db.online?"":"Vorschau-Modus: Alles liegt nur in diesem Browser. · "}Version ${VERSION}</p>`;
+  $("#app").innerHTML=kopfHtml+status+namenFehlen+fremdHtml+reiter+`<div class="w-seite" id="lb">${inhalt}</div><p class="w-hinweis" style="text-align:right;margin-top:14px">${db.online?"":"Vorschau-Modus: Alles liegt nur in diesem Browser. · "}Version ${VERSION}</p>`;
   if($("#laden2"))$("#laden2").onchange=namenDateiLaden;
   scrollTo(0,y);
   binde();
@@ -583,6 +604,7 @@ function lehrerZeigen(){
     if(!st||!k)return;const t=tierInfo(k.tier);noteDialog(id,st,(d.staende[id]||{})[stid]||{},namen[id]||`${t.emoji} ${t.name}`)});
   document.querySelectorAll("[data-stern]").forEach(b=>b.onclick=async()=>{const [id,stid]=b.dataset.stern.split("|"),an=!b.classList.contains("an");
     b.disabled=true;try{await db.lStern(id,stid,an);toast(an?"⭐ Mühe-Stern vergeben":"Mühe-Stern entfernt");await lehrerLaden()}catch(e){b.disabled=false;toast("Das hat nicht geklappt")}});
+  document.querySelectorAll("[data-fremdok]").forEach(b=>b.onclick=()=>{lsSet(APP.pre+"-fremd-ok",[...(lsGet(APP.pre+"-fremd-ok")||[]),b.dataset.fremdok]);lehrerZeigen()});
   document.querySelectorAll("[data-leicht]").forEach(b=>b.onclick=()=>{const id=b.dataset.leicht,an=!(d.staende[id]?.profil?.leicht);
     lAktion(async()=>{await db.lProg(id,"profil",p=>{p.leicht=an});toast(an?"Leichter Modus an. Gilt ab der nächsten Anmeldung des Kindes.":"Leichter Modus aus.")})});
   document.querySelectorAll(".vn").forEach(i=>{i.oninput=()=>{const v=i.value.trim();if(v)namen[i.dataset.id]=v;else delete namen[i.dataset.id];namenMerken()};i.onchange=()=>lehrerZeigen()});

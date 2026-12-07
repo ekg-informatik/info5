@@ -61,6 +61,8 @@ const vdb={
   schreiben(d){lsSet("if5-vdb",d)},
 };
 const jetztMs=()=>Date.now();
+/* Gruppensperre (seit 07.12.2026, wie aktuelle_gruppe in der Datenbank): Figur der anderen Halbgruppe in dieser Stunde nicht wählbar */
+const vFremd=k=>{const g=aktuelleGruppe(k.klasse);return!!(k.gruppe&&g&&k.gruppe!==g)};
 const vBesetzt=k=>!!(k.token&&k.geraet&&jetztMs()-k.aktiv<MIN75);
 
 const db={
@@ -78,7 +80,7 @@ const db={
       if(error)({data,error}=await sb.rpc("kind_tiere",{p_klasse:klasse}));if(error)throw error;return data}
     const d=vdb.lesen();
     return{offen:offenAus(klasse,d.freigaben[klasse]),
-      liste:d.kinder.filter(k=>k.klasse===klasse).map(k=>({tier:k.tier,besetzt:vBesetzt(k)&&k.geraet!==GERAET}))};
+      liste:d.kinder.filter(k=>k.klasse===klasse).map(k=>({tier:k.tier,besetzt:vBesetzt(k)&&k.geraet!==GERAET,fremd:vFremd(k)}))};
   },
   async neu(klasse,tier){
     if(CLOUD){const {data,error}=await sb.rpc("kind_neu",{p_klasse:klasse,p_tier:tier,p_geraet:GERAET});if(error)throw error;return data}
@@ -94,6 +96,7 @@ const db={
     if(!offenAus(klasse,d.freigaben[klasse]))return{fehler:"zu"};
     const k=d.kinder.find(x=>x.klasse===klasse&&x.tier===tier);
     if(!k)return{fehler:"unbekannt"};
+    if(vFremd(k))return{fehler:"fremd"};
     if(vBesetzt(k)&&k.geraet!==GERAET)return{fehler:"besetzt"};
     k.token=Math.random().toString(36).slice(2);k.geraet=GERAET;k.aktiv=jetztMs();vdb.schreiben(d);
     return{token:k.token,staende:d.staende[k.id]||{}};

@@ -709,3 +709,12 @@ body.welt .kfl2 .kfl-test:hover{border-color:var(--f)}
 /* Leicht-Knopf in der Noten-Tabelle */
 .w-mini-btn svg{width:16px;height:16px}.w-mini-btn.an{color:#0f9a74}
 body.welt .kfl-h,body.welt .w-sp-h{margin:18px 0 8px!important}body.welt .kfl2 .kfl-arten+.kfl-platz{margin-top:6px}
+
+/* Gruppensperre 07.12.2026: Hinweis „Richtiges Kind an dieser Figur?“ */
+.w-fremd{align-items:flex-start;background:linear-gradient(120deg,#ffe9e0,#fff4d6)}
+.w-fremd-liste{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.w-fremd-liste li{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #1f2340;border-radius:12px;padding:6px 8px 6px 10px;font:500 .9rem/1.35 var(--sans);color:#1f2340}
+.w-fremd-liste .w-fl-t{flex:1;min-width:0;text-align:left}
+.w-fremd-liste li b{display:inline;font:700 .95rem var(--sans)}
+.w-fremd-liste .w-btn{flex:none}
+@media (max-width:640px){.w-fremd-liste li{flex-wrap:wrap}}
