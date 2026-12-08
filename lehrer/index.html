@@ -5314,6 +5314,28 @@ button.bn-b{cursor:pointer;box-shadow:0 2px 0 #1f2340}button.bn-b:hover{backgrou
 .rl-ersatz .al-chip{width:40px;height:40px}
 .rl-bugj .rl-prog .al-chip{cursor:pointer}
 @media (orientation:portrait) and (max-width:900px){.os-schirm .kb-feld.rl{flex-direction:column;gap:12px}.rl-seite{width:min(560px,94%)}.rl-brett{--c:min(52px,calc(560px / var(--w)),calc(30vh / var(--h)))}}
+
+/* ===== Station 13 Schleifen (lw-, lo-) ===== */
+.os-schirm .kb-feld.lwahl{display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center}
+.lw-lang{background:#fff;border:3px solid #1f2340;border-radius:16px;padding:8px 12px;box-shadow:0 5px 0 rgba(31,35,64,.18);max-width:94%}
+.lw-k{display:flex;align-items:center;gap:10px;margin-bottom:6px}.lw-k b{font:400 1.05rem var(--serif)}.lw-k span{margin-left:auto;font:700 .78rem var(--sans);color:#fff;background:#f2643b;border-radius:8px;padding:2px 8px}
+.lw-chips{display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center}
+.lw-chips .al-chip{width:34px;height:34px;cursor:default}.lw-chips .al-chip svg{width:21px;height:21px}
+.lw-pfeil{display:flex;align-items:center;gap:8px;font:600 .95rem var(--sans);color:#1f2340;background:rgba(255,255,255,.85);border-radius:12px;padding:3px 12px}.lw-pfeil svg{width:22px;height:22px;color:#7a5af5}
+.lw-opts{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.lw-opt{background:#fff;border:3px solid #1f2340;border-radius:16px;padding:10px 12px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;box-shadow:0 5px 0 #1f2340;transition:transform .12s;min-width:150px}
+.lw-opt:hover{transform:translateY(-3px)}.lw-opt small{font:700 .75rem var(--sans);color:#4a5068}
+.lw-opt.falsch{opacity:.45;box-shadow:0 5px 0 #e5483b;border-color:#e5483b}.lw-opt.ok{background:#dff7ee;border-color:#19b48f;box-shadow:0 5px 0 #19b48f}
+.lo .al-chips .al-chip,.lo .al-chips .rl-loop{cursor:default}
+.lo-loop .rl-lk b{min-width:34px}
+.lo-frage{margin:0;font:600 .9rem/1.35 var(--sans);color:#1f2340}
+.lo-zahlen{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.lo-z{height:42px;border:3px solid #1f2340;border-radius:12px;background:#f3efff;font:400 1.3rem var(--serif);color:#5b3fd6;cursor:pointer;box-shadow:0 4px 0 #1f2340}
+.lo-z:active{transform:translateY(3px);box-shadow:0 1px 0 #1f2340}.lo-z.gewaehlt{background:#7a5af5;color:#fff}.lo-z:disabled:not(.gewaehlt){opacity:.5}
+.al-z.lo-ziel{background:#efeaff;box-shadow:inset 0 0 0 3px #b9a6ff}.al-z.lo-ziel.gemalt{background:#19b48f}.al-z.gemalt{background:#7a5af5;animation:al-klecks .25s}
+span.al-z{display:block}
+.lo-leg{display:flex;align-items:center;gap:6px;font:700 .75rem var(--sans);color:#4a5068;background:rgba(255,255,255,.85);border-radius:8px;padding:2px 8px}.lo-leg i{width:14px;height:14px;border-radius:3px;background:#efeaff;box-shadow:inset 0 0 0 2px #b9a6ff}
+.al-z.lo-ziel{background:repeating-linear-gradient(45deg,#e4dcff 0 6px,#f3efff 6px 12px);box-shadow:inset 0 0 0 3px #9b84f5}
 </style>
 </head>
 <body>
@@ -5328,7 +5350,7 @@ button.bn-b{cursor:pointer;box-shadow:0 2px 0 #1f2340}button.bn-b:hover{backgrou
    Lehrkraft (#lehrer): Stände sehen, Vornamen zuordnen (nur lokal), Klassen von Hand öffnen/schließen.
    Neue Stunde = neue Datei in src/stationen/ (siehe README).
    ===================================================================== */
-const VERSION="57196d5109";
+const VERSION="d6aea3ef3d";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=q=>document.querySelector(q);
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -11330,6 +11352,61 @@ function roboBug({titel,punkte=15,merke,auftrag,karte,prog,richtig,art="Debuggin
   if(bugI<0)console.warn("ROBO-BUG ohne eindeutige Lösung",titel);
 }}}
 
+/* ---------- Spiele für Station 13 „Schleifen-Profi“ (seit 08.12.2026) ----------
+   loopWahl (welche Schleife ist gleich dem langen Programm?), loopWieOft (wie oft muss die Schleife laufen, damit das Bild passt?).
+   Programm-Text wie bei malRoboter: "M 5x(R M)" (R L U D gehen, M malen). Nutzt AL_BEF, alRobo (00-spieleC.js), malTeile/malFlach. */
+
+const alLesen=t=>malTeile(t).map(x=>typeof x==="string"?`<span class="al-chip b${x}">${AL_BEF[x]}</span>`
+  :`<span class="rl-loop"><span class="rl-lk"><b>${x.w}×</b></span>${x.k.map(b=>`<span class="al-chip b${b}">${AL_BEF[b]}</span>`).join("")}</span>`).join("");
+const alZahl=t=>malTeile(t).reduce((a,x)=>a+(typeof x==="string"?1:1+x.k.length),0);
+
+/* ===== 1. loopWahl: Welche kurze Fassung macht genau dasselbe? runden:[{lang,opts:[…]}] ===== */
+function loopWahl({titel,punkte=10,merke,auftrag,runden:R_,art="Schleifen"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const runden=weniger(R_,.67),d=ctx.daten.lp||(ctx.daten.lp={});d.r=d.r||0;d.mix=d.mix||{};let sperr=false,aus=false;ctx.beimVerlassen(()=>{aus=true});
+  const fertig=()=>d.r>=runden.length;
+  const zeichne=()=>{const ru=runden[Math.min(d.r,runden.length-1)],soll=malFlach(ru.lang).join(" ");
+    if(!d.mix[d.r]){d.mix[d.r]=lpMisch(ru.opts.map((o,i)=>i));ctx.speichern()}
+    el.innerHTML=laptop(`<div class="kb-feld lwahl">${fertig()?"":`<div class="lw-lang"><div class="lw-k"><b>Langes Programm</b><span>${alZahl(ru.lang)} Befehle</span></div><div class="lw-chips">${alLesen(ru.lang)}</div></div>
+      <div class="lw-pfeil">${AL_BEF.D}<span>Welche Schleife macht <b>genau dasselbe</b>?</span></div>
+      <div class="lw-opts">${d.mix[d.r].map(i=>`<button class="lw-opt" data-i="${i}"><div class="lw-chips">${alLesen(ru.opts[i])}</div><small>${alZahl(ru.opts[i])} Befehle</small></button>`).join("")}</div>`}</div>`,{leiste:"Schleifen-Wahl",fort:[d.r,runden.length]});
+    if(fertig()){tfFertig(el,"Schleifen erkannt!");return}
+    const fx=lpFx(el);
+    el.querySelectorAll(".lw-opt").forEach(b=>b.onclick=()=>{if(sperr)return;const o=ru.opts[+b.dataset.i];
+      if(malFlach(o).join(" ")!==soll){ctx.fehler();b.classList.add("falsch");fx.nein(b,"Zähl nochmal!");agentSag("Zähl, wie oft sich das Muster wiederholt – und was in der Schleife steht.","oops");return}
+      sperr=true;b.classList.add("ok");const m=fx.rel(b);lpFunken(el,m.x,m.y,10);fx.pop(m.x,m.y-40,`${alZahl(ru.lang)-alZahl(o)} Befehle gespart!`,"#0f7a5f");
+      setTimeout(()=>{if(aus)return;d.r++;ctx.speichern();sperr=false;zeichne();if(fertig()){lpSchrei(el,"SCHLEIFEN-BLICK!","Alle Muster erkannt","#19b48f");ctx.geschafft(punkte)}},1300)})};
+  zeichne();
+  ctx.fertig=()=>fertig();ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Wähle immer die passende Schleife.");return false};
+  ctx.loesung=()=>{d.r=runden.length;ctx.speichern();zeichne()};
+}}}
+
+/* ===== 2. loopWieOft: Zielbild ist da – wie oft muss die Schleife laufen? runden:[{w,h,vor,koerper,n,nach}] ===== */
+function loopWieOft({titel,punkte=15,merke,auftrag,runden:R_,art="Schleifen"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const runden=weniger(R_,.67),d=ctx.daten.lp||(ctx.daten.lp={});d.r=d.r||0;let sperr=false,aus=false;ctx.beimVerlassen(()=>{aus=true});
+  const fertig=()=>d.r>=runden.length;
+  const lauf=(ru,n)=>{const {w,h}=ru;const bef=malFlach(`${ru.vor||""} ${n}x(${ru.koerper}) ${ru.nach||""}`);let x=0,y=0;const weg=[[0,0]],bild=new Set();let raus=false;
+    for(const b of bef){if(b==="R")x++;if(b==="L")x--;if(b==="U")y--;if(b==="D")y++;if(x<0||y<0||x>=w||y>=h){raus=true;break}if(b==="M")bild.add(y*w+x);weg.push([x,y,b])}return{weg,bild,raus}};
+  const zeichne=()=>{const ru=runden[Math.min(d.r,runden.length-1)],{w,h}=ru,ziel=lauf(ru,ru.n).bild;
+    el.innerHTML=laptop(`<div class="kb-feld al-rm lo">${fertig()?"":`<div class="al-prog"><div class="al-prog-k">${nnIc("kreis")}<b>Programm</b><small>Runde ${d.r+1} von ${runden.length}</small></div>
+        <div class="al-chips">${ru.vor?alLesen(ru.vor):""}<span class="rl-loop lo-loop"><span class="rl-lk"><b class="lo-n">?×</b></span>${malFlach(ru.koerper).map(b=>`<span class="al-chip b${b}">${AL_BEF[b]}</span>`).join("")}</span>${ru.nach?alLesen(ru.nach):""}</div>
+        <p class="lo-frage">Wie oft muss die Schleife laufen, damit genau das <b>Zielbild</b> entsteht?</p>
+        <div class="lo-zahlen">${[2,3,4,5,6,7,8,9].map(z=>`<button class="lo-z" data-z="${z}">${z}</button>`).join("")}</div></div>
+      <div class="al-netz-w"><div class="al-netz" style="--w:${w};--h:${h}">${Array.from({length:w*h},(_,i)=>`<span class="al-z${ziel.has(i)?" lo-ziel":""}${i===0?" start":""}" data-i="${i}"></span>`).join("")}<div class="al-figur" id="alf">${alRobo("froh",40)}</div></div>
+        <small class="lo-leg"><i></i>Zielbild</small></div>`}</div>`,{leiste:"Wie oft?",fort:[d.r,runden.length]});
+    if(fertig()){tfFertig(el,"Schleifen-Zähler!");return}
+    const F=el.querySelector("#alf"),fx=lpFx(el),setz=(px,py)=>{F.style.left=`calc(${px} * 100% / ${w})`;F.style.top=`calc(${py} * 100% / ${h})`};setz(0,0);
+    el.querySelectorAll(".lo-z").forEach(b=>b.onclick=()=>{if(sperr)return;sperr=true;const n=+b.dataset.z,r=lauf(ru,n);el.querySelector(".lo-n").textContent=n+"×";
+      el.querySelectorAll(".lo-z").forEach(q=>q.disabled=true);b.classList.add("gewaehlt");let s=1;const ms=Math.max(90,Math.min(200,3600/r.weg.length));
+      const schritt=()=>{if(aus)return;if(s<r.weg.length){const [px,py,c]=r.weg[s];setz(px,py);if(c==="M")el.querySelector(`.al-z[data-i="${py*w+px}"]`).classList.add("gemalt");s++;setTimeout(schritt,ms);return}
+        const gleich=!r.raus&&r.bild.size===ziel.size&&[...ziel].every(i=>r.bild.has(i));
+        if(gleich){lpSchrei(el,"PASST GENAU!",`${n}-mal wiederholen`,"#19b48f",true);setTimeout(()=>{if(aus)return;d.r++;ctx.speichern();sperr=false;zeichne();if(fertig())ctx.geschafft(punkte)},1400)}
+        else{ctx.fehler();lpSchrei(el,r.raus?"RAUSGEFAHREN!":n<ru.n?"ZU WENIG!":"ZU VIEL!",r.raus?"Der Roboter fällt vom Feld":"Vergleich mit dem Zielbild","#f2643b",true);
+          agentSag("Zähl, wie oft sich das Muster im Zielbild wiederholt.","oops");setTimeout(()=>{if(aus)return;sperr=false;zeichne()},1700)}};setTimeout(schritt,200)})};
+  zeichne();
+  ctx.fertig=()=>fertig();ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Finde für jede Runde die richtige Zahl.");return false};
+  ctx.loesung=()=>{d.r=runden.length;ctx.speichern();zeichne()};
+}}}
+
 /* Station 1 · Maus & Tasten – Agenten-Spiele (00-spiele6.js). Seit 05.12.2026 DIE Station 1 (ersetzt die alte Fassung 01-maus.js).
    Alte Stände (id „maus“) bleiben gültig und werden nach der alten Fassung bewertet, siehe standAlias() in app.js. Vorschau: #v/s/maus27 */
 station({
@@ -13114,47 +13191,75 @@ station({
   ],
 });
 
-/* Station 13 · Schleifen-Profi – Wiederholungen erkennen und Programme kürzer machen */
+/* Station 13 · Schleifen-Profi – Wiederholungen erkennen und Programme kürzer machen
+   Seit 08.12.2026 als Laptop-Spiele (00-spieleC/D/E.js), 25 Teile, Profi-Teile ab Teil 21.
+   Ab dem ersten Unterricht mit der Station: Reihenfolge und Anzahl nicht mehr ändern, neue Teile hinten anhängen. */
 station({
   id:"schleifen",nr:13,ico:"🔁",titel:"Schleifen-Profi",kapitel:"algo",
   kurz:"Mit Wiederholungen werden lange Programme kurz und clever",
   klp:"Algorithmen: Wiederholung (Schleife) als Grundbaustein erkennen und verwenden, Programme vereinfachen",
+  pause:()=>drohnenJagd({titel:"Drohnen-Jagd",auftrag:"Pause! Klick die Drohnen weg – aber <b>nicht</b> die Vögel!"}),
   schritte:[
-    malRoboter({titel:"Die erste Schleife",punkte:10,w:6,h:6,programm:"M 5x(R M)",
-      text:"Neu: Der Befehl <b>🔁 5×</b> heißt: Mach die Befehle daneben <b>5-mal hintereinander</b>. Führe das Programm aus! Start oben links.",
-      merke:"Eine <b>Schleife</b> wiederholt Befehle. Statt 10 Befehlen schreibst du nur 3."}),
-    paare({titel:"Lang oder kurz?",punkte:10,text:"Jedes lange Programm links kann man mit einer Schleife kürzer schreiben. Was passt zusammen?",
-      paare:[["➡️➡️➡️➡️","🔁 4× ➡️"],["➡️⬇️➡️⬇️➡️⬇️","🔁 3× ➡️⬇️"],["🖌️➡️🖌️➡️","🔁 2× 🖌️➡️"],["⬇️⬇️⬇️⬇️⬇️⬇️","🔁 6× ⬇️"],["➡️➡️⬇️➡️➡️⬇️","🔁 2× ➡️➡️⬇️"]]}),
-    robo({titel:"Der lange Gang",punkte:15,karte:["###########","#S.......Z#","###########"],max:2,schleifen:true,loesung:"8x(R)",
-      text:"Der Gang ist lang – aber du darfst nur <b>2 Befehle</b> benutzen! Tippe auf <b>Wiederhole</b>, dann auf →. Stell mit + und − ein, wie oft. Dann ✔ fertig.",
-      merke:"Eine Schleife zählt wie ein Befehl – plus die Befehle darin. „Wiederhole 8× →“ sind also nur 2 Befehle."}),
-    robo({titel:"Die Treppe",punkte:15,karte:["#######","#S#####","#..####","##..###","###..##","####.Z#","#######"],max:3,schleifen:true,loesung:"4x(D R)",
-      text:"Runter, rechts, runter, rechts … Erkennst du die Wiederholung? Höchstens <b>3 Befehle</b>!"}),
-    malRoboter({titel:"Die Schleifen-Treppe",punkte:15,w:6,h:6,programm:"5x(M R D) M",
-      text:"Was malt dieses Programm? Achtung: In der Schleife stehen drei Befehle, und die ganze Gruppe kommt 5-mal dran."}),
-    robo({titel:"Münzen im Gang",punkte:15,karte:["########","#SMMMM.#","######.#","######.#","######Z#","########"],max:4,schleifen:true,loesung:"5x(R) 3x(D)",
-      text:"Zwei Schleifen hintereinander! Sammle alle Münzen mit höchstens <b>4 Befehlen</b>."}),
-    robo({titel:"Bug in der Schleife 🐞",punkte:15,karte:["##########","#S.......#","########.#","########.#","########Z#","##########"],max:4,schleifen:true,vorgabe:"5x(R) 3x(D)",loesung:"7x(R) 3x(D)",
-      text:"Dieses Programm hat einen Fehler. Starte es und schau, wo es kracht. Dann repariere die Zahl in der Schleife mit + und −."}),
-    robo({titel:"Der große Zickzack",punkte:20,karte:["#########","#S..#####","###.#####","###...###","#####.###","#####...#","#######.#","#######Z#","#########"],max:5,schleifen:true,loesung:"3x(R R D D)",
-      text:"Finde das Muster, das sich wiederholt! Höchstens <b>5 Befehle</b>.",
+    roboMaler({titel:"Die erste Schleife",punkte:10,w:6,h:6,programm:"M 5x(R M)",
+      auftrag:"Neu: Der lila Kasten <b>5×</b> heißt: Mach die Befehle darin <b>5-mal</b>. Mal das Bild! Start oben links.",
+      merke:"Eine <b>Schleife</b> wiederholt Befehle. Statt 11 Befehlen schreibst du nur 3."}),
+    loopWahl({titel:"Lang oder kurz?",punkte:10,auftrag:"Ein langes Programm – und drei kurze. Welches macht <b>genau dasselbe</b>?",
+      runden:[{lang:"R R R R R",opts:["5x(R)","4x(R)","6x(R)"]},{lang:"R D R D R D",opts:["3x(R D)","2x(R D)","3x(D R)"]},{lang:"M R M R M R M R",opts:["4x(M R)","4x(R M)","8x(M R)"]}],
+      merke:"Erst das <b>Muster</b> finden, dann zählen, wie oft es kommt."}),
+    roboLab({titel:"Der lange Gang",punkte:15,karte:["###########","#S.......Z#","###########"],max:2,schleifen:true,loesung:"8x(R)",
+      auftrag:"Nur <b>2 Befehle</b> erlaubt! Klick <b>Wiederhole</b>, dann den Pfeil. Mit + und − stellst du ein, wie oft.",
+      merke:"Eine Schleife zählt wie ein Befehl – plus die Befehle darin. „8× →“ sind also nur 2 Befehle."}),
+    roboLab({titel:"Die Treppe",punkte:15,karte:["#######","#S#####","#..####","##..###","###..##","####.Z#","#######"],max:3,schleifen:true,loesung:"4x(D R)",
+      auftrag:"Runter, rechts, runter, rechts … Erkennst du das Muster? Höchstens <b>3 Befehle</b>!"}),
+    roboMaler({titel:"Die Schleifen-Treppe",punkte:15,w:6,h:6,programm:"5x(M R D) M",
+      auftrag:"In der Schleife stehen <b>drei</b> Befehle – und die ganze Gruppe kommt 5-mal dran. Mal das Bild!"}),
+    loopWieOft({titel:"Wie oft?",punkte:15,auftrag:"Das Zielbild ist schon da. Wie oft muss die Schleife laufen? Klick die Zahl!",
+      runden:[{w:6,h:6,vor:"M",koerper:"R M",n:5},{w:6,h:6,vor:"M",koerper:"D M",n:4},{w:6,h:6,koerper:"M R D",n:5}],
+      merke:"Zu wenig Wiederholungen: Das Bild ist nicht fertig. Zu viele: Der Roboter fährt zu weit."}),
+    roboLab({titel:"Münzen im Gang",punkte:15,karte:["########","#SMMMM.#","######.#","######.#","######Z#","########"],max:4,schleifen:true,loesung:"5x(R) 3x(D)",
+      auftrag:"<b>Zwei</b> Schleifen hintereinander! Sammle alle Münzen mit höchstens <b>4 Befehlen</b>."}),
+    roboZiel({titel:"Wo landet er?",punkte:15,auftrag:"Programme mit Schleifen lesen! Wo steht der Roboter <b>am Ende</b>?",
+      runden:[{karte:RZ_GROSS,prog:"3x(R) 2x(D) L"},{karte:RZ_GROSS,prog:"2x(R D) 3x(R)"},{karte:RZ_GROSS,prog:"4x(R) 3x(D) 2x(L U)"}]}),
+    roboLab({titel:"Bug in der Schleife",punkte:15,karte:["##########","#S.......#","########.#","########.#","########Z#","##########"],max:4,schleifen:true,vorgabe:"5x(R) 3x(D)",loesung:"7x(R) 3x(D)",
+      auftrag:"Dieses Programm hat einen Bug. Starte es, schau, wo es kracht, und reparier die <b>Zahl</b> mit + und −."}),
+    memoryPaare({titel:"Schleifen im Alltag",punkte:10,auftrag:"Schleifen gibt es überall. Was wird hier wiederholt?",
+      paare:[["Treppe steigen","Stufe hoch – bis man oben ist",NN_IC.hoch],["Seilspringen","springen – 20-mal",NN_IC.kreis],["Zähne putzen","schrubben – 3 Minuten lang",NN_IC.zahnbuerste],["Uhr","der Zeiger tickt – immer weiter",NN_IC.uhr],["Lied","der Refrain – mehrmals",NN_IC.play]]}),
+    roboMaler({titel:"Die Linie",punkte:10,w:6,h:6,programm:"M 5x(D M)",auftrag:"Ein kurzes Programm mit Schleife. Start oben links."}),
+    roboLab({titel:"Der große Zickzack",punkte:20,karte:["#########","#S..#####","###.#####","###...###","#####.###","#####...#","#######.#","#######Z#","#########"],max:5,schleifen:true,loesung:"3x(R R D D)",
+      auftrag:"Finde das Muster, das sich wiederholt! Höchstens <b>5 Befehle</b>.",
       merke:"Profis suchen zuerst das <b>Muster</b>. Wer das Muster findet, braucht nur eine Schleife."}),
-    malRoboter({titel:"Das Schachbrett",punkte:20,w:6,h:6,programm:"2x(M R R) M R D 2x(M L L) M L D 2x(M R R) M",
-      text:"Ein Programm mit drei Schleifen. Geh langsam vor! Der Roboter startet oben links."}),
-    robo({titel:"Schleifen-Meister",punkte:20,karte:["##########","#S.......#","########.#","#ZMMMMMM.#","##########"],max:6,schleifen:true,loesung:"7x(R) 2x(D) 7x(L)",
-      text:"Das letzte Level: Hin, runter und zurück – mit allen Münzen und höchstens <b>6 Befehlen</b>!",
-      merke:"Super. Schleifen stecken in jedem Spiel und jeder App – zum Beispiel, wenn sich eine Figur immer wieder bewegt."}),
-    /* ---- Ergänzt im Nov. 2026 (mehr Übung, damit die Station eine Stunde füllt; neue Teile immer hinten anhängen) ---- */
-    malRoboter({titel:"Die Linie",punkte:10,w:6,h:6,programm:"M 5x(D M)",
-      text:"Ein kurzes Programm mit Schleife. Start oben links."}),
-    robo({titel:"Die lange Treppe",punkte:15,karte:["########","#S######","#..#####","##..####","###..###","####..##","#####.Z#","########"],max:3,schleifen:true,loesung:"5x(D R)",
-      text:"Eine lange Treppe! Höchstens <b>3 Befehle</b>."}),
-    robo({titel:"Die Schlange mit Schleifen",punkte:20,karte:["#########","#S......#","#######.#","#.......#","#.#######","#......Z#","#########"],max:10,schleifen:true,loesung:"6x(R) 2x(D) 6x(L) 2x(D) 6x(R)",
-      text:"Kennst du diese Schlange? Diesmal hast du nur <b>10 Befehle</b>. Benutze Schleifen!"}),
-    robo({titel:"Doppel-Schritte",punkte:20,karte:["##########","#S..######","###...####","#####...##","#######.Z#","##########"],max:5,schleifen:true,loesung:"3x(R R D) R",
-      text:"Zwei nach rechts, eins nach unten … Finde das Muster. Höchstens <b>5 Befehle</b>."}),
-    paare({titel:"Schleifen im Alltag",punkte:10,text:"Schleifen gibt es nicht nur im Computer. Was wird hier wiederholt?",
-      paare:[["🪜 Treppe steigen","Stufe hoch – bis man oben ist"],["🪢 Seilspringen","springen – 20-mal"],["🪥 Zähne putzen","schrubben – 3 Minuten lang"],["⏰ Uhr","der Zeiger tickt – immer weiter"],["🎵 Lied","Strophe und Refrain – mehrmals"]]}),
+    loopWahl({titel:"Lang oder kurz? 2",punkte:15,auftrag:"Schwierigere Muster! Welche kurze Fassung macht <b>genau dasselbe</b>?",
+      runden:[{lang:"R R D R R D R R D",opts:["3x(R R D)","3x(R D)","2x(R R D)"]},{lang:"M D M D M D M D M",opts:["4x(M D) M","5x(M D)","4x(D M)"]},{lang:"R M R M R M D D D",opts:["3x(R M) 3x(D)","3x(R M D)","3x(M R) 3x(D)"]}]}),
+    roboLab({titel:"Die lange Treppe",punkte:15,karte:["########","#S######","#..#####","##..####","###..###","####..##","#####.Z#","########"],max:3,schleifen:true,loesung:"5x(D R)",
+      auftrag:"Eine lange Treppe! Höchstens <b>3 Befehle</b>."}),
+    roboMaler({titel:"Das Schachbrett",punkte:20,w:6,h:6,programm:"2x(M R R) M R D 2x(M L L) M L D 2x(M R R) M",
+      auftrag:"Ein Programm mit drei Schleifen. Geh langsam vor und hak ab! Start oben links."}),
+    wischWahl({titel:"Schleife oder nicht?",punkte:10,links:"keine Schleife",rechts:"Schleife",okJa:"Schleife!",okNein:"Keine Schleife!",fehlJa:"Da wird etwas wiederholt.",fehlNein:"Da wird nichts wiederholt.",art:"Schleifen",
+      auftrag:"Wird hier etwas <b>wiederholt</b>? Wisch die Karte – oder drück einen Knopf.",
+      karten:[["Klatsche 10-mal.",true,"10-mal dasselbe."],["Zieh die Jacke an.",false,"Das macht man einmal."],["Rühre den Teig, bis er glatt ist.",true,"Rühren, rühren, rühren …"],["Schalte den Computer ein.",false,"Einmal drücken reicht."],["Lauf 3 Runden um den Platz.",true,"3 Runden = 3 Wiederholungen."],["Öffne die Tür.",false,"Einmal öffnen."],["Ein Spiel-Level startet nach jedem Game Over neu.",true,"Immer wieder von vorne."]]}),
+    roboLab({titel:"Doppel-Schritte",punkte:20,karte:["##########","#S..######","###...####","#####...##","#######.Z#","##########"],max:5,schleifen:true,loesung:"3x(R R D) R",
+      auftrag:"Zwei nach rechts, eins nach unten … Finde das Muster. Höchstens <b>5 Befehle</b>."}),
+    loopWieOft({titel:"Wie oft? 2",punkte:15,auftrag:"Schwierigere Bilder! Wie oft muss die Schleife laufen?",
+      runden:[{w:7,h:5,koerper:"M R R",n:3},{w:6,h:6,vor:"M",koerper:"R D M",n:5},{w:6,h:6,koerper:"M D",n:4,nach:"R R 4x(M U)"}]}),
+    roboLab({titel:"Schleifen-Meister",punkte:20,karte:["##########","#S.......#","########.#","#ZMMMMMM.#","##########"],max:6,schleifen:true,loesung:"7x(R) 2x(D) 7x(L)",
+      auftrag:"Hin, runter und zurück – mit allen Münzen und höchstens <b>6 Befehlen</b>!",
+      merke:"Schleifen stecken in jedem Spiel und jeder App – zum Beispiel, wenn sich eine Figur immer wieder bewegt."}),
+    blitzQuiz({titel:"Schleifen-Quiz",punkte:10,auftrag:"Schnell gewusst?",
+      fragen:[{frage:"Was macht eine Schleife?",richtig:"Sie wiederholt Befehle",falsch:["Sie löscht Befehle","Sie stoppt das Programm"]},
+        {frage:"„4× →“ – wie viele Befehle sind das?",richtig:"2",falsch:["4","1"]},
+        {frage:"„3× (→ ↓)“ – wie viele Schritte fährt der Roboter?",richtig:"6",falsch:["3","5"]},
+        {frage:"Warum nutzen Profis Schleifen?",richtig:"Programme werden kürzer",falsch:["Es sieht bunter aus","Der Computer wird größer"]}]}),
+    /* ---- Profi-Teile ---- */
+    roboLab({titel:"Profi: Die Schlange",punkte:20,karte:["#########","#S......#","#######.#","#.......#","#.#######","#......Z#","#########"],max:10,schleifen:true,loesung:"6x(R) 2x(D) 6x(L) 2x(D) 6x(R)",
+      auftrag:"Profi! Kennst du diese Schlange? Diesmal hast du nur <b>10 Befehle</b>."}),
+    roboMaler({titel:"Profi: Der Rahmen",punkte:20,w:6,h:6,programm:"5x(M R) 5x(M D) 5x(M L) 5x(M U)",
+      auftrag:"Profi! Vier Schleifen hintereinander. Was malt der Roboter?"}),
+    roboZiel({titel:"Profi: Schleifen lesen",punkte:20,auftrag:"Profi! Lange Schleifen-Programme nur im Kopf lesen.",
+      runden:[{karte:RZ_GROSS,prog:"3x(R R D) 4x(L)"},{karte:RZ_GROSS,prog:"6x(R) 3x(D) 2x(L L U)"},{karte:RZ_GROSS,prog:"2x(R D R) 2x(U L) 4x(R)"}]}),
+    roboLab({titel:"Profi: Die Münz-Treppe",punkte:20,karte:["#########","#SM######","##.M#####","###.M####","####.M###","#####.M##","######.Z#","#########"],max:4,schleifen:true,loesung:"5x(R D) R",
+      auftrag:"Profi! Alle Münzen auf der Treppe – mit höchstens <b>4 Befehlen</b>."}),
+    loopWahl({titel:"Profi: Muster-Detektiv",punkte:20,auftrag:"Profi! Lange Programme – finde die passende Schleife.",
+      runden:[{lang:"R R M R R M R R M R R M",opts:["4x(R R M)","3x(R R M)","4x(R M R)"]},{lang:"M R M D M R M D M R M D",opts:["3x(M R M D)","6x(M R)","3x(M D M R)"]},{lang:"D D R R D D R R L L L L",opts:["2x(D D R R) 4x(L)","2x(D R) 4x(L)","2x(D D R R) 3x(L)"]}]}),
   ],
 });
 
@@ -13608,7 +13713,7 @@ station({id:"zahlen",nr:95,spiel:true,ico:"🔢",titel:"Zahlen-Detektiv",kurz:"F
    eine Sprechblase statt langer Hinweise, ein großes „GESCHAFFT!“ mit Konfetti nach jedem Teil.
    Bewusst NICHT übernommen: Countdown, Blitz-Timer, Bestzeiten (kein zusätzlicher Zeitdruck, kein Vergleich).
    Welche Stationen den Stil haben, steht in AGENT_STATIONEN. Alles hängt an der Klasse body.agent (src/agent.css). */
-const AGENT_STATIONEN=new Set(["chat","pixel","binaer","geheim","algorithmus","robo","ordner","tippen","passwort","fake","aufwaermen","maus27","computer27"]);
+const AGENT_STATIONEN=new Set(["chat","pixel","binaer","geheim","algorithmus","robo","schleifen","ordner","tippen","passwort","fake","aufwaermen","maus27","computer27"]);
 const agentAn=st=>!!st&&AGENT_STATIONEN.has(st.id);
 const AO="#1b1f3b";
 /* Info5-Tiername → gezeichnete Agenten-Figur. Tiere ohne eigene Zeichnung bekommen Kopf mit Emoji, Hut und Mantel. */

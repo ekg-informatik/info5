@@ -547,3 +547,25 @@ button.bn-b{cursor:pointer;box-shadow:0 2px 0 #1f2340}button.bn-b:hover{backgrou
 .rl-ersatz .al-chip{width:40px;height:40px}
 .rl-bugj .rl-prog .al-chip{cursor:pointer}
 @media (orientation:portrait) and (max-width:900px){.os-schirm .kb-feld.rl{flex-direction:column;gap:12px}.rl-seite{width:min(560px,94%)}.rl-brett{--c:min(52px,calc(560px / var(--w)),calc(30vh / var(--h)))}}
+
+/* ===== Station 13 Schleifen (lw-, lo-) ===== */
+.os-schirm .kb-feld.lwahl{display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center}
+.lw-lang{background:#fff;border:3px solid #1f2340;border-radius:16px;padding:8px 12px;box-shadow:0 5px 0 rgba(31,35,64,.18);max-width:94%}
+.lw-k{display:flex;align-items:center;gap:10px;margin-bottom:6px}.lw-k b{font:400 1.05rem var(--serif)}.lw-k span{margin-left:auto;font:700 .78rem var(--sans);color:#fff;background:#f2643b;border-radius:8px;padding:2px 8px}
+.lw-chips{display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center}
+.lw-chips .al-chip{width:34px;height:34px;cursor:default}.lw-chips .al-chip svg{width:21px;height:21px}
+.lw-pfeil{display:flex;align-items:center;gap:8px;font:600 .95rem var(--sans);color:#1f2340;background:rgba(255,255,255,.85);border-radius:12px;padding:3px 12px}.lw-pfeil svg{width:22px;height:22px;color:#7a5af5}
+.lw-opts{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.lw-opt{background:#fff;border:3px solid #1f2340;border-radius:16px;padding:10px 12px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;box-shadow:0 5px 0 #1f2340;transition:transform .12s;min-width:150px}
+.lw-opt:hover{transform:translateY(-3px)}.lw-opt small{font:700 .75rem var(--sans);color:#4a5068}
+.lw-opt.falsch{opacity:.45;box-shadow:0 5px 0 #e5483b;border-color:#e5483b}.lw-opt.ok{background:#dff7ee;border-color:#19b48f;box-shadow:0 5px 0 #19b48f}
+.lo .al-chips .al-chip,.lo .al-chips .rl-loop{cursor:default}
+.lo-loop .rl-lk b{min-width:34px}
+.lo-frage{margin:0;font:600 .9rem/1.35 var(--sans);color:#1f2340}
+.lo-zahlen{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.lo-z{height:42px;border:3px solid #1f2340;border-radius:12px;background:#f3efff;font:400 1.3rem var(--serif);color:#5b3fd6;cursor:pointer;box-shadow:0 4px 0 #1f2340}
+.lo-z:active{transform:translateY(3px);box-shadow:0 1px 0 #1f2340}.lo-z.gewaehlt{background:#7a5af5;color:#fff}.lo-z:disabled:not(.gewaehlt){opacity:.5}
+.al-z.lo-ziel{background:#efeaff;box-shadow:inset 0 0 0 3px #b9a6ff}.al-z.lo-ziel.gemalt{background:#19b48f}.al-z.gemalt{background:#7a5af5;animation:al-klecks .25s}
+span.al-z{display:block}
+.lo-leg{display:flex;align-items:center;gap:6px;font:700 .75rem var(--sans);color:#4a5068;background:rgba(255,255,255,.85);border-radius:8px;padding:2px 8px}.lo-leg i{width:14px;height:14px;border-radius:3px;background:#efeaff;box-shadow:inset 0 0 0 2px #b9a6ff}
+.al-z.lo-ziel{background:repeating-linear-gradient(45deg,#e4dcff 0 6px,#f3efff 6px 12px);box-shadow:inset 0 0 0 3px #9b84f5}
