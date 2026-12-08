@@ -246,49 +246,57 @@ function farbmischer(titel,punkte,merke){return{titel,punkte,merke,zeige(el,ctx)
 
 const MIN_PIXEL=40;
 let FREI=0; // Index des Teils „Dein eigenes Bild“ (wird unten gesetzt)
+/* Seit 08.12.2026 als Laptop-Spiele (00-spiele9.js), 24 Teile, Profi-Teile ab Teil 20. Die alten Bausteine oben bleiben für den Spielplatz (window.PIXEL).
+   Ab dem ersten Unterricht mit der Station (St.8 ab 25.01.2027): Reihenfolge und Anzahl nicht mehr ändern, neue Teile hinten anhängen. */
 station({
   id:"pixel",nr:8,ico:"🎨",titel:"Pixel-Werkstatt",kreativ:true,kapitel:"daten",
   klp:"Information und Daten: Information und Daten unterscheiden, Bilder codieren und decodieren (Binärcode, Farbcode, RGB), Daten komprimieren (Lauflängencodierung), Fehler erkennen (Paritätsbit)",
   kurz:"Bilder aus Kästchen – und wie der Computer sie als Zahlen speichert",
+  pause:()=>tastenInvasion({titel:"Buchstaben-Invasion",auftrag:"Pause! Drück den Buchstaben auf dem UFO – <b>Laser!</b>",wellen:[{s:"UFO-ALARM!",sub:"Grundreihe: A S D F J K L",k:[..."asdfjkl"],n:10},{s:"SCHNELLER!",sub:"Jetzt auch: E I R U",k:[..."asdfjkleiru"],n:12},{s:"MUTTERSCHIFF!",sub:"Tipp das Wort!",boss:[..."pixel"]}]}),
   schritte:[
-    {titel:"Worum geht's?",punkte:0,zeige(el,ctx){
-      el.innerHTML=`<div class="block"><p>Schau ganz nah auf einen Bildschirm: Jedes Bild besteht aus winzigen <b>Kästchen</b>. Ein Kästchen heißt <b>Pixel</b>.</p>
-      <p>Der Computer kann keine Bilder sehen. Er merkt sich für jedes Pixel nur eine <b>Zahl</b>, zum Beispiel 1 für schwarz und 0 für weiß. Die Zahlen sind die <b>Daten</b>, das Bild ist die <b>Information</b>.</p>
-      <p style="margin:0">Heute bist du der Computer: Du knackst Geheimcodes, schreibst selbst Codes, lernst eine Kurzschrift und einen Zaubertrick. Am Ende malst du dein eigenes Bild.</p></div>
-      <div class="paar"><div id="a"></div><ol class="code klein">${BILDER.herz.map(z=>`<li>${z.split("").map(c=>`<span>${c}</span>`).join("")}</li>`).join("")}</ol></div>`;
-      el.querySelector("#a").append(pixelRaster({w:8,h:8,werte:zahlen(BILDER.herz),palette:SW,klein:true}).el);
-      ctx.geschafft(0);
-    }},
-    abmalen("alien","Aufwärmen: Das Alien",10),
-    codeBild("herz","Geheimcode 1",10,false,"Die Kästchen heißen <b>Pixel</b>. Jedes Bild auf dem Handy und am Computer besteht aus Pixeln."),
-    codeBild("haus","Geheimcode 2",10),
-    codieren("boot","Du bist der Computer",15,"<b>Decodieren</b> heißt: Code → Bild. <b>Codieren</b> heißt: Bild → Code. Jetzt codierst du!"),
-    codeBild("apfel","Farbcode 1",15,true,"Im Computer gibt es nur Strom <b>aus = 0</b> oder Strom <b>an = 1</b>. Darum speichert er alles mit Zahlen."),
-    codeBild("sonne","Farbcode 2",15,true),
-    farbmischer("Farbmischer 🎨",15),
-    kurzLesen("tanne","Kurzschrift lesen",15,"Daten brauchen Platz. Mit einem Trick kann man sie <b>kleiner</b> machen – so passen mehr Fotos aufs Handy."),
-    kurzSchreiben("pilz","Kurzschrift schreiben",15),
-    nonogramm("herz5","Pixel-Rätsel 🧩",15,"Mit der Kurzschrift kann man sogar Rätsel bauen!"),
-    nonogramm("pfeil","Pixel-Rätsel für Profis 🧩",20),
-    zauber("Zaubertrick 🎩",20,3,true,"Beim Senden kann ein Kästchen kaputtgehen. Der Computer hat einen Trick, um den Fehler zu finden. Probier ihn aus!"),
-    zauber("Zaubertrick für Profis 🎩",20,3,false,"Jetzt ohne Zählhilfe – zähl selbst!"),
-    {titel:"Dein eigenes Bild",punkte:20,merke:"Für den Computer ist <b>jede Farbe Zahlen</b> – beim Bildschirm 3 Stück: Rot, Grün, Blau. Ein Handyfoto hat Millionen Pixel – und Millionen Zahlen.",zeige(el,ctx){
-      el.innerHTML=`<p>Jetzt bist du dran! Mal ein eigenes Bild auf 16 mal 16 Kästchen. Gib ihm einen Namen. Die schönsten und kreativsten Bilder bekommen die beste Note.</p>
-        <label class="f" for="t">Name deines Bildes</label><input type="text" id="t" maxlength="40" placeholder="z. B. Mein Haustier">
-        <div id="pal" style="margin-top:14px"></div><div class="frei" id="b"></div>
-        <div class="row noprint" style="margin-top:14px"><button class="btn ghost" id="l">Alles löschen</button><span class="muted small" id="z"></span></div><div id="m"></div>`;
-      const t=el.querySelector("#t");t.value=ctx.daten.titel||"";t.oninput=()=>{ctx.daten.titel=t.value;ctx.speichern()};
-      const leiste=farbLeiste(PAL,NAMEN,1,false,false);el.querySelector("#pal").append(leiste.el);
-      const zaehle=v=>{const n=v.filter(x=>x>0).length;el.querySelector("#z").textContent=n<MIN_PIXEL?`${n} von mindestens ${MIN_PIXEL} Kästchen bemalt`:`${n} Kästchen bemalt`};
-      const r=pixelRaster({w:16,h:16,werte:ctx.daten.bild,palette:PAL,malbar:true,farbe:leiste.farbe,onAenderung:v=>{ctx.daten.bild=v.slice();ctx.speichern();zaehle(v)}});
-      el.querySelector("#b").append(r.el);zaehle(r.werte);
-      el.querySelector("#l").onclick=()=>{if(confirm("Ganzes Bild löschen?"))r.setzeAlle(Array(256).fill(0))};
-      /* „Fertig“ prüft: genug gemalt und Name da? (kein Punktabzug – hier gibt es kein Falsch) */
-      ctx.pruefer=()=>{const m=el.querySelector("#m"),n=r.werte.filter(x=>x>0).length;
-        if(n<MIN_PIXEL){m.className="msg no";m.textContent=`Mal noch etwas mehr: mindestens ${MIN_PIXEL} Kästchen.`;return false}
-        if(!t.value.trim()){m.className="msg no";m.textContent="Gib deinem Bild noch einen Namen.";t.focus();return false}
-        ctx.geschafft(20);return true};
-    }},
+    pxZoom({titel:"Was ist ein Pixel?",punkte:10,auftrag:"Nimm die Lupe! Hol das Bild <b>ganz nah</b> heran.",
+      merke:"Jedes Bild auf Handy und Computer besteht aus winzigen Kästchen. Ein Kästchen heißt <b>Pixel</b>."}),
+    pxMalen({titel:"Abmalen: Das Alien",punkte:10,bild:"alien",modus:"abmalen",auftrag:"Mal das Alien genau ab. <b>Klick</b> oder <b>zieh</b> über die Kästchen!"}),
+    pxMalen({titel:"Abmalen: Die Katze",punkte:10,bild:"katze",modus:"abmalen",auftrag:"Jetzt die Katze. Nochmal klicken macht ein Kästchen wieder weiß."}),
+    pxMalen({titel:"Geheimcode 1",punkte:10,bild:"herz",modus:"code",auftrag:"Ein Geheimcode! <b>1 = schwarz</b>, <b>0 = weiß</b>. Mal Zeile für Zeile.",
+      merke:"Der Computer sieht keine Bilder. Er merkt sich für jedes Pixel nur eine <b>Zahl</b>. Aus den Zahlen (Daten) wird ein Bild (Information)."}),
+    pxMalen({titel:"Geheimcode 2",punkte:10,bild:"haus",modus:"code",auftrag:"Noch ein Code. Was kommt heraus?"}),
+    pxCodieren({titel:"Du bist der Computer",punkte:15,bild:"boot",auftrag:"Jetzt andersrum: Schreib den <b>Code</b> für das Boot. Tipp auf 0, dann wird es 1.",
+      merke:"<b>Decodieren</b>: Code → Bild. <b>Codieren</b>: Bild → Code."}),
+    blitzQuiz({titel:"Pixel-Rechnen",punkte:10,auftrag:"Kurz nachdenken: Wie viele Pixel sind es?",
+      fragen:[{frage:"Ein Bild ist 8 Kästchen breit und 8 Kästchen hoch. Wie viele Pixel?",richtig:"64",falsch:["16","88"]},
+        {frage:"Ein Bild ist 10 breit und 10 hoch. Wie viele Pixel?",richtig:"100",falsch:["20","1010"]},
+        {frage:"Im Code steht <b>1</b>. Welche Farbe hat das Pixel?",richtig:"Schwarz",falsch:["Weiß","Rot"]},
+        {frage:"Wie viele Pixel hat ein Handy-Foto ungefähr?",richtig:"Millionen",falsch:["Hundert","Zehn"]}],
+      merke:"Breite <b>mal</b> Höhe = Anzahl der Pixel. Ein Handy-Foto hat <b>Millionen</b> Pixel."}),
+    pxMalen({titel:"Farbcode: Der Apfel",punkte:15,bild:"apfel",modus:"farbcode",auftrag:"Neue Regel: Jede Zahl ist eine <b>Farbe</b>. Wähl rechts die Farbe, dann mal!",
+      merke:"Mit mehr Zahlen kann der Computer mehr <b>Farben</b> speichern."}),
+    pxMalen({titel:"Farbcode: Die Erdbeere",punkte:15,bild:"erdbeere",modus:"farbcode",auftrag:"Noch ein Farbcode. Schau genau: Wo ist die <b>3</b>?"}),
+    rgbLabor({titel:"Licht-Labor",punkte:15,auftrag:"Jeder Bildschirm hat winzige Lampen: <b>Rot, Grün, Blau</b>. Klick die Lampen, bis die Farbe stimmt!",
+      ziele:[["Rot",[2,0,0],"Mach nur die rote Lampe an."],["Gelb",[2,2,0],"Überraschung: Bei Licht wird <b>Rot + Grün = Gelb</b>!"],["Weiß",[2,2,2],"Was passiert, wenn <b>alle drei</b> an sind?"],["Lila",[1,0,2],"<b>Halb</b> Rot und <b>ganz</b> Blau."]],
+      merke:"Für den Computer ist jede Farbe <b>3 Zahlen</b>: wie hell Rot, Grün und Blau leuchten."}),
+    pxMalen({titel:"Gedächtnis: Die Rakete",punkte:15,bild:"rakete",modus:"gedaechtnis",sek:7,auftrag:"Merk dir die Rakete! Gleich verschwindet sie – dann malst du sie <b>aus dem Kopf</b>.",
+      merke:"Dein Gehirn speichert Bilder ganz anders als ein Computer – der merkt sich jedes einzelne Pixel."}),
+    memoryPaare({titel:"Pixel-Wörter",punkte:10,auftrag:"Finde die Paare: Wort und Bedeutung!",
+      paare:[["Pixel","ein Kästchen im Bild",NN_IC.kamera],["Codieren","Bild → Zahlen",NN_IC.schloss],["Decodieren","Zahlen → Bild",NN_IC.offen],["RGB","Rot, Grün, Blau",NN_IC.gluehbirne],["Daten","Zahlen, die der Computer speichert",NN_IC.telefon]]}),
+    pxMalen({titel:"Kurzschrift lesen",punkte:15,bild:"tanne",modus:"kurz",auftrag:"Kurzschrift: <b>3 weiß, 2 schwarz, 3 weiß</b> statt 8 Zahlen. Mal das Bild!",
+      merke:"Daten brauchen Platz. Mit <b>Kurzschrift</b> werden sie kleiner – so passen mehr Fotos aufs Handy."}),
+    pxKurzSchreiben({titel:"Kurzschrift schreiben",punkte:15,bild:"pilz",auftrag:"Jetzt schreibst du die Kurzschrift: <b>Zähl</b> die Kästchen in jeder Zeile."}),
+    pxNono({titel:"Pixel-Rätsel",punkte:15,bild:"herz5",auftrag:"Ein Pixel-Rätsel! Die Zahlen sagen, wie viele <b>schwarze Kästchen nebeneinander</b> liegen.",
+      merke:"Mit Kurzschrift kann man sogar Rätsel bauen!"}),
+    pxCodieren({titel:"Du bist der Computer 2",punkte:15,bild:"fisch",auftrag:"Codier den Fisch. Tipp: Die Zeile im Bild leuchtet mit."}),
+    pxZauber({titel:"Zaubertrick",punkte:20,runden:3,hilfe:true,auftrag:"Ein Zaubertrick! Finde das Kästchen, das der Zauberer <b>umgedreht</b> hat.",
+      merke:"Mit diesem Trick (<b>Prüfbit</b>) merkt der Computer, wenn beim Senden ein Pixel kaputtgeht."}),
+    rgbLabor({titel:"Licht-Labor 2",punkte:15,auftrag:"Schwierigere Farben! Mische sie mit den drei Lampen.",
+      ziele:[["Türkis",[0,2,2],"Grün und Blau."],["Orange",[2,1,0],"Viel Rot, etwas Grün."],["Pink",[2,0,1],""],["Grau",[1,1,1],"Alle drei nur halb."],["Dunkelgrün",[0,1,0],""]]}),
+    pxMalen({titel:"Gedächtnis: Das Gespenst",punkte:15,bild:"geist",modus:"gedaechtnis",sek:6,auftrag:"Noch ein Gedächtnis-Bild – diesmal schneller!"}),
+    /* ---- Profi-Teile ---- */
+    pxNono({titel:"Profi: Pixel-Rätsel 7 × 7",punkte:20,bild:"baum7",auftrag:"Profi! Ein größeres Rätsel. Fang mit der <b>7</b> an – die Reihe ist ganz voll."}),
+    pxMalen({titel:"Profi: Regenbogen-Code",punkte:20,bild:"regenbogen",modus:"farbcode",auftrag:"Profi! Fünf Farben auf einmal. Mal den Farbcode genau."}),
+    pxZauber({titel:"Profi: Zaubertrick ohne Hilfe",punkte:20,runden:3,hilfe:false,auftrag:"Profi! Jetzt ohne Zahlen – <b>zähl selbst</b>, wo es ungerade ist."}),
+    pxNono({titel:"Profi: Pixel-Rätsel 8 × 8",punkte:20,bild:"pfeil",auftrag:"Profi! Das größte Rätsel. Was ist es?"}),
+    pxStudio({titel:"Dein eigenes Bild",punkte:20,auftrag:"Jetzt du! Mal ein eigenes Bild auf 16 × 16 Kästchen und gib ihm einen Namen.",
+      merke:"Für den Computer ist <b>jede Farbe Zahlen</b>. Ein Handy-Foto hat Millionen Pixel – und Millionen Zahlen."}),
   ],
   ergebnis(d){
     const f=d[FREI]||{};
