@@ -203,14 +203,14 @@ function hackerDetektiv({titel,punkte=10,merke,auftrag,profil,karten,art="Passwo
 }}}
 
 /* ===== 8. Handy-Chat: Nachricht kommt, Antwort-Blase antippen ===== */
-function handyChat({titel,punkte=15,merke,auftrag,szenen:SZENEN_,art="Chat"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+function handyChat({titel,punkte=15,merke,auftrag,szenen:SZENEN_,art="Chat",fertigText="Passwort-Profi! 🛡️"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
   const szenen=weniger(SZENEN_,.67);
   const d=ctx.daten.lp||(ctx.daten.lp={});d.s=d.s||0;let warte=false;
   const fertig=()=>d.s>=szenen.length;
   const zeichne=()=>{const s=szenen[d.s]||{};
     el.innerHTML=laptop(`<div class="kb-feld hc">${fertig()?"":lpFenster(s.von,`<span class="ch-av">${s.ico}</span>`,`<div class="ch-verlauf" id="hcv"><p class="ch-b du neu">${s.text}</p></div>`,{cls:"auf hc-fenster",farbe:s.farbe||"#19b48f"})}
       ${fertig()?"":`<div class="hc-wahl">${s.optionen.map(([t],i)=>`<button class="hc-a" data-i="${i}">${t}</button>`).join("")}</div>`}</div>`,{leiste:"Nachrichten",fort:[d.s,szenen.length]});
-    if(fertig()){tfFertig(el,"Passwort-Profi! 🛡️");return}
+    if(fertig()){tfFertig(el,fertigText);return}
     const fx=lpFx(el);
     el.querySelectorAll(".hc-a").forEach(b=>b.onclick=()=>{if(warte)return;const [t,ok,reakt]=s.optionen[+b.dataset.i];
       if(ok){warte=true;const v=el.querySelector("#hcv");v.insertAdjacentHTML("beforeend",`<p class="ch-b ich neu">${t}</p>`);el.querySelector(".hc-wahl").classList.add("weg");
