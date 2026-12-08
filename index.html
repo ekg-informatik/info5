@@ -5336,6 +5336,64 @@ button.bn-b{cursor:pointer;box-shadow:0 2px 0 #1f2340}button.bn-b:hover{backgrou
 span.al-z{display:block}
 .lo-leg{display:flex;align-items:center;gap:6px;font:700 .75rem var(--sans);color:#4a5068;background:rgba(255,255,255,.85);border-radius:8px;padding:2px 8px}.lo-leg i{width:14px;height:14px;border-radius:3px;background:#efeaff;box-shadow:inset 0 0 0 2px #b9a6ff}
 .al-z.lo-ziel{background:repeating-linear-gradient(45deg,#e4dcff 0 6px,#f3efff 6px 12px);box-shadow:inset 0 0 0 3px #9b84f5}
+
+/* ===== Station 14 Suchen & Sortieren (su-, ks-, kw-, bs-) ===== */
+.os-schirm .kb-feld.su,.os-schirm .kb-feld.ks,.os-schirm .kb-feld.kw,.os-schirm .kb-feld.bs{display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center}
+.su-kopf{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
+.su-v,.su-ber,.ks-ziel{font:600 .88rem var(--sans);color:#1f2340;background:#fff;border:2.5px solid #1f2340;border-radius:12px;padding:4px 12px;box-shadow:0 3px 0 rgba(31,35,64,.15)}
+.su-v b,.su-ber b{font:400 1.1rem var(--serif);color:#7a5af5}
+.ks-ziel{background:#ffd54a}.ks-ziel b{font:400 1.4rem var(--serif)}
+.su-feld{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;width:min(560px,92%)}
+.su-t{height:calc((var(--feld) - 190px) / 10);min-height:26px;max-height:36px;border:2.5px solid #1f2340;border-radius:9px;background:#fff;font:400 .95rem var(--serif);color:#1f2340;cursor:pointer;padding:0;box-shadow:0 3px 0 rgba(31,35,64,.25);transition:opacity .35s,transform .35s,background .2s}
+.su-t:hover{background:#efeaff;transform:translateY(-2px)}
+.su-t.weg{opacity:.16;transform:scale(.82);pointer-events:none;box-shadow:none}
+.su-t.geraten{background:#c9cfdd;opacity:.6}
+.su-t.mitte{background:#ffd54a;animation:al-puls 1s infinite}
+.su-t.treffer{background:#19b48f;color:#fff;opacity:1;transform:scale(1.25);z-index:2}
+.su-balken{width:min(620px,92%)}.su-bahn{position:relative;height:30px;border-radius:15px;background:#e2e6f0;border:3px solid #1f2340;overflow:hidden}
+.su-bahn i{position:absolute;top:0;bottom:0;background:linear-gradient(90deg,#b9a6ff,#7a5af5);transition:left .4s,width .4s}
+.su-bahn b{position:absolute;top:2px;bottom:2px;width:3px;background:#1f2340;border-radius:2px}
+.su-skala{display:flex;justify-content:space-between;font:700 .78rem var(--sans);color:#4a5068;margin-top:3px}
+.su-ein{display:flex;gap:20px;align-items:center}
+.su-letzt{display:flex;flex-direction:column;gap:4px;width:150px;max-height:200px;overflow:hidden}.su-letzt span{font:700 .9rem var(--sans);border-radius:8px;padding:2px 10px;background:#fff;border:2px solid #dfe3ee}
+.su-letzt .klein{color:#2f6fd6}.su-letzt .gross{color:#e5483b}.su-letzt em{font:600 .82rem var(--sans);color:#9aa1b8}
+.su-tipp-z{display:flex;align-items:center;gap:14px}
+.ks-reihe{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:5px;width:min(1000px,96%)}
+.ks-k{aspect-ratio:.7;max-height:120px;perspective:600px;border:0;background:none;padding:0;cursor:pointer;position:relative}
+.ks-r,.ks-v{position:absolute;inset:0;border:3px solid #1f2340;border-radius:10px;display:grid;place-items:center;backface-visibility:hidden;transition:transform .45s}
+.ks-r{background:repeating-linear-gradient(45deg,#7a5af5 0 8px,#8f74f7 8px 16px);box-shadow:0 4px 0 rgba(31,35,64,.25)}
+.ks-r i{font:700 .7rem var(--sans);font-style:normal;color:#fff;background:rgba(31,35,64,.35);border-radius:6px;padding:1px 5px}
+.ks-v{background:#fff;transform:rotateY(180deg);font:400 clamp(.9rem,1.8vw,1.5rem) var(--serif);color:#1f2340}
+.ks-k.auf .ks-r{transform:rotateY(180deg)}.ks-k.auf .ks-v{transform:rotateY(360deg)}
+.ks-k.treffer .ks-v{background:#19b48f;color:#fff;box-shadow:0 0 0 5px rgba(25,180,143,.35)}
+.ks-k:not(.auf):hover .ks-r{transform:translateY(-4px)}
+.kw-modus{display:flex;border:2.5px solid #1f2340;border-radius:12px;overflow:hidden}.kw-modus button{border:0;background:#fff;font:700 .85rem var(--sans);padding:6px 14px;cursor:pointer;color:#1f2340}.kw-modus button.an{background:#7a5af5;color:#fff}
+.kw-mitte{display:flex;align-items:center;gap:18px}
+.kw-kisten{display:grid;grid-template-columns:repeat(2,64px);gap:6px}
+.kw-k{width:64px;height:60px;border:0;background:none;padding:0;cursor:pointer;transition:transform .15s}.kw-k svg{width:100%;height:100%}
+.kw-k:hover{transform:translateY(-3px)}.kw-k.gewaehlt{transform:translateY(-6px) scale(1.08);filter:drop-shadow(0 0 6px #ffd54a)}.kw-k.weg{opacity:.2;pointer-events:none}
+.kw-waage{position:relative;width:300px;height:150px}.kw-svg{width:100%;height:100%;overflow:visible}
+.kw-balken{transform-origin:150px 40px;transform:rotate(var(--kipp));transition:transform .6s cubic-bezier(.3,1.6,.5,1)}
+.kw-schale{transition:transform .6s cubic-bezier(.3,1.6,.5,1)}
+.kw-auf{position:absolute;top:22px;width:52px;height:48px;transition:transform .6s cubic-bezier(.3,1.6,.5,1)}.kw-auf svg{width:100%;height:100%}
+.kw-auf.l{left:14px}.kw-auf.r{right:14px}
+.kw-waage.lschwer .kw-auf.l,.kw-waage.rschwer .kw-auf.r{transform:translateY(23px)}.kw-waage.lschwer .kw-auf.r,.kw-waage.rschwer .kw-auf.l{transform:translateY(-23px)}
+.kw-log{display:flex;flex-direction:column;gap:4px;width:210px}.kw-log span{font:700 .82rem var(--sans);background:#fff;border:2px solid #dfe3ee;border-radius:9px;padding:3px 9px}.kw-log span.neu{border-color:#19b48f;background:#dff7ee}.kw-log em{font:600 .82rem var(--sans);color:#6b7090}
+.kw-regal{display:flex;align-items:center;gap:6px;background:linear-gradient(#c98c62,#a86d46);border:3px solid #1f2340;border-radius:12px;padding:6px 10px;box-shadow:0 5px 0 rgba(31,35,64,.2)}
+.kw-regal small{font:800 .72rem var(--sans);color:#fff;text-transform:uppercase}
+.kw-platz{width:56px;height:52px;border-radius:8px;background:rgba(255,255,255,.25);border:2px dashed rgba(255,255,255,.7);display:grid;place-items:center;font:400 1rem var(--serif);color:#fff}
+.kw-platz.voll{background:none;border:0;cursor:pointer}.kw-platz svg{width:100%;height:100%}
+.bs-reihe{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:6px;width:min(760px,94%);height:calc(var(--feld) - 175px);max-height:300px;align-items:end}
+.bs-s{position:relative;height:100%;display:flex;align-items:flex-end}
+.bs-saeule{width:100%;background:var(--f);border:3px solid #1f2340;border-radius:12px 12px 6px 6px;display:flex;align-items:flex-start;justify-content:center;padding-top:6px;box-shadow:inset 0 -8px 0 rgba(0,0,0,.12),0 4px 0 rgba(31,35,64,.2);transition:transform .3s}
+.bs-saeule b{font:400 1.3rem var(--serif);color:#1f2340;background:#fff;border-radius:9px;padding:0 7px}
+.bs-saeule.welle{animation:bs-welle .5s}@keyframes bs-welle{40%{transform:translateY(-16px)}}
+.bs-tausch{position:absolute;right:-17px;bottom:-14px;width:28px;height:28px;border-radius:50%;border:2.5px solid #1f2340;background:#fff;z-index:2;display:grid;place-items:center;padding:0;cursor:pointer;color:#7a5af5;box-shadow:0 3px 0 #1f2340}
+.bs-tausch svg{width:18px;height:18px}.bs-tausch:hover{background:#ffd54a}
+@media (orientation:portrait) and (max-width:900px){.kw-mitte{flex-direction:column}.ks-reihe{grid-template-columns:repeat(8,1fr)}}
+.kw-waage{width:340px;height:170px}
+.kw-auf{top:30px}
+.su-letzt span{display:block;flex:none}
 </style>
 </head>
 <body>
@@ -5350,7 +5408,7 @@ span.al-z{display:block}
    Lehrkraft (#lehrer): Stände sehen, Vornamen zuordnen (nur lokal), Klassen von Hand öffnen/schließen.
    Neue Stunde = neue Datei in src/stationen/ (siehe README).
    ===================================================================== */
-const VERSION="d6aea3ef3d";
+const VERSION="d647c7b524";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=q=>document.querySelector(q);
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -11407,6 +11465,128 @@ function loopWieOft({titel,punkte=15,merke,auftrag,runden:R_,art="Schleifen"}){r
   ctx.loesung=()=>{d.r=runden.length;ctx.speichern();zeichne()};
 }}}
 
+/* ---------- Spiele für Station 14 „Suchen & Sortieren“ (seit 08.12.2026) ----------
+   zahlJagd (binäre Suche: bis 100 als Zahlenfeld, darüber mit Zahlen-Tasten und Bereichs-Balken),
+   kartenSuche (verdeckte Karten, sortiert oder nicht), kistenWaage (Balkenwaage: vergleichen und ordnen),
+   blasenSort (Nachbarn tauschen, Säulen). */
+
+const SU_KISTE=(f,b)=>`<svg viewBox="0 0 60 56"><path d="M6 16h48v34H6z" fill="${f}" stroke="#1f2340" stroke-width="3.5" stroke-linejoin="round"/><path d="M6 16l8-10h32l8 10" fill="#fff" fill-opacity=".35" stroke="#1f2340" stroke-width="3.5" stroke-linejoin="round"/><path d="M22 16v34M38 16v34" stroke="#1f2340" stroke-opacity=".25" stroke-width="3"/><text x="30" y="42" text-anchor="middle" font-size="20" font-weight="800" fill="#fff" stroke="#1f2340" stroke-width="1" font-family="sans-serif">${b}</text></svg>`;
+const SU_FARBEN=["#ff6b5e","#2f6fd6","#19b48f","#f2a20c","#7a5af5","#e85aa6"];
+
+/* ===== 1. zahlJagd: Geheimzahl finden. bis ≤ 100: Zahlenfeld. Sonst Tasten + Balken ===== */
+function zahlJagd({titel,punkte=15,merke,auftrag,bis=100,max=7,runden:RN=1,art="Suchen"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const d=ctx.daten.lp||(ctx.daten.lp={});d.ok=d.ok||0;d.f=d.f||0;let sperr=false,aus=false,los=null;ctx.beimVerlassen(()=>{aus=true;los&&los()});
+  const neu=()=>{d.z=1+Math.floor(Math.random()*bis);d.v=[];d.lo=1;d.hi=bis;ctx.speichern()};if(!d.z)neu();
+  const fertig=()=>d.ok>=RN,feld=bis<=100;
+  const mitte=()=>Math.floor((d.lo+d.hi)/2);
+  const zeichne=()=>{
+    const kopf=`<div class="su-kopf"><span class="su-v">Versuch <b>${d.v.length}</b> von ${max}</span><span class="su-ber">Noch möglich: <b>${d.lo}</b> bis <b>${d.hi}</b></span>${RN>1?`<span class="su-v">Runde ${Math.min(d.ok+1,RN)} von ${RN}</span>`:""}</div>`;
+    const inhalt=feld?`<div class="su-feld" style="--sp:10">${Array.from({length:bis},(_,i)=>{const z=i+1,g=d.v.includes(z);return`<button class="su-t${z<d.lo||z>d.hi?" weg":""}${g?" geraten":""}${d.f&&!g&&z===mitte()&&z>=d.lo&&z<=d.hi?" mitte":""}" data-z="${z}">${z}</button>`}).join("")}</div>`
+      :`<div class="su-balken"><div class="su-bahn"><i style="left:${(d.lo-1)/bis*100}%;width:${(d.hi-d.lo+1)/bis*100}%"></i>${d.v.map(v=>`<b style="left:${(v-.5)/bis*100}%"></b>`).join("")}</div><div class="su-skala"><span>1</span><span>${bis/2}</span><span>${bis}</span></div></div>
+        <div class="su-ein"><div class="su-letzt">${d.v.length?d.v.map(v=>`<span class="${v<d.z?"klein":v>d.z?"gross":"ok"}">${v}${v<d.z?" ↑":v>d.z?" ↓":""}</span>`).join(""):"<em>Noch kein Versuch</em>"}</div><div class="su-tipp-z"><span class="al-anz" id="sua">?</span>${bnPad()}</div></div>`;
+    el.innerHTML=laptop(`<div class="kb-feld su">${fertig()?"":kopf+inhalt}</div>`,{leiste:"Zahlen-Detektiv",fort:RN>1?[d.ok,RN]:null});
+    if(fertig()){tfFertig(el,"Zahl gefunden!");return}
+    if(feld)el.querySelectorAll(".su-t:not(.weg):not(.geraten)").forEach(b=>b.onclick=()=>rate(+b.dataset.z,b));
+    else{los&&los();los=bnPadBinden(el,"#sua",(v,leer)=>{leer();if(v<1||v>bis){meldung(el,false,`Nur Zahlen von 1 bis ${bis}!`);return}rate(v,el.querySelector(".su-tipp-z"))},4)}};
+  const rate=(z,b)=>{if(sperr||fertig())return;const fx=lpFx(el);d.v.push(z);
+    if(z===d.z){sperr=true;ctx.speichern();const n=d.v.length;
+      if(n<=max){d.ok++;ctx.speichern();zeichne();const t=el.querySelector(`.su-t[data-z="${z}"]`);if(t){t.classList.add("treffer");const m=fx.rel(t);lpFunken(el,m.x,m.y,14)}
+        lpSchrei(el,"GEFUNDEN!",`Die Zahl war ${z} – in ${n} ${n===1?"Versuch":"Versuchen"}`,"#19b48f");
+        setTimeout(()=>{if(aus)return;sperr=false;if(fertig()){zeichne();ctx.geschafft(tfStrafe(punkte,d.f*3))}else{neu();zeichne()}},1700)}
+      else{d.f++;ctx.fehler();lpSchrei(el,"ZU VIELE VERSUCHE",`Gefunden, aber erst nach ${n}. Neue Zahl!`,"#f2a20c",true);agentSag("Trick: Rate immer genau die Mitte der übrigen Zahlen!","oops");
+        setTimeout(()=>{if(aus)return;sperr=false;neu();zeichne()},2200)}
+      return}
+    if(z<d.z)d.lo=Math.max(d.lo,z+1);else d.hi=Math.min(d.hi,z-1);ctx.speichern();
+    const txt=z<d.z?"Größer!":"Kleiner!";zeichne();const t=el.querySelector(`.su-t[data-z="${z}"]`)||el.querySelector(".su-letzt span:last-child")||b;const m=fx.rel(t);fx.pop(m.x,m.y-34,txt,z<d.z?"#2f6fd6":"#e5483b");
+    if(d.v.length>=max){d.f++;ctx.fehler();sperr=true;lpSchrei(el,"KEINE VERSUCHE MEHR",`Die Zahl war ${d.z}. Neue Runde!`,"#f2a20c",true);agentSag("Rate immer die Mitte – dann fällt jedes Mal die Hälfte weg.","oops");
+      setTimeout(()=>{if(aus)return;sperr=false;neu();zeichne()},2300)}};
+  zeichne();
+  ctx.fertig=()=>fertig();ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f*3));return true}meldung(el,false,"Finde die Geheimzahl.");return false};
+  ctx.loesung=()=>{d.ok=RN;ctx.speichern();los&&los();los=null;zeichne()};
+}}}
+
+/* ===== 2. kartenSuche: Zahl unter verdeckten Karten finden (sortiert: halbieren!) ===== */
+function kartenSuche({titel,punkte=15,merke,auftrag,n=15,max=4,sortiert=true,runden:RN=2,art="Suchen"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const d=ctx.daten.lp||(ctx.daten.lp={});d.ok=d.ok||0;d.f=d.f||0;let sperr=false,aus=false;ctx.beimVerlassen(()=>{aus=true});
+  const neu=()=>{const s=new Set();while(s.size<n)s.add(2+Math.floor(Math.random()*97));let a=[...s].sort((x,y)=>x-y);if(!sortiert)a=lpMisch(a);d.k=a;d.z=a[Math.floor(Math.random()*n)];d.auf=[];ctx.speichern()};if(!d.k)neu();
+  const fertig=()=>d.ok>=RN;
+  const zeichne=()=>{
+    el.innerHTML=laptop(`<div class="kb-feld ks">${fertig()?"":`<div class="su-kopf"><span class="ks-ziel">Finde die <b>${d.z}</b></span><span class="su-v">Aufgedeckt: <b class="ks-n">${d.auf.length}</b>${sortiert?` von höchstens ${max}`:""}</span><span class="su-v">${sortiert?"Karten sind <b>sortiert</b>: klein → groß":"Karten liegen <b>durcheinander</b>"}</span></div>
+      <div class="ks-reihe" style="--n:${n>16?Math.ceil(n/2):n}">${d.k.map((z,i)=>`<button class="ks-k${d.auf.includes(i)?" auf":""}${d.auf.includes(i)&&z===d.z?" treffer":""}" data-i="${i}"><span class="ks-r"><i>${i+1}</i></span><span class="ks-v">${z}</span></button>`).join("")}</div>
+      ${sortiert?`<small class="rl-tipp">Tipp: Dreh zuerst die <b>mittlere</b> Karte um. Ist die Zahl kleiner, liegt deine Zahl rechts davon.</small>`:""}`}</div>`,{leiste:"Karten-Suche",fort:[d.ok,RN]});
+    if(fertig()){tfFertig(el,"Karten-Detektiv!");return}
+    const fx=lpFx(el);
+    el.querySelectorAll(".ks-k:not(.auf)").forEach(b=>b.onclick=()=>{if(sperr)return;const i=+b.dataset.i;d.auf.push(i);ctx.speichern();b.classList.add("auf");el.querySelector(".ks-n").textContent=d.auf.length;
+      if(d.k[i]===d.z){sperr=true;b.classList.add("treffer");const m=fx.rel(b);lpFunken(el,m.x,m.y,12);
+        lpSchrei(el,"GEFUNDEN!",sortiert?`Mit ${d.auf.length}-mal Umdrehen`:`Du musstest ${d.auf.length} Karten umdrehen`,"#19b48f",true);
+        setTimeout(()=>{if(aus)return;d.ok++;sperr=false;if(fertig()){ctx.speichern();zeichne();ctx.geschafft(tfStrafe(punkte,d.f*3))}else{neu();zeichne()}},1700);return}
+      if(sortiert){const m=fx.rel(b);fx.pop(m.x,m.y-50,d.k[i]<d.z?"Weiter rechts!":"Weiter links!",d.k[i]<d.z?"#2f6fd6":"#e5483b");
+        if(d.auf.length>=max){sperr=true;d.f++;ctx.fehler();lpSchrei(el,"ZU OFT GEDREHT","Neue Karten!","#f2a20c",true);agentSag("Immer die Mitte der übrigen Karten umdrehen!","oops");
+          el.querySelectorAll(".ks-k").forEach(k=>k.classList.add("auf"));setTimeout(()=>{if(aus)return;sperr=false;neu();zeichne()},2400)}}})};
+  zeichne();
+  ctx.fertig=()=>fertig();ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f*3));return true}meldung(el,false,"Finde die Zahl unter den Karten.");return false};
+  ctx.loesung=()=>{d.ok=RN;ctx.speichern();zeichne()};
+}}}
+
+/* ===== 3. kistenWaage: Kisten paarweise wiegen und von leicht nach schwer einräumen ===== */
+function kistenWaage({titel,punkte=15,merke,auftrag,n=4,maxVgl=0,art="Sortieren"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const B="ABCDEF".slice(0,n),d=ctx.daten.lp||(ctx.daten.lp={});let sperr=false,aus=false,auf=[];ctx.beimVerlassen(()=>{aus=true});
+  const neu=()=>{d.g=lpMisch([...Array(n)].map((_,i)=>i+1));d.vgl=0;d.reg=[];d.modus="w";ctx.speichern()};if(!d.g)neu();
+  const fertig=()=>!!d.ok;
+  const zeichne=(kipp=0,links=-1,rechts=-1)=>{
+    el.innerHTML=laptop(`<div class="kb-feld kw">${fertig()?"":`<div class="su-kopf"><span class="su-v">Gewogen: <b>${d.vgl}</b>${maxVgl?` von höchstens ${maxVgl}`:""}</span>
+        <div class="kw-modus"><button class="${d.modus==="w"?"an":""}" data-m="w">Wiegen</button><button class="${d.modus==="r"?"an":""}" data-m="r">Ins Regal</button></div></div>
+      <div class="kw-mitte"><div class="kw-kisten">${[...B].map((b,i)=>`<button class="kw-k${auf.includes(i)?" gewaehlt":""}${d.reg.includes(i)?" weg":""}" data-i="${i}">${SU_KISTE(SU_FARBEN[i],b)}</button>`).join("")}</div>
+        <div class="kw-waage${kipp<0?" lschwer":kipp>0?" rschwer":""}" style="--kipp:${kipp}deg"><svg viewBox="0 0 300 150" class="kw-svg"><path d="M150 40v92M110 140h80" stroke="#1f2340" stroke-width="7" stroke-linecap="round"/><path d="M130 140l20-22 20 22z" fill="#7a5af5" stroke="#1f2340" stroke-width="3"/>
+          <g class="kw-balken"><path d="M40 40h220" stroke="#1f2340" stroke-width="7" stroke-linecap="round"/><circle cx="150" cy="40" r="9" fill="#ffd54a" stroke="#1f2340" stroke-width="3"/>
+            <g class="kw-schale l"><path d="M40 40v26M40 40l-22 30M40 40l22 30" stroke="#1f2340" stroke-width="2.5"/><path d="M10 70h60l-8 10H18z" fill="#c9cfdd" stroke="#1f2340" stroke-width="3"/></g>
+            <g class="kw-schale r"><path d="M260 40l-22 30M260 40l22 30" stroke="#1f2340" stroke-width="2.5"/><path d="M230 70h60l-8 10h-44z" fill="#c9cfdd" stroke="#1f2340" stroke-width="3"/></g></g></svg>
+          <div class="kw-auf l">${links>=0?SU_KISTE(SU_FARBEN[links],B[links]):""}</div><div class="kw-auf r">${rechts>=0?SU_KISTE(SU_FARBEN[rechts],B[rechts]):""}</div></div>
+        <div class="kw-log">${(d.log||[]).slice(-4).map(t=>`<span>${t}</span>`).join("")||"<em>Klick zwei Kisten an, um sie zu wiegen.</em>"}</div></div>
+      <div class="kw-regal"><small>leicht</small>${[...B].map((_,k)=>`<span class="kw-platz${d.reg[k]!=null?" voll":""}" data-k="${k}">${d.reg[k]!=null?SU_KISTE(SU_FARBEN[d.reg[k]],B[d.reg[k]]):k+1}</span>`).join("")}<small>schwer</small></div>`}</div>`,{leiste:"Balkenwaage"});
+    if(fertig()){tfFertig(el,"Richtig sortiert!");return}
+    const fx=lpFx(el);
+    el.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{if(sperr)return;d.modus=b.dataset.m;auf=[];ctx.speichern();zeichne()});
+    el.querySelectorAll(".kw-platz.voll").forEach(p=>p.onclick=()=>{if(sperr)return;d.reg.splice(+p.dataset.k);ctx.speichern();zeichne()});
+    el.querySelectorAll(".kw-k:not(.weg)").forEach(b=>b.onclick=()=>{if(sperr)return;const i=+b.dataset.i;
+      if(d.modus==="r"){d.reg.push(i);ctx.speichern();zeichne();if(d.reg.length===n)pruef();return}
+      if(auf.includes(i)){auf=auf.filter(x=>x!==i);zeichne();return}auf.push(i);if(auf.length<2){zeichne();return}
+      const [a,c]=auf;auf=[];d.vgl++;sperr=true;zeichne(0,a,c);
+      setTimeout(()=>{if(aus)return;const k=d.g[a]>d.g[c]?-12:12;const wg=el.querySelector(".kw-waage");wg.style.setProperty("--kipp",k+"deg");wg.classList.add(k<0?"lschwer":"rschwer");
+        const t=`${B[d.g[a]>d.g[c]?a:c]} ist schwerer als ${B[d.g[a]>d.g[c]?c:a]}`;d.log=[...(d.log||[]),t];ctx.speichern();
+        setTimeout(()=>{if(aus)return;sperr=false;
+          if(maxVgl&&d.vgl>maxVgl){d.f=(d.f||0)+1;ctx.fehler();lpSchrei(el,"ZU OFT GEWOGEN",`Höchstens ${maxVgl}-mal! Neue Kisten.`,"#f2a20c",true);d.log=[];neu();setTimeout(()=>{if(!aus)zeichne()},1500);return}
+          zeichne(k,a,c);const lg=el.querySelector(".kw-log span:last-child");lg&&lg.classList.add("neu")},900)},350)})};
+  const pruef=()=>{const ok=d.reg.every((i,k)=>d.g[i]===k+1);const fx=lpFx(el);
+    if(ok){d.ok=true;ctx.speichern();lpSchrei(el,"PERFEKT SORTIERT!",`Mit ${d.vgl}-mal Wiegen`,"#19b48f");ctx.geschafft(punkte);setTimeout(()=>{if(!aus)zeichne()},1400);return}
+    ctx.fehler();const erst=d.reg.findIndex((i,k)=>d.g[i]!==k+1);fx.nein(el.querySelector(`.kw-platz[data-k="${erst}"]`),"Stimmt nicht");agentSag("Ab dieser Stelle stimmt die Reihenfolge nicht. Wieg nochmal nach!","oops");
+    d.reg=d.reg.slice(0,erst);d.modus="w";ctx.speichern();setTimeout(()=>{if(!aus)zeichne()},900)};
+  zeichne();
+  ctx.fertig=()=>fertig();ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Räum alle Kisten von leicht nach schwer ins Regal.");return false};
+  ctx.loesung=()=>{d.ok=true;ctx.speichern();zeichne()};
+}}}
+
+/* ===== 4. blasenSort: Säulen sortieren, nur Nachbarn tauschen ===== */
+function blasenSort({titel,punkte=15,merke,auftrag,zahlen,art="Sortieren"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const d=ctx.daten.lp||(ctx.daten.lp={});if(!d.a)d.a=zahlen.slice();d.t=d.t||0;let sperr=false,aus=false;ctx.beimVerlassen(()=>{aus=true});
+  const mx=Math.max(...zahlen),sortiert=()=>d.a.every((v,i)=>i===0||d.a[i-1]<=v),fertig=()=>!!d.ok;
+  const FB=["#ff6b5e","#f2a20c","#ffd54a","#8bd17c","#19b48f","#4fc3d9","#2f6fd6","#7a5af5","#b06ae0","#e85aa6"];
+  const zeichne=()=>{
+    el.innerHTML=laptop(`<div class="kb-feld bs">${fertig()?"":`<div class="su-kopf"><span class="su-v">Getauscht: <b>${d.t}</b></span><span class="su-ber">Regel: Ist die <b>linke</b> Zahl größer? Dann tauschen!</span></div>`}
+      <div class="bs-reihe" style="--n:${d.a.length}">${d.a.map((v,i)=>`<div class="bs-s" data-i="${i}"><div class="bs-saeule" style="height:${18+v/mx*82}%;--f:${FB[(v-1)%FB.length]}"><b>${v}</b></div>${i<d.a.length-1&&!fertig()?`<button class="bs-tausch" data-i="${i}" aria-label="tauschen"><svg viewBox="0 0 24 24"><path d="M5 9h13l-3-3M19 15H6l3 3" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`:""}</div>`).join("")}</div></div>`,{leiste:"Tausch-Sortieren"});
+    if(fertig()){tfFertig(el,"Sortiert!");return}
+    const fx=lpFx(el);
+    el.querySelectorAll(".bs-tausch").forEach(b=>b.onclick=()=>{if(sperr)return;const i=+b.dataset.i;
+      if(d.a[i]<=d.a[i+1]){ctx.fehler();fx.nein(b,"Stehen schon richtig");agentSag("Nur tauschen, wenn die linke Zahl größer ist!","oops");return}
+      sperr=true;const s=el.querySelectorAll(".bs-s");const dx=s[i+1].offsetLeft-s[i].offsetLeft;s[i].querySelector(".bs-saeule").style.transform=`translateX(${dx}px)`;s[i+1].querySelector(".bs-saeule").style.transform=`translateX(${-dx}px)`;
+      setTimeout(()=>{if(aus)return;[d.a[i],d.a[i+1]]=[d.a[i+1],d.a[i]];d.t++;ctx.speichern();sperr=false;zeichne();
+        if(sortiert()){d.ok=true;ctx.speichern();zeichne();el.querySelectorAll(".bs-saeule").forEach((q,k)=>{q.style.animationDelay=k*70+"ms";q.classList.add("welle")});
+          lpSchrei(el,"SORTIERT!",`Mit ${d.t}-mal Tauschen`,"#19b48f");ctx.geschafft(punkte)}},330)})};
+  zeichne();
+  ctx.fertig=()=>fertig();ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Sortier die Säulen von klein nach groß.");return false};
+  ctx.loesung=()=>{d.a=zahlen.slice().sort((x,y)=>x-y);d.ok=true;ctx.speichern();zeichne()};
+}}}
+
 /* Station 1 · Maus & Tasten – Agenten-Spiele (00-spiele6.js). Seit 05.12.2026 DIE Station 1 (ersetzt die alte Fassung 01-maus.js).
    Alte Stände (id „maus“) bleiben gültig und werden nach der alten Fassung bewertet, siehe standAlias() in app.js. Vorschau: #v/s/maus27 */
 station({
@@ -13263,52 +13443,60 @@ station({
   ],
 });
 
-/* Station 14 · Suchen & Sortieren – Binäre Suche, Vergleichen mit der Waage, Tausch-Sortieren */
+/* Station 14 · Suchen & Sortieren – Binäre Suche, Vergleichen mit der Waage, Tausch-Sortieren
+   Seit 08.12.2026 als Laptop-Spiele (00-spieleF.js), 23 Teile, Profi-Teile ab Teil 19.
+   Ab dem ersten Unterricht mit der Station: Reihenfolge und Anzahl nicht mehr ändern, neue Teile hinten anhängen. */
 station({
   id:"suchen",nr:14,ico:"🔍",titel:"Suchen & Sortieren",kapitel:"algo",
   kurz:"Clevere Strategien: blitzschnell suchen und ordnen wie ein Computer",
   klp:"Algorithmen: Strategien zum Suchen (Halbieren / binäre Suche) und Sortieren (Vergleichen und Tauschen) handelnd erproben und vergleichen",
+  pause:()=>tastenInvasion({titel:"Buchstaben-Invasion",auftrag:"Pause! Drück den Buchstaben auf dem UFO – <b>Laser!</b>",
+    wellen:[{s:"UFO-ALARM!",sub:"Grundreihe: A S D F J K L",k:[..."asdfjkl"],n:10},{s:"SCHNELLER!",sub:"Jetzt auch: E I R U",k:[..."asdfjkleiru"],n:12},{s:"MUTTERSCHIFF!",sub:"Tipp das Wort!",boss:[..."suche"]}]}),
   schritte:[
-    zahlRaten({titel:"Zahlen-Detektiv",punkte:15,bis:100,max:7,
-      text:"Der Computer denkt sich eine Zahl von 1 bis 100. Du rätst, er sagt dir „größer“ oder „kleiner“. Schaffst du es in höchstens <b>7 Versuchen</b>? Du hast so viele Runden, wie du willst.",
+    zahlJagd({titel:"Zahlen-Detektiv",punkte:15,bis:100,max:7,auftrag:"Der Computer denkt sich eine Zahl von 1 bis 100. Klick eine Zahl – er sagt dir <b>größer</b> oder <b>kleiner</b>. Höchstens <b>7 Versuche</b>!",
       merke:"<b>Trick:</b> Rate immer genau die <b>Mitte</b>. Dann fällt bei jedem Versuch die Hälfte weg. Das heißt <b>binäre Suche</b>."}),
-    entscheidung({titel:"Clever suchen",punkte:10,frage:"Wie gehst du am schnellsten vor?",
-      szenen:[
-        {bild:"📖",text:"Du suchst im Wörterbuch das Wort <b>Pinguin</b>.",optionen:[["In der Mitte aufschlagen, dann je nach Buchstabe weiter vorne oder hinten",true,"Genau! Das ist binäre Suche – weil das Wörterbuch sortiert ist."],["Auf Seite 1 anfangen und jede Seite lesen",false,"Das dauert ewig! Bei 1000 Seiten bis zu 1000-mal blättern."]]},
-        {bild:"🧦",text:"In einem Haufen <b>durcheinander</b> liegender Socken suchst du die rote.",optionen:[["Eine Socke nach der anderen anschauen",true,"Richtig. Wenn nichts sortiert ist, hilft nur: alles durchschauen."],["In der Mitte des Haufens anfangen und halbieren",false,"Halbieren klappt nur, wenn alles sortiert ist."]]},
-      ],merke:"Binäre Suche klappt nur bei <b>sortierten</b> Sachen. Darum sortieren Computer so gern."}),
-    zahlRaten({titel:"Zahlen-Detektiv für Profis",punkte:20,bis:1000,max:10,
-      text:"Jetzt eine Zahl von 1 bis <b>1000</b>! Mit dem Mitte-Trick schaffst du das in höchstens <b>10 Versuchen</b>.",
-      merke:"Bei 1000 Zahlen reichen 10 Versuche, bei einer Million nur 20. So findet Google in Sekundenbruchteilen das Richtige."}),
-    waage({titel:"Die Balkenwaage",punkte:15,n:4,
-      text:"Vier Kisten sind unterschiedlich schwer – aber man sieht es nicht! Leg immer <b>zwei Kisten</b> auf die Waage (antippen) und finde heraus, welche schwerer ist. Ordne sie dann von leicht nach schwer.",
+    blitzQuiz({titel:"Clever suchen",punkte:10,auftrag:"Wie geht es am schnellsten?",
+      fragen:[{frage:"Du suchst im Wörterbuch das Wort „Pinguin“.",richtig:"In der Mitte aufschlagen",falsch:["Bei Seite 1 anfangen","Zufällig blättern"]},
+        {frage:"Du suchst die rote Socke in einem wilden Haufen.",richtig:"Eine nach der anderen anschauen",falsch:["In der Mitte halbieren","Nach ABC suchen"]},
+        {frage:"Wann klappt der Mitte-Trick?",richtig:"Wenn alles sortiert ist",falsch:["Immer","Nie"]}],
+      merke:"Binäre Suche klappt nur bei <b>sortierten</b> Sachen. Darum sortieren Computer so gern."}),
+    kartenSuche({titel:"Verdeckte Karten",punkte:15,n:7,max:3,auftrag:"Die Karten sind <b>sortiert</b>. Finde die Zahl mit höchstens <b>3-mal Umdrehen</b>!"}),
+    kistenWaage({titel:"Die Balkenwaage",punkte:15,n:4,auftrag:"Vier Kisten, alle verschieden schwer. Wieg immer <b>zwei</b>, dann räum sie von <b>leicht nach schwer</b> ins Regal.",
       merke:"Computer sortieren genauso: Sie <b>vergleichen</b> immer nur zwei Dinge miteinander."}),
-    tauschSortieren({titel:"Nachbarn tauschen",punkte:15,zahlen:[5,2,8,1,9,3],
-      text:"Sortiere die Zahlen von klein nach groß. Du darfst aber immer nur <b>zwei Nachbarn tauschen</b> (⇄ antippen). Tipp: Wenn die linke Zahl größer ist, tausche!",
-      merke:"So sortiert auch ein Computer: Er geht immer wieder durch die Reihe und tauscht Nachbarn, die falsch herum stehen. Das heißt <b>Bubblesort</b> – die großen Zahlen steigen auf wie Blasen 🫧."}),
-    waage({titel:"Sechs Kisten",punkte:20,n:6,
-      text:"Jetzt sechs Kisten! Tipp: Finde zuerst die <b>leichteste</b> Kiste, dann die zweitleichteste …"}),
-    tauschSortieren({titel:"Die lange Reihe",punkte:20,zahlen:[7,3,9,1,6,2,8,4],
-      text:"Acht Zahlen! Geh von links nach rechts durch und tausche, was falsch steht. Dann wieder von vorn."}),
-    reihenfolge({titel:"Nach dem ABC",punkte:10,text:"Auch Wörter kann man sortieren. Bring sie in die ABC-Reihenfolge – wie im Handy-Telefonbuch.",
+    blasenSort({titel:"Nachbarn tauschen",punkte:15,zahlen:[5,2,8,1,9,3],auftrag:"Sortiere von klein nach groß. Du darfst nur <b>zwei Nachbarn tauschen</b>.",
+      merke:"So sortiert auch ein Computer: Er tauscht Nachbarn, die falsch herum stehen. Das heißt <b>Bubblesort</b> – die großen Zahlen steigen auf wie Blasen."}),
+    schrittFolge({titel:"Nach dem ABC",punkte:10,ziel:"ABC-Liste",auftrag:"Auch Wörter kann man sortieren. Klick sie in <b>ABC-Reihenfolge</b> an – wie im Handy-Telefonbuch.",
       schritte:["Apfel","Banane","Birne","Kirsche","Kiwi","Melone"],
       merke:"Bei gleichem ersten Buchstaben entscheidet der zweite: B<b>a</b>nane vor B<b>i</b>rne."}),
-    auswaehlen({titel:"Suchen und Sortieren überall",punkte:10,text:"Wo sucht oder sortiert ein Computer für dich? Tippe alles an.",
-      karten:[["🔎 Suchmaschine im Internet",true],["📇 Kontakte im Handy nach ABC",true],["🏆 Bestenliste im Spiel",true],["🛒 Online-Shop „nach Preis sortieren“",true],["🎵 Musik-App sucht ein Lied",true],["🔦 Taschenlampe",false],["🧸 Kuscheltier",false]],
+    zahlJagd({titel:"Zahlen-Detektiv bis 50",punkte:10,bis:50,max:6,auftrag:"Eine Zahl von 1 bis 50. Mit dem Mitte-Trick schaffst du es in höchstens <b>6 Versuchen</b>."}),
+    kartenSuche({titel:"Mehr Karten",punkte:15,n:15,max:4,auftrag:"15 sortierte Karten – und nur <b>4-mal Umdrehen</b>. Fang in der Mitte an!"}),
+    kistenWaage({titel:"Fünf Kisten",punkte:15,n:5,auftrag:"Fünf Kisten! Tipp: Finde zuerst die <b>leichteste</b>."}),
+    blasenSort({titel:"Noch einmal tauschen",punkte:15,zahlen:[6,4,5,1,3,2],auftrag:"Sortiere von klein nach groß. Nur Nachbarn tauschen!"}),
+    wischWahl({titel:"Sucht oder sortiert der Computer?",punkte:10,links:"nein",rechts:"ja",okJa:"Richtig!",okNein:"Stimmt!",fehlJa:"Doch – da wird gesucht oder sortiert.",fehlNein:"Da wird nichts gesucht oder sortiert.",art:"Alltag",
+      auftrag:"Sucht oder sortiert hier ein Computer? Wisch die Karte – oder drück einen Knopf.",
+      karten:[["Suchmaschine im Internet",true,"Sie durchsucht Milliarden Seiten."],["Kontakte im Handy nach ABC",true,"Sortiert nach Namen."],["Bestenliste im Spiel",true,"Sortiert nach Punkten."],["Taschenlampe einschalten",false,"Da wird nichts gesucht."],["Online-Shop: nach Preis sortieren",true,"Billig zuerst."],["Musik-App findet ein Lied",true,"Sie sucht in der Liste."],["Ein Glas Wasser trinken",false,"Kein Computer nötig."]],
       merke:"Suchen und Sortieren gehören zu den wichtigsten Aufgaben von Computern – jeden Tag milliardenfach."}),
-    /* ---- Ergänzt im Nov. 2026 (mehr Übung, damit die Station eine Stunde füllt; neue Teile immer hinten anhängen) ---- */
-    zahlRaten({titel:"Zahlen-Detektiv bis 50",punkte:10,bis:50,max:6,
-      text:"Eine Zahl von 1 bis 50. Mit dem Mitte-Trick schaffst du es in höchstens <b>6 Versuchen</b>."}),
-    tauschSortieren({titel:"Noch einmal tauschen",punkte:15,zahlen:[6,4,5,1,3,2],
-      text:"Sortiere von klein nach groß. Nur Nachbarn tauschen!"}),
-    reihenfolge({titel:"Fußballer nach dem ABC",punkte:10,text:"Bring die Namen in die ABC-Reihenfolge.",
+    schrittFolge({titel:"Fußballer nach dem ABC",punkte:10,ziel:"ABC-Liste",auftrag:"Klick die Namen in ABC-Reihenfolge an.",
       schritte:["Haaland","Kane","Messi","Musiala","Ronaldo","Wirtz"]}),
-    entscheidung({titel:"Clever suchen 2",punkte:10,frage:"Wie gehst du am schnellsten vor?",
-      szenen:[
-        {bild:"📇",text:"Du suchst im Handy den Kontakt <b>Yusuf</b>. Die Kontakte sind nach ABC sortiert.",optionen:[["Gleich zum Y springen",true,"Genau. Weil die Liste sortiert ist, musst du nicht alles durchgehen."],["Bei A anfangen und alle durchlesen",false,"Das dauert viel zu lange."]]},
-        {bild:"🧱",text:"Du suchst ein bestimmtes Lego-Teil in einer Kiste, in der alles durcheinander liegt.",optionen:[["Ein Teil nach dem anderen anschauen",true,"Richtig. Unsortiert geht es nicht schneller."],["In der Mitte der Kiste anfangen",false,"In einer unsortierten Kiste hilft die Mitte nicht."]]},
-        {bild:"🏆",text:"Du willst wissen, wer in der Bestenliste auf Platz 1 ist.",optionen:[["Ganz oben schauen",true,"Genau. Die Liste ist nach Punkten sortiert."],["Alle Namen vergleichen",false,"Nicht nötig, sie ist schon sortiert."]]},
-      ]}),
+    blitzQuiz({titel:"Clever suchen 2",punkte:10,auftrag:"Wie geht es am schnellsten?",
+      fragen:[{frage:"Du suchst im Handy „Yusuf“. Die Kontakte sind nach ABC sortiert.",richtig:"Gleich zum Y springen",falsch:["Bei A anfangen","Alle durchlesen"]},
+        {frage:"Ein Lego-Teil in einer Kiste voller Durcheinander.",richtig:"Ein Teil nach dem anderen",falsch:["In der Mitte anfangen","Nach Farbe halbieren"]},
+        {frage:"Wer ist in der Bestenliste auf Platz 1?",richtig:"Ganz oben schauen",falsch:["Alle Namen vergleichen","Ganz unten schauen"]}]}),
+    kartenSuche({titel:"Durcheinander!",punkte:10,n:10,max:10,sortiert:false,runden:2,auftrag:"Jetzt liegen die Karten <b>durcheinander</b>. Finde die Zahl. Klappt der Mitte-Trick noch?",
+      merke:"Unsortiert hilft kein Trick: Du musst im schlimmsten Fall <b>alle</b> Karten anschauen. Darum sortieren Computer."}),
+    blasenSort({titel:"Die lange Reihe",punkte:20,zahlen:[7,3,9,1,6,2,8,4],auftrag:"Acht Zahlen! Geh von links nach rechts durch und tausche. Dann wieder von vorn."}),
+    kistenWaage({titel:"Sechs Kisten",punkte:20,n:6,auftrag:"Sechs Kisten! Plane gut, welche du wiegst."}),
+    zahlJagd({titel:"Zahlen-Detektiv bis 1000",punkte:20,bis:1000,max:10,auftrag:"Eine Zahl von 1 bis <b>1000</b>! Tipp die Zahl ein. Höchstens <b>10 Versuche</b> – fang mit 500 an!",
+      merke:"Bei 1000 Zahlen reichen 10 Versuche, bei einer Million nur 20. So findet eine Suchmaschine blitzschnell das Richtige."}),
+    schrittFolge({titel:"Die Bestenliste",punkte:10,ziel:"Bestenliste",auftrag:"Sortiere nach Punkten: Wer die <b>meisten</b> hat, kommt nach oben.",
+      schritte:["Mia – 980 Punkte","Can – 875 Punkte","Lea – 790 Punkte","Emir – 650 Punkte","Tom – 410 Punkte","Ela – 95 Punkte"]}),
+    /* ---- Profi-Teile ---- */
+    zahlJagd({titel:"Profi: Doppel-Detektiv",punkte:20,bis:1000,max:10,runden:2,auftrag:"Profi! <b>Zwei</b> Zahlen bis 1000 – jede mit höchstens 10 Versuchen."}),
+    kartenSuche({titel:"Profi: 31 Karten",punkte:20,n:31,max:5,auftrag:"Profi! 31 sortierte Karten, nur <b>5-mal Umdrehen</b>. Nur mit perfektem Halbieren!"}),
+    blasenSort({titel:"Profi: Zehn Säulen",punkte:20,zahlen:[8,3,10,5,1,9,4,7,2,6],auftrag:"Profi! Zehn Säulen sortieren – nur Nachbarn tauschen."}),
+    kistenWaage({titel:"Profi: Clever wiegen",punkte:20,n:4,maxVgl:6,auftrag:"Profi! Vier Kisten – aber du darfst nur <b>6-mal</b> wiegen."}),
+    schrittFolge({titel:"Profi: Knifflige Wörter",punkte:20,ziel:"ABC-Liste",auftrag:"Profi! Alle fangen gleich an. Schau auf den <b>dritten, vierten, fünften</b> Buchstaben.",
+      schritte:["Schaf","Schal","Schale","Schalter","Schatz","Schaukel"]}),
   ],
 });
 
@@ -13713,7 +13901,7 @@ station({id:"zahlen",nr:95,spiel:true,ico:"🔢",titel:"Zahlen-Detektiv",kurz:"F
    eine Sprechblase statt langer Hinweise, ein großes „GESCHAFFT!“ mit Konfetti nach jedem Teil.
    Bewusst NICHT übernommen: Countdown, Blitz-Timer, Bestzeiten (kein zusätzlicher Zeitdruck, kein Vergleich).
    Welche Stationen den Stil haben, steht in AGENT_STATIONEN. Alles hängt an der Klasse body.agent (src/agent.css). */
-const AGENT_STATIONEN=new Set(["chat","pixel","binaer","geheim","algorithmus","robo","schleifen","ordner","tippen","passwort","fake","aufwaermen","maus27","computer27"]);
+const AGENT_STATIONEN=new Set(["chat","pixel","binaer","geheim","algorithmus","robo","schleifen","suchen","ordner","tippen","passwort","fake","aufwaermen","maus27","computer27"]);
 const agentAn=st=>!!st&&AGENT_STATIONEN.has(st.id);
 const AO="#1b1f3b";
 /* Info5-Tiername → gezeichnete Agenten-Figur. Tiere ohne eigene Zeichnung bekommen Kopf mit Emoji, Hut und Mantel. */
