@@ -310,3 +310,60 @@ button.bn-b{cursor:pointer;box-shadow:0 2px 0 #1f2340}button.bn-b:hover{backgrou
 .bn-sum.zuviel{border-color:#e5483b;color:#c23b2e}.bn-sum.genau,.bn-zeile.ok .bn-sum{border-color:#19b48f;color:#0f7a5f}
 .bn-s-r .bn-abc{grid-template-columns:repeat(6,1fr);width:300px}
 @media (max-height:720px){.bn-k{width:102px;height:124px}.bn-bits span{width:102px}.bn-code{font-size:2rem}.bn-tresor{width:80px;height:80px}.bn-ziel b{font-size:2rem}.bn-bit{height:44px}}
+
+/* ---------- Station 10 „Geheimschrift“ (00-spieleB.js) ---------- */
+.os-schirm .kb-feld.gs{flex-direction:row;gap:24px;align-items:center;justify-content:center}
+.gs-l{display:flex;flex-direction:column;align-items:center;gap:6px}
+.gs-rad{height:min(280px,calc(var(--feld) - 175px));aspect-ratio:1;filter:drop-shadow(0 6px 0 rgba(31,35,64,.2))}
+.gs-rad text{font:400 17px var(--serif);fill:#1f2340;pointer-events:none}
+.gs-innen{transform:rotate(calc(var(--k) * -13.8462deg));transform-origin:130px 130px;transition:transform .5s cubic-bezier(.3,1.3,.5,1)}
+.gs-innen text{transform:rotate(calc(var(--k) * 13.8462deg));transition:transform .5s cubic-bezier(.3,1.3,.5,1);fill:#1f2340}
+.gs-a,.gs-b{cursor:pointer}.gs-hl{fill:transparent;transition:fill .2s}.gs-a:hover .gs-hl,.gs-b:hover .gs-hl{fill:rgba(122,90,245,.18)}
+.gs-a.an .gs-hl,.gs-b.an .gs-hl{fill:#19b48f}.gs-a.an text,.gs-b.an text{fill:#fff}
+.gs-sl{font:600 10px var(--sans)!important;fill:#fff!important}.gs-kz{font:400 30px var(--serif)!important;fill:#fff!important}.gs-ring{font:600 9px var(--sans)!important;fill:#7a5af5!important}
+.gs-dreh{display:flex;align-items:center;gap:8px;font:600 .85rem var(--sans);color:#1f2340}.gs-dreh .btn{padding:4px 18px!important;font-size:1.2rem!important}
+.gs-r{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:560px}
+.gs-schild{font:400 1.05rem var(--serif);color:#1f2340;background:#fff;border:3px solid #1f2340;border-radius:12px;padding:3px 14px;box-shadow:0 3px 0 #1f2340}
+.gs-felder{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
+.gs-paar{display:flex;flex-direction:column;align-items:center;width:40px;border-radius:10px;background:rgba(255,255,255,.85);padding:3px 0 4px;border:2px solid transparent}
+.gs-paar i{font:400 1.15rem var(--serif);font-style:normal;color:#7a5af5;min-height:1.3em}.gs-paar i.normal{color:#1f2340}.gs-paar i.leer{display:none}
+.gs-paar b{width:32px;height:34px;border-radius:8px;border:2px dashed #9aa6bd;display:flex;align-items:center;justify-content:center;font:400 1.4rem var(--serif);color:#1f2340;background:#fff}
+.gs-paar.jetzt{border-color:#ffd54a;background:#fffbe8}.gs-paar.jetzt b{border:2px solid #f2a20c;animation:dc-atmen 1.4s infinite}
+.gs-paar.fertig b{border:2px solid #19b48f;background:#dff7ec;animation:nn-plopp .3s cubic-bezier(.2,1.6,.5,1)}
+.gs-luecke{width:14px}
+.gs-tasten{display:grid;grid-template-columns:repeat(13,1fr);gap:4px;width:min(520px,100%)}
+.gs-t{height:34px;border-radius:8px;border:2px solid #1f2340;background:#fff;font:400 1.05rem var(--serif);color:#1f2340;cursor:pointer;box-shadow:0 2px 0 #1f2340;padding:0;display:flex;align-items:center;justify-content:center}
+.gs-t:hover{background:#fff1c4}.gs-t:active{transform:translateY(2px);box-shadow:none}
+.gs-tipp{margin:0;font:500 .82rem/1.3 var(--sans);color:#1f2340;background:rgba(255,255,255,.85);border-radius:10px;padding:4px 10px;text-align:center}
+.gs-knack{display:flex;flex-direction:column;gap:8px;width:330px}
+.gs-knack>div{display:flex;flex-direction:column;align-items:center;background:#fff;border:3px solid #1f2340;border-radius:14px;padding:6px;box-shadow:0 4px 0 #1f2340}
+.gs-knack small{font:600 .78rem var(--sans);color:#4a5068}.gs-knack b{font:400 2rem var(--serif);letter-spacing:.12em;color:#7a5af5}
+.gs-vor.ok{color:#0f7a5f!important}
+/* Gartenzaun */
+.os-schirm .kb-feld.gz{gap:18px}
+.gz-zaun{position:relative;display:flex;flex-direction:column;gap:18px;padding:14px 18px;background:repeating-linear-gradient(90deg,#c98c62 0 14px,#b57a52 14px 16px);border:4px solid #8a5a3a;border-radius:14px;box-shadow:0 6px 0 rgba(31,35,64,.2)}
+.gz-reihe{display:grid;grid-template-columns:repeat(var(--n),56px);gap:4px;position:relative;z-index:1}
+.gz-b{height:56px;border-radius:12px;border:3px solid #1f2340;background:#fff;font:400 1.7rem var(--serif);color:#1f2340;cursor:pointer;box-shadow:0 4px 0 #1f2340;transition:transform .15s,opacity .3s}
+.gz-b:hover{transform:translateY(-3px);background:#fff1c4}.gz-b.weg{opacity:.18;pointer-events:none;box-shadow:none}
+.gz-linie{position:absolute;inset:40px 46px;width:calc(100% - 92px);height:calc(100% - 80px);z-index:0}
+.gz-ergebnis{display:flex;flex-direction:column;align-items:center;gap:4px}.gz-ergebnis small{font:600 .85rem var(--sans);color:#1f2340;background:rgba(255,255,255,.85);padding:1px 10px;border-radius:8px}
+.gz-slots{display:flex;gap:5px}.gz-slots span{width:44px;height:50px;border-radius:10px;border:3px dashed #9aa6bd;background:rgba(255,255,255,.8);display:flex;align-items:center;justify-content:center;font:400 1.6rem var(--serif);color:#1f2340}
+.gz-slots span.da{border:3px solid #1f2340;background:#ffe680}.gz-slots span.jetzt{border-color:#f2a20c}
+.gz-flug{font:400 1.5rem var(--serif)!important}
+/* Spiegel */
+.gsp-spiegel{display:flex;flex-direction:column;align-items:center;gap:6px}
+.gsp-glas{position:relative;width:300px;height:180px;border-radius:50% 50% 46% 46%;background:linear-gradient(135deg,#e8f4ff,#bfe6ff 45%,#e8f4ff 55%,#a9d8ff);border:8px solid #c98c62;box-shadow:0 0 0 3px #1f2340,0 8px 0 3px rgba(31,35,64,.2);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.gsp-glas::after{content:"";position:absolute;left:-30%;top:-20%;width:40%;height:160%;background:rgba(255,255,255,.45);transform:rotate(25deg);animation:gsp-glanz 3s ease-in-out infinite}
+@keyframes gsp-glanz{0%,60%{left:-40%}100%{left:120%}}
+.gsp-wort{font:400 2.2rem var(--serif);letter-spacing:.06em;color:#1f2340;transform:scaleX(-1);display:block}
+.gsp-spiegel small{font:600 .8rem var(--sans);color:#4a5068;background:rgba(255,255,255,.85);padding:1px 10px;border-radius:8px}
+/* Gitter-Code */
+.os-schirm .kb-feld.gsy{flex-direction:column;gap:10px}
+.gsy-f .gs-paar{width:50px}.gsy-f .gs-paar i.sym{display:flex;justify-content:center;min-height:40px}.gsy-f .gs-paar b.sym{width:40px;height:38px}
+.gsy-u{display:flex;flex-direction:column;gap:8px;align-items:center}
+.gsy-key{display:grid;grid-template-columns:repeat(13,1fr);gap:3px;background:#fff;border:3px solid #1f2340;border-radius:12px;padding:4px 6px;box-shadow:0 4px 0 rgba(31,35,64,.2)}
+.gsy-key span{display:flex;flex-direction:column;align-items:center;padding:0 3px}.gsy-key b{font:400 .85rem/1 var(--serif);color:#7a5af5}
+.gsy-wahl .gs-tasten{width:min(640px,100%)}.gsy-wahl .gs-t{height:40px}
+.gsp .gs-r{width:min(520px,54%)}
+.gsp-wort.lang{font-size:1.55rem}
+@media (orientation:portrait) and (max-width:900px){.kb-feld.gs:not(.gsy){flex-direction:column;gap:12px}.gs .gs-r{width:min(560px,96%)}.gs-rad{height:min(250px,30vh)}}

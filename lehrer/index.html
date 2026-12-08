@@ -5077,6 +5077,63 @@ button.bn-b{cursor:pointer;box-shadow:0 2px 0 #1f2340}button.bn-b:hover{backgrou
 .bn-sum.zuviel{border-color:#e5483b;color:#c23b2e}.bn-sum.genau,.bn-zeile.ok .bn-sum{border-color:#19b48f;color:#0f7a5f}
 .bn-s-r .bn-abc{grid-template-columns:repeat(6,1fr);width:300px}
 @media (max-height:720px){.bn-k{width:102px;height:124px}.bn-bits span{width:102px}.bn-code{font-size:2rem}.bn-tresor{width:80px;height:80px}.bn-ziel b{font-size:2rem}.bn-bit{height:44px}}
+
+/* ---------- Station 10 „Geheimschrift“ (00-spieleB.js) ---------- */
+.os-schirm .kb-feld.gs{flex-direction:row;gap:24px;align-items:center;justify-content:center}
+.gs-l{display:flex;flex-direction:column;align-items:center;gap:6px}
+.gs-rad{height:min(280px,calc(var(--feld) - 175px));aspect-ratio:1;filter:drop-shadow(0 6px 0 rgba(31,35,64,.2))}
+.gs-rad text{font:400 17px var(--serif);fill:#1f2340;pointer-events:none}
+.gs-innen{transform:rotate(calc(var(--k) * -13.8462deg));transform-origin:130px 130px;transition:transform .5s cubic-bezier(.3,1.3,.5,1)}
+.gs-innen text{transform:rotate(calc(var(--k) * 13.8462deg));transition:transform .5s cubic-bezier(.3,1.3,.5,1);fill:#1f2340}
+.gs-a,.gs-b{cursor:pointer}.gs-hl{fill:transparent;transition:fill .2s}.gs-a:hover .gs-hl,.gs-b:hover .gs-hl{fill:rgba(122,90,245,.18)}
+.gs-a.an .gs-hl,.gs-b.an .gs-hl{fill:#19b48f}.gs-a.an text,.gs-b.an text{fill:#fff}
+.gs-sl{font:600 10px var(--sans)!important;fill:#fff!important}.gs-kz{font:400 30px var(--serif)!important;fill:#fff!important}.gs-ring{font:600 9px var(--sans)!important;fill:#7a5af5!important}
+.gs-dreh{display:flex;align-items:center;gap:8px;font:600 .85rem var(--sans);color:#1f2340}.gs-dreh .btn{padding:4px 18px!important;font-size:1.2rem!important}
+.gs-r{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:560px}
+.gs-schild{font:400 1.05rem var(--serif);color:#1f2340;background:#fff;border:3px solid #1f2340;border-radius:12px;padding:3px 14px;box-shadow:0 3px 0 #1f2340}
+.gs-felder{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
+.gs-paar{display:flex;flex-direction:column;align-items:center;width:40px;border-radius:10px;background:rgba(255,255,255,.85);padding:3px 0 4px;border:2px solid transparent}
+.gs-paar i{font:400 1.15rem var(--serif);font-style:normal;color:#7a5af5;min-height:1.3em}.gs-paar i.normal{color:#1f2340}.gs-paar i.leer{display:none}
+.gs-paar b{width:32px;height:34px;border-radius:8px;border:2px dashed #9aa6bd;display:flex;align-items:center;justify-content:center;font:400 1.4rem var(--serif);color:#1f2340;background:#fff}
+.gs-paar.jetzt{border-color:#ffd54a;background:#fffbe8}.gs-paar.jetzt b{border:2px solid #f2a20c;animation:dc-atmen 1.4s infinite}
+.gs-paar.fertig b{border:2px solid #19b48f;background:#dff7ec;animation:nn-plopp .3s cubic-bezier(.2,1.6,.5,1)}
+.gs-luecke{width:14px}
+.gs-tasten{display:grid;grid-template-columns:repeat(13,1fr);gap:4px;width:min(520px,100%)}
+.gs-t{height:34px;border-radius:8px;border:2px solid #1f2340;background:#fff;font:400 1.05rem var(--serif);color:#1f2340;cursor:pointer;box-shadow:0 2px 0 #1f2340;padding:0;display:flex;align-items:center;justify-content:center}
+.gs-t:hover{background:#fff1c4}.gs-t:active{transform:translateY(2px);box-shadow:none}
+.gs-tipp{margin:0;font:500 .82rem/1.3 var(--sans);color:#1f2340;background:rgba(255,255,255,.85);border-radius:10px;padding:4px 10px;text-align:center}
+.gs-knack{display:flex;flex-direction:column;gap:8px;width:330px}
+.gs-knack>div{display:flex;flex-direction:column;align-items:center;background:#fff;border:3px solid #1f2340;border-radius:14px;padding:6px;box-shadow:0 4px 0 #1f2340}
+.gs-knack small{font:600 .78rem var(--sans);color:#4a5068}.gs-knack b{font:400 2rem var(--serif);letter-spacing:.12em;color:#7a5af5}
+.gs-vor.ok{color:#0f7a5f!important}
+/* Gartenzaun */
+.os-schirm .kb-feld.gz{gap:18px}
+.gz-zaun{position:relative;display:flex;flex-direction:column;gap:18px;padding:14px 18px;background:repeating-linear-gradient(90deg,#c98c62 0 14px,#b57a52 14px 16px);border:4px solid #8a5a3a;border-radius:14px;box-shadow:0 6px 0 rgba(31,35,64,.2)}
+.gz-reihe{display:grid;grid-template-columns:repeat(var(--n),56px);gap:4px;position:relative;z-index:1}
+.gz-b{height:56px;border-radius:12px;border:3px solid #1f2340;background:#fff;font:400 1.7rem var(--serif);color:#1f2340;cursor:pointer;box-shadow:0 4px 0 #1f2340;transition:transform .15s,opacity .3s}
+.gz-b:hover{transform:translateY(-3px);background:#fff1c4}.gz-b.weg{opacity:.18;pointer-events:none;box-shadow:none}
+.gz-linie{position:absolute;inset:40px 46px;width:calc(100% - 92px);height:calc(100% - 80px);z-index:0}
+.gz-ergebnis{display:flex;flex-direction:column;align-items:center;gap:4px}.gz-ergebnis small{font:600 .85rem var(--sans);color:#1f2340;background:rgba(255,255,255,.85);padding:1px 10px;border-radius:8px}
+.gz-slots{display:flex;gap:5px}.gz-slots span{width:44px;height:50px;border-radius:10px;border:3px dashed #9aa6bd;background:rgba(255,255,255,.8);display:flex;align-items:center;justify-content:center;font:400 1.6rem var(--serif);color:#1f2340}
+.gz-slots span.da{border:3px solid #1f2340;background:#ffe680}.gz-slots span.jetzt{border-color:#f2a20c}
+.gz-flug{font:400 1.5rem var(--serif)!important}
+/* Spiegel */
+.gsp-spiegel{display:flex;flex-direction:column;align-items:center;gap:6px}
+.gsp-glas{position:relative;width:300px;height:180px;border-radius:50% 50% 46% 46%;background:linear-gradient(135deg,#e8f4ff,#bfe6ff 45%,#e8f4ff 55%,#a9d8ff);border:8px solid #c98c62;box-shadow:0 0 0 3px #1f2340,0 8px 0 3px rgba(31,35,64,.2);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.gsp-glas::after{content:"";position:absolute;left:-30%;top:-20%;width:40%;height:160%;background:rgba(255,255,255,.45);transform:rotate(25deg);animation:gsp-glanz 3s ease-in-out infinite}
+@keyframes gsp-glanz{0%,60%{left:-40%}100%{left:120%}}
+.gsp-wort{font:400 2.2rem var(--serif);letter-spacing:.06em;color:#1f2340;transform:scaleX(-1);display:block}
+.gsp-spiegel small{font:600 .8rem var(--sans);color:#4a5068;background:rgba(255,255,255,.85);padding:1px 10px;border-radius:8px}
+/* Gitter-Code */
+.os-schirm .kb-feld.gsy{flex-direction:column;gap:10px}
+.gsy-f .gs-paar{width:50px}.gsy-f .gs-paar i.sym{display:flex;justify-content:center;min-height:40px}.gsy-f .gs-paar b.sym{width:40px;height:38px}
+.gsy-u{display:flex;flex-direction:column;gap:8px;align-items:center}
+.gsy-key{display:grid;grid-template-columns:repeat(13,1fr);gap:3px;background:#fff;border:3px solid #1f2340;border-radius:12px;padding:4px 6px;box-shadow:0 4px 0 rgba(31,35,64,.2)}
+.gsy-key span{display:flex;flex-direction:column;align-items:center;padding:0 3px}.gsy-key b{font:400 .85rem/1 var(--serif);color:#7a5af5}
+.gsy-wahl .gs-tasten{width:min(640px,100%)}.gsy-wahl .gs-t{height:40px}
+.gsp .gs-r{width:min(520px,54%)}
+.gsp-wort.lang{font-size:1.55rem}
+@media (orientation:portrait) and (max-width:900px){.kb-feld.gs:not(.gsy){flex-direction:column;gap:12px}.gs .gs-r{width:min(560px,96%)}.gs-rad{height:min(250px,30vh)}}
 </style>
 </head>
 <body>
@@ -5091,7 +5148,7 @@ button.bn-b{cursor:pointer;box-shadow:0 2px 0 #1f2340}button.bn-b:hover{backgrou
    Lehrkraft (#lehrer): Stände sehen, Vornamen zuordnen (nur lokal), Klassen von Hand öffnen/schließen.
    Neue Stunde = neue Datei in src/stationen/ (siehe README).
    ===================================================================== */
-const VERSION="4c52767f7e";
+const VERSION="da5c5575e1";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=q=>document.querySelector(q);
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -10607,6 +10664,124 @@ function binaerSchreiben({titel,punkte=15,merke,auftrag,wort,hilfe=true,art="Bin
   ctx.loesung=()=>{d.b=soll.slice();d.ok=soll.map((s,i)=>i);ctx.speichern();zeichne()};
 }}}
 
+/* ---------- Spiele für Station 10 „Geheimschrift“ (seit 08.12.2026) ----------
+   Laptop-Stil wie Station 1–9. Spielarten: caesarScheibe (drehbare Scheibe: ent | ver | knacken), gartenzaun (Zickzack lesen/schreiben),
+   spiegelSchrift, symbolCode (Gitter-Code mit gezeichneten Zeichen: lesen | schreiben). Buchstaben werden per Knopf-Leiste eingegeben (iPad ohne Tastatur). */
+
+const GS_ABC="ABCDEFGHIJKLMNOPQRSTUVWXYZ",GS_STEP=360/26;
+const gsSchieb=(t,k)=>t.replace(/[A-Z]/g,c=>GS_ABC[(GS_ABC.indexOf(c)+k+260)%26]);
+/* Antwort-Felder: Quelle oben (klein), Lösung unten; Leerzeichen bleiben Lücken */
+function gsFelder(quelle,loesung,n,{quelleCls=""}={}){return`<div class="gs-felder">${[...quelle].map((c,i)=>c===" "?`<span class="gs-luecke"></span>`
+  :`<span class="gs-paar${i<n?" fertig":i===n?" jetzt":""}"><i class="${quelleCls}">${c}</i><b>${i<n?loesung[i]:""}</b></span>`).join("")}</div>`}
+const gsTasten=(sym=null,ord=GS_ABC)=>`<div class="gs-tasten">${[...ord].map(c=>`<button class="gs-t" data-c="${c}">${sym?sym(c):c}</button>`).join("")}</div>`;
+const gsNaechste=(t,n)=>{while(n<t.length&&t[n]===" ")n++;return n};
+/* Tastatur am PC geht auch */
+function gsTastatur(ctx,fn){const h=e=>{if(e.ctrlKey||e.altKey||e.metaKey)return;const c=e.key.toUpperCase();if(/^[A-Z]$/.test(c)){e.preventDefault();fn(c)}};document.addEventListener("keydown",h);ctx.beimVerlassen(()=>document.removeEventListener("keydown",h))}
+
+/* ===== 1. Caesar-Scheibe ===== */
+function gsScheibe(k){const R1=112,R2=78,C=130;
+  return`<svg class="gs-rad" viewBox="0 0 260 260" style="--k:${k}"><circle cx="${C}" cy="${C}" r="128" fill="#fff" stroke="#1f2340" stroke-width="4"/>
+    <circle cx="${C}" cy="${C}" r="94" fill="#ffd54a" stroke="#1f2340" stroke-width="3"/>
+    ${[...GS_ABC].map((c,i)=>{const a=(i*GS_STEP-90)*Math.PI/180;return`<g class="gs-a" data-i="${i}"><circle cx="${C+R1*Math.cos(a)}" cy="${C+R1*Math.sin(a)}" r="12" class="gs-hl"/><text x="${C+R1*Math.cos(a)}" y="${C+R1*Math.sin(a)+6}" text-anchor="middle">${c}</text></g>`}).join("")}
+    <g class="gs-innen">${[...GS_ABC].map((c,j)=>{const a=(j*GS_STEP-90)*Math.PI/180,x=C+R2*Math.cos(a),y=C+R2*Math.sin(a);return`<g class="gs-b" data-j="${j}"><circle cx="${x}" cy="${y}" r="11.5" class="gs-hl"/><text x="${x}" y="${y+6}" text-anchor="middle" style="transform-origin:${x}px ${y-0}px">${c}</text></g>`}).join("")}</g>
+    <circle cx="${C}" cy="${C}" r="56" fill="#7a5af5" stroke="#1f2340" stroke-width="3"/><text x="${C}" y="${C-6}" text-anchor="middle" class="gs-sl">Schlüssel</text><text x="${C}" y="${C+24}" text-anchor="middle" class="gs-kz">${k}</text>
+    </svg>`}
+function caesarScheibe({titel,punkte=10,merke,auftrag,wort,schluessel,modus="ent",art="Geheimschrift"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const W=wort.toUpperCase(),loes=modus==="ver"?gsSchieb(W,schluessel):gsSchieb(W,-schluessel),d=ctx.daten.lp||(ctx.daten.lp={});
+  if(d.k==null)d.k=modus==="knacken"?0:schluessel;d.n=gsNaechste(W,d.n||0);let markA=-1;
+  const fertig=()=>modus==="knacken"?!!d.ok:d.n>=W.length;
+  const zeichne=()=>{
+    el.innerHTML=laptop(`<div class="kb-feld gs"><div class="gs-l">${gsScheibe(d.k)}${modus==="knacken"&&!fertig()?`<div class="gs-dreh"><button class="btn ghost" id="gsm">◀</button><b>drehen</b><button class="btn ghost" id="gsp">▶</button></div>`:""}</div>
+      <div class="gs-r"><div class="gs-schild">${modus==="ver"?"Normaler Text → Geheimtext":"Geheimtext → normaler Text"}</div>
+        ${modus==="knacken"?`<div class="gs-knack"><div><small>Abgefangen</small><b>${W}</b></div><div><small>Mit Schlüssel ${d.k}</small><b class="gs-vor${fertig()?" ok":""}">${gsSchieb(W,-d.k)}</b></div></div>
+          ${fertig()?"":`<button class="btn" id="gsok">Das ist ein echtes Wort!</button>`}`
+        :`${gsFelder(W,loes,d.n,{quelleCls:modus==="ver"?"normal":"geheim"})}${fertig()?"":gsTasten()}
+          <p class="gs-tipp">${modus==="ver"?`Such den Buchstaben <b>außen</b> und lies den Buchstaben <b>innen</b>.`:`Such den Geheim-Buchstaben <b>innen</b> und lies <b>außen</b>.`} Klick auf die Scheibe zum Markieren.</p>`}</div></div>`,
+      {leiste:"Caesar-Scheibe",fort:modus==="knacken"?null:[[...W.slice(0,d.n)].filter(c=>c!==" ").length,W.replace(/ /g,"").length]});
+    if(fertig()){tfFertig(el,modus==="knacken"?"Code geknackt!":"Geschafft, Agent!");return}
+    const fx=lpFx(el),svg=el.querySelector(".gs-rad");
+    const mark=i=>{svg.querySelectorAll(".an").forEach(x=>x.classList.remove("an"));if(i<0)return;svg.querySelector(`.gs-a[data-i="${i}"]`).classList.add("an");svg.querySelector(`.gs-b[data-j="${(i+d.k)%26}"]`).classList.add("an")};
+    svg.querySelectorAll(".gs-a").forEach(g=>g.addEventListener("click",()=>{const i=+g.dataset.i;markA=markA===i?-1:i;mark(markA)}));
+    svg.querySelectorAll(".gs-b").forEach(g=>g.addEventListener("click",()=>{const i=(+g.dataset.j-d.k+26)%26;markA=markA===i?-1:i;mark(markA)}));
+    if(markA>=0)mark(markA);
+    const dreh=s=>{d.k=(d.k+s+26)%26;ctx.speichern();svg.style.setProperty("--k",d.k);svg.querySelector(".gs-kz").textContent=d.k;mark(markA);
+      el.querySelector(".gs-vor").textContent=gsSchieb(W,-d.k);el.querySelector(".gs-knack small:last-of-type")&&(el.querySelectorAll(".gs-knack small")[1].textContent=`Mit Schlüssel ${d.k}`)};
+    el.querySelector("#gsm")?.addEventListener("click",()=>dreh(-1));el.querySelector("#gsp")?.addEventListener("click",()=>dreh(1));
+    el.querySelector("#gsok")?.addEventListener("click",e=>{if(d.k===schluessel){d.ok=true;ctx.speichern();zeichne();lpSchrei(el,"GEKNACKT!",`Schlüssel ${schluessel}: ${loes}`,"#19b48f");ctx.geschafft(punkte)}
+      else{ctx.fehler();fx.nein(e.currentTarget,"Kein echtes Wort");agentSag("Dreh weiter, bis ein Wort herauskommt, das du kennst.","oops")}});
+    const tipp=c=>{if(fertig()||modus==="knacken")return;const b=el.querySelector(`.gs-t[data-c="${c}"]`);
+      if(c===loes[d.n]){d.n=gsNaechste(W,d.n+1);ctx.speichern();zeichne();if(fertig()){lpSchrei(el,modus==="ver"?"VERSCHLÜSSELT!":"ENTSCHLÜSSELT!",loes,"#19b48f");ctx.geschafft(punkte)}}
+      else{ctx.fehler();if(b)fx.nein(b,"Nochmal schauen");agentSag(`Welcher Buchstabe gehört zu ${W[d.n]}? Klick ihn auf der Scheibe an.`,"oops")}};
+    el.querySelectorAll(".gs-t").forEach(b=>b.onclick=()=>tipp(b.dataset.c));
+    tipp.an=true;caesarScheibe._tipp=tipp};
+  zeichne();if(modus!=="knacken")gsTastatur(ctx,c=>caesarScheibe._tipp&&caesarScheibe._tipp(c));
+  ctx.fertig=()=>fertig();ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,modus==="knacken"?"Dreh die Scheibe, bis ein echtes Wort herauskommt.":"Schreib alle Buchstaben.");return false};
+  ctx.loesung=()=>{d.n=W.length;d.ok=true;d.k=schluessel;ctx.speichern();zeichne()};
+}}}
+
+/* ===== 2. Gartenzaun: Buchstaben im Zickzack. ent = im Zickzack anklicken, ver = erst oben, dann unten ===== */
+function gartenzaun({titel,punkte=15,merke,auftrag,wort,modus="ent",art="Geheimschrift"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const W=wort.toUpperCase(),reihe=[...W].map((c,i)=>i),ziel=modus==="ent"?reihe:[...reihe.filter(i=>i%2===0),...reihe.filter(i=>i%2===1)];
+  const loes=ziel.map(i=>W[i]).join(""),d=ctx.daten.lp||(ctx.daten.lp={});d.n=d.n||0;let sperr=false;
+  const fertig=()=>d.n>=W.length,weg=new Set(ziel.slice(0,d.n));
+  const zeichne=()=>{const weg=new Set(ziel.slice(0,d.n));
+    el.innerHTML=laptop(`<div class="kb-feld gz"><div class="gz-zaun" style="--n:${W.length}">${[0,1].map(r=>`<div class="gz-reihe">${[...W].map((c,i)=>i%2===r?`<button class="gz-b${weg.has(i)?" weg":""}" data-i="${i}"><span>${c}</span></button>`:`<span class="gz-leer"></span>`).join("")}</div>`).join("")}<svg class="gz-linie" viewBox="0 0 ${W.length*10} 20" preserveAspectRatio="none"><polyline points="${[...W].map((c,i)=>`${i*10+5},${i%2?16:4}`).join(" ")}" fill="none" stroke="#c9cfdd" stroke-width="1.4" stroke-dasharray="2 2" vector-effect="non-scaling-stroke"/></svg></div>
+      <div class="gz-ergebnis"><small>${modus==="ent"?"Lösungswort":"Geheimtext"}</small><div class="gz-slots">${[...loes].map((c,k)=>`<span class="${k<d.n?"da":k===d.n?"jetzt":""}">${k<d.n?c:""}</span>`).join("")}</div></div></div>`,{leiste:"Gartenzaun",fort:[d.n,W.length]});
+    if(fertig()){tfFertig(el,modus==="ent"?`Gelesen: ${loes}`:`Geheimtext: ${loes}`);return}
+    const fx=lpFx(el);
+    el.querySelectorAll(".gz-b:not(.weg)").forEach(b=>b.onclick=()=>{if(sperr)return;const i=+b.dataset.i;
+      if(i===ziel[d.n]){sperr=true;const slot=el.querySelectorAll(".gz-slots span")[d.n];lpFlug(el,b,slot,{html:`<b>${W[i]}</b>`,cls:"pf-flug gz-flug",ms:380},()=>{d.n++;ctx.speichern();sperr=false;zeichne();
+          if(fertig()){lpSchrei(el,"GESCHAFFT!",loes,"#19b48f");ctx.geschafft(punkte)}});b.classList.add("weg")}
+      else{ctx.fehler();fx.nein(b,modus==="ent"?"Zickzack!":"Erst oben!");agentSag(modus==="ent"?"Immer abwechselnd: oben, unten, oben …":"Erst die ganze obere Reihe, dann die untere.","oops")}})};
+  zeichne();
+  ctx.fertig=()=>fertig();ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Klick alle Buchstaben in der richtigen Reihenfolge.");return false};
+  ctx.loesung=()=>{d.n=W.length;ctx.speichern();zeichne()};
+}}}
+
+/* ===== 3. Spiegelschrift: Wort steht gespiegelt da – lesen und eingeben ===== */
+function spiegelSchrift({titel,punkte=10,merke,auftrag,woerter:W_,art="Geheimschrift"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const WS=W_.map(w=>w.toUpperCase()),d=ctx.daten.lp||(ctx.daten.lp={});d.r=d.r||0;d.n=d.n||0;
+  const fertig=()=>d.r>=WS.length;
+  const zeichne=()=>{const W=WS[Math.min(d.r,WS.length-1)];
+    el.innerHTML=laptop(`<div class="kb-feld gs gsp">${fertig()?"":`<div class="gsp-spiegel"><div class="gsp-glas"><b class="gsp-wort${W.length>7?" lang":""}">${W}</b></div><small>Spiegel-Botschaft ${d.r+1} von ${WS.length}</small></div>
+      <div class="gs-r">${gsFelder(W,W,d.n,{quelleCls:"leer"})}${gsTasten()}</div>`}</div>`,{leiste:"Spiegelschrift",fort:[d.r,WS.length]});
+    if(fertig()){tfFertig(el,"Spiegel-Profi!");return}
+    const fx=lpFx(el);
+    const tipp=c=>{if(fertig())return;const b=el.querySelector(`.gs-t[data-c="${c}"]`);
+      if(c===W[d.n]){d.n=gsNaechste(W,d.n+1);ctx.speichern();if(d.n>=W.length){d.r++;d.n=0;ctx.speichern();lpSchrei(el,"GELESEN!",W,"#19b48f",true);setTimeout(()=>{zeichne();if(fertig())ctx.geschafft(punkte)},1000)}else zeichne()}
+      else{ctx.fehler();if(b)fx.nein(b,"Genau hinschauen");agentSag("Lies von rechts nach links!","oops")}};
+    el.querySelectorAll(".gs-t").forEach(b=>b.onclick=()=>tipp(b.dataset.c));spiegelSchrift._tipp=tipp};
+  zeichne();gsTastatur(ctx,c=>spiegelSchrift._tipp&&spiegelSchrift._tipp(c));
+  ctx.fertig=()=>fertig();ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Lies alle Spiegel-Botschaften.");return false};
+  ctx.loesung=()=>{d.r=WS.length;ctx.speichern();zeichne()};
+}}}
+
+/* ===== 4. Gitter-Code (Symbol-Schrift): Jeder Buchstabe ist ein gezeichnetes Zeichen aus einem Gitter ===== */
+function gsSymbol(c,gr=34){const i=GS_ABC.indexOf(c);if(i<0)return"";const L=(a,b,x,y)=>`<line x1="${a}" y1="${b}" x2="${x}" y2="${y}"/>`;let s="",punkt=false;
+  if(i<18){const k=i%9,r=Math.floor(k/3),sp=k%3;punkt=i>=9;
+    if(r>0)s+=L(4,4,28,4);if(r<2)s+=L(4,28,28,28);if(sp>0)s+=L(4,4,4,28);if(sp<2)s+=L(28,4,28,28)}
+  else{const k=(i-18)%4;punkt=i>=22;s+=[L(4,4,16,18)+L(16,18,28,4),L(4,4,18,16)+L(18,16,4,28),L(28,4,14,16)+L(14,16,28,28),L(4,28,16,14)+L(16,14,28,28)][k]}
+  const pk=i<18?[16,16]:[[16,8],[9,16],[23,16],[16,24]][(i-18)%4];
+  return`<svg class="gs-sym" viewBox="0 0 32 32" width="${gr}" height="${gr}"><g stroke="#1f2340" stroke-width="3.2" stroke-linecap="round" fill="none">${s}</g>${punkt?`<circle cx="${pk[0]}" cy="${pk[1]}" r="3" fill="#e5483b"/>`:""}</svg>`}
+function symbolCode({titel,punkte=15,merke,auftrag,wort,modus="lesen",art="Geheimschrift"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const W=wort.toUpperCase(),d=ctx.daten.lp||(ctx.daten.lp={});d.n=gsNaechste(W,d.n||0);
+  if(modus!=="lesen"&&!d.ord){d.ord=[...GS_ABC].sort(()=>Math.random()-.5).join("")}
+  const fertig=()=>d.n>=W.length;
+  const schluessel=`<div class="gsy-key">${[...GS_ABC].map(c=>`<span>${gsSymbol(c,26)}<b>${c}</b></span>`).join("")}</div>`;
+  const zeichne=()=>{
+    el.innerHTML=laptop(`<div class="kb-feld gs gsy"><div class="gsy-o"><div class="gs-felder gsy-f">${[...W].map((c,i)=>c===" "?`<span class="gs-luecke"></span>`:`<span class="gs-paar${i<d.n?" fertig":i===d.n?" jetzt":""}">${modus==="lesen"?`<i class="sym">${gsSymbol(c,38)}</i><b>${i<d.n?c:""}</b>`:`<i>${c}</i><b class="sym">${i<d.n?gsSymbol(c,30):""}</b>`}</span>`).join("")}</div></div>
+      ${modus==="lesen"?`<div class="gsy-u">${schluessel}${fertig()?"":gsTasten()}</div>`:`<div class="gsy-u">${schluessel}${fertig()?"":`<div class="gsy-wahl">${gsTasten(c=>gsSymbol(c,30),d.ord)}</div>`}</div>`}</div>`,{leiste:"Gitter-Code",fort:[[...W.slice(0,d.n)].filter(c=>c!==" ").length,W.replace(/ /g,"").length]});
+    if(fertig()){tfFertig(el,modus==="lesen"?`Gelesen: ${W}`:"Verschlüsselt!");return}
+    const fx=lpFx(el);
+    const tipp=c=>{if(fertig())return;const b=el.querySelector(`.gs-t[data-c="${c}"]`);
+      if(c===W[d.n]){d.n=gsNaechste(W,d.n+1);ctx.speichern();zeichne();if(fertig()){lpSchrei(el,modus==="lesen"?"ENTSCHLÜSSELT!":"VERSCHLÜSSELT!",W,"#19b48f");ctx.geschafft(punkte)}}
+      else{ctx.fehler();if(b)fx.nein(b,"Anderes Zeichen");agentSag(modus==="lesen"?"Vergleich das Zeichen genau mit dem Schlüssel – auch den Punkt!":"Achte auf die Ecken und den roten Punkt.","oops")}};
+    el.querySelectorAll(".gs-t").forEach(b=>b.onclick=()=>tipp(b.dataset.c));symbolCode._tipp=tipp};
+  zeichne();if(modus==="lesen")gsTastatur(ctx,c=>symbolCode._tipp&&symbolCode._tipp(c));
+  ctx.fertig=()=>fertig();ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Mach alle Zeichen fertig.");return false};
+  ctx.loesung=()=>{d.n=W.length;ctx.speichern();zeichne()};
+}}}
+
 /* Station 1 · Maus & Tasten – Agenten-Spiele (00-spiele6.js). Seit 05.12.2026 DIE Station 1 (ersetzt die alte Fassung 01-maus.js).
    Alte Stände (id „maus“) bleiben gültig und werden nach der alten Fassung bewertet, siehe standAlias() in app.js. Vorschau: #v/s/maus27 */
 station({
@@ -12165,55 +12340,57 @@ station({
   ],
 });
 
-/* Station 10 · Geheimschrift – Caesar-Verschiebung, Schlüssel knacken, Gartenzaun, Verschlüsselung im Alltag */
-{
-const zaun=w=>`<div class="zaun" style="--n:${w.length}">${[0,1].map(r=>`<div>${[...w].map((c,i)=>`<span class="${i%2===r?"z":""}">${i%2===r?c:""}</span>`).join("")}</div>`).join("")}</div>`;
+/* Station 10 · Geheimschrift – Caesar-Scheibe, Schlüssel knacken, Gartenzaun, Spiegelschrift, Gitter-Code, Verschlüsselung im Alltag
+   Seit 08.12.2026 als Laptop-Spiele (00-spieleB.js), 22 Teile, Profi-Teile ab Teil 19.
+   Ab dem ersten Unterricht mit der Station (St.10 ab 08.02.2027): Reihenfolge und Anzahl nicht mehr ändern, neue Teile hinten anhängen. */
 station({
   id:"geheim",nr:10,ico:"🕵️",titel:"Geheimschrift",kapitel:"daten",
   kurz:"Nachrichten verschlüsseln und Codes knacken wie ein Spion",
   klp:"Information und Daten / Informatik, Mensch und Gesellschaft: einfache Verschlüsselungsverfahren (Caesar, Transposition) anwenden, Schlüssel, Bedeutung von Verschlüsselung im Alltag",
+  pause:()=>tastenInvasion({titel:"Buchstaben-Invasion",auftrag:"Pause! Drück den Buchstaben auf dem UFO – <b>Laser!</b>",
+    wellen:[{s:"UFO-ALARM!",sub:"Grundreihe: A S D F J K L",k:[..."asdfjkl"],n:10},{s:"SCHNELLER!",sub:"Jetzt auch: E I R U",k:[..."asdfjkleiru"],n:12},{s:"MUTTERSCHIFF!",sub:"Tipp das Wort!",boss:[..."agent"]}]}),
   schritte:[
-    caesarRad({titel:"Die Caesar-Scheibe",punkte:10,wort:"KDOOR",schluessel:3,modus:"ent",antwort:"HALLO",
-      text:"Schon der römische Kaiser Caesar hat geheime Briefe geschrieben: Jeder Buchstabe wird im Alphabet um <b>3</b> weitergeschoben. Aus A wird D, aus B wird E … Entschlüssle das Wort! Such jeden Geheim-Buchstaben in der <b>unteren</b> Reihe und lies darüber den normalen Buchstaben.",
+    caesarScheibe({titel:"Die Caesar-Scheibe",punkte:10,wort:"KDOOR",schluessel:3,modus:"ent",auftrag:"Kaiser Caesar hat jeden Buchstaben um <b>3</b> verschoben. Entschlüssle das Wort mit der Scheibe!",
       merke:"<b>Caesar-Code:</b> Jeder Buchstabe wird um ein paar Stellen verschoben. Die Zahl heißt <b>Schlüssel</b>."}),
-    caesarRad({titel:"Ein längeres Wort",punkte:10,wort:"LQIRUPDWLN",schluessel:3,modus:"ent",antwort:"INFORMATIK",
-      text:"Gleicher Schlüssel (3), längeres Wort. Du schaffst das!"}),
-    caesarRad({titel:"Selbst verschlüsseln",punkte:10,wort:"PIZZA",schluessel:1,modus:"ver",antwort:"QJAAB",
-      text:"Jetzt andersrum: Verschlüssle <b>PIZZA</b> mit dem Schlüssel <b>1</b>. Such jeden Buchstaben in der <b>oberen</b> Reihe und schreib den Buchstaben darunter auf.",
-      merke:"<b>Verschlüsseln</b>: normaler Text → Geheimtext. <b>Entschlüsseln</b>: Geheimtext → normaler Text. Achtung: Nach Z kommt wieder A."}),
-    caesarRad({titel:"Schlüssel 5",punkte:15,wort:"SCHULE",schluessel:5,modus:"ver",antwort:"XHMZQJ",
-      text:"Verschlüssle <b>SCHULE</b> mit dem Schlüssel <b>5</b>."}),
-    caesarRad({titel:"Den Code knacken",punkte:15,wort:"WHBZL",schluessel:7,modus:"knacken",antwort:"PAUSE",
-      text:"Ein Spion hat eine Nachricht abgefangen – aber der Schlüssel ist unbekannt! Probier mit ◀ und ▶ alle Schlüssel aus, bis ein echtes Wort herauskommt.",
-      merke:"Es gibt nur 25 Schlüssel. Ein Computer probiert sie in einer Millisekunde alle durch. Caesar ist also <b>nicht sicher</b>."}),
-    eingabe({titel:"Der Gartenzaun",punkte:15,
-      text:"Ein ganz anderer Trick: Beim <b>Gartenzaun</b> schreibt man die Buchstaben abwechselnd oben und unten – wie ein Zickzack. Lies diese Geheimnachricht im <b>Zickzack</b>: oben, unten, oben, unten …",
-      html:zaun("FREUNDE"),antwort:"FREUNDE",platz:"Lösungswort",
+    caesarScheibe({titel:"Ein längeres Wort",punkte:10,wort:"LQIRUPDWLN",schluessel:3,modus:"ent",auftrag:"Gleicher Schlüssel, längeres Wort. Du schaffst das!"}),
+    caesarScheibe({titel:"Selbst verschlüsseln",punkte:10,wort:"PIZZA",schluessel:1,modus:"ver",auftrag:"Jetzt andersrum: <b>Verschlüssle</b> PIZZA mit dem Schlüssel 1.",
+      merke:"<b>Verschlüsseln</b>: normaler Text → Geheimtext. <b>Entschlüsseln</b>: Geheimtext → normaler Text. Nach Z kommt wieder A."}),
+    memoryPaare({titel:"Spionage-Wörter",punkte:10,auftrag:"Finde die Paare: Wort und Bedeutung!",
+      paare:[["Schlüssel","das Geheimnis zum Entschlüsseln",NN_IC.schloss],["Verschlüsseln","Text → Geheimtext",NN_IC.schloss],["Entschlüsseln","Geheimtext → Text",NN_IC.offen],["Caesar","verschiebt jeden Buchstaben",NN_IC.uhr],["Gartenzaun","vertauscht die Reihenfolge",NN_IC.gruppe]]}),
+    caesarScheibe({titel:"Schlüssel 5",punkte:15,wort:"SCHULE",schluessel:5,modus:"ver",auftrag:"Verschlüssle SCHULE mit dem Schlüssel <b>5</b>."}),
+    caesarScheibe({titel:"Den Code knacken",punkte:15,wort:"WHBZL",schluessel:7,modus:"knacken",auftrag:"Abgefangen! Der Schlüssel ist <b>unbekannt</b>. Dreh die Scheibe, bis ein echtes Wort herauskommt.",
+      merke:"Es gibt nur 25 Schlüssel. Ein Computer probiert sie in einer Millisekunde durch. Caesar ist also <b>nicht sicher</b>."}),
+    spiegelSchrift({titel:"Spiegelschrift",punkte:10,woerter:["AGENT","PARK","TREFFPUNKT"],auftrag:"Eine Botschaft in <b>Spiegelschrift</b>! Lies sie und tipp die Buchstaben.",
+      merke:"Spiegelschrift ist ein lustiger Trick – aber <b>kein</b> echter Schutz. Jeder mit einem Spiegel kann sie lesen."}),
+    gartenzaun({titel:"Der Gartenzaun",punkte:15,wort:"FREUNDE",modus:"ent",auftrag:"Die Buchstaben stehen im <b>Zickzack</b>. Klick sie an: oben, unten, oben, unten …",
       merke:"Beim Gartenzaun bleiben alle Buchstaben gleich – nur die <b>Reihenfolge</b> wird vertauscht."}),
-    eingabe({titel:"Gartenzaun verschlüsseln",punkte:15,
-      text:"Das Wort <b>KATZE</b> steht schon im Zickzack. Zum Verschlüsseln liest du erst die ganze <b>obere</b> Reihe und dann die ganze <b>untere</b> Reihe. Wie heißt der Geheimtext?",
-      html:zaun("KATZE"),antwort:"KTEAZ",platz:"Geheimtext"}),
-    paare({titel:"Spionage-Wörter",punkte:10,text:"Verbinde die Wörter mit ihrer Bedeutung.",
-      paare:[["🔑 Schlüssel","das Geheimnis, mit dem man entschlüsselt"],["🔒 Verschlüsseln","normalen Text in Geheimtext verwandeln"],["🔓 Entschlüsseln","Geheimtext wieder lesbar machen"],["🏛️ Caesar","verschiebt jeden Buchstaben"],["🪵 Gartenzaun","vertauscht die Reihenfolge"]]}),
-    auswaehlen({titel:"Verschlüsselung im Alltag",punkte:10,text:"Wo wird heute verschlüsselt, damit niemand mitlesen kann? Tippe alles an.",
-      karten:[["💬 WhatsApp-Nachrichten",true],["🏦 Online-Banking",true],["🔒 Webseiten mit Schloss neben der Adresse",true],["📶 WLAN mit Passwort",true],["📌 Zettel an der Pinnwand",false],["📻 Radio",false],["📖 Schulbuch",false]],
-      merke:"Das <b>Schloss 🔒</b> neben der Internet-Adresse heißt: Die Verbindung ist verschlüsselt. Nur du und die Webseite können mitlesen."}),
-    caesarRad({titel:"Die Geheimbotschaft",punkte:20,wort:"VASBEZNGVX VFG FHCRE",schluessel:13,modus:"ent",antwort:"INFORMATIK IST SUPER",
-      text:"Letzte Mission, Agent! Diese Botschaft ist mit dem Schlüssel <b>13</b> verschlüsselt. Entschlüssle sie. (Die Abstände zwischen den Wörtern kannst du mittippen.)",
-      merke:"Echte Verschlüsselung (wie bei WhatsApp) benutzt riesige Schlüssel mit Millionen Stellen. Die kann kein Computer der Welt durchprobieren."}),
-    /* ---- Ergänzt im Nov. 2026 (mehr Übung, damit die Station eine Stunde füllt; neue Teile immer hinten anhängen) ---- */
-    caesarRad({titel:"Fußball-Geheimnis",punkte:10,wort:"IXVVEDOO",schluessel:3,modus:"ent",antwort:"FUSSBALL",
-      text:"Entschlüssle mit dem Schlüssel <b>3</b>. Such jeden Geheim-Buchstaben in der <b>unteren</b> Reihe."}),
-    caesarRad({titel:"Verschlüssle ROBLOX",punkte:15,wort:"ROBLOX",schluessel:2,modus:"ver",antwort:"TQDNQZ",
-      text:"Verschlüssle <b>ROBLOX</b> mit dem Schlüssel <b>2</b>."}),
-    caesarRad({titel:"Noch ein Code zum Knacken",punkte:15,wort:"PIVRIR",schluessel:4,modus:"knacken",antwort:"LERNEN",
-      text:"Wieder ist der Schlüssel unbekannt. Probier mit ◀ und ▶, bis ein echtes Wort herauskommt."}),
-    eingabe({titel:"Gartenzaun: SCHULE",punkte:15,
-      text:"Verschlüssle <b>SCHULE</b> mit dem Gartenzaun: erst die ganze <b>obere</b> Reihe lesen, dann die ganze <b>untere</b>.",
-      html:zaun("SCHULE"),antwort:"SHLCUE",platz:"Geheimtext"}),
+    gartenzaun({titel:"Gartenzaun verschlüsseln",punkte:15,wort:"KATZE",modus:"ver",auftrag:"Verschlüsseln: Klick erst die ganze <b>obere</b> Reihe, dann die ganze <b>untere</b>."}),
+    symbolCode({titel:"Der Gitter-Code",punkte:15,wort:"TOR",modus:"lesen",auftrag:"Ein Code aus <b>Zeichen</b>! Such jedes Zeichen im Schlüssel und tipp den Buchstaben.",
+      merke:"Beim Gitter-Code wird jeder Buchstabe zu einem <b>Zeichen</b>. Achte auf Ecken und Punkte."}),
+    symbolCode({titel:"Gitter-Code: Der Schatz",punkte:15,wort:"SCHATZ",modus:"lesen",auftrag:"Wo ist der Schatz? Entschlüssle das Wort!"}),
+    wischWahl({titel:"Verschlüsselt oder nicht?",punkte:10,links:"offen",rechts:"verschlüsselt",okJa:"Verschlüsselt!",okNein:"Offen!",fehlJa:"Das ist verschlüsselt.",fehlNein:"Das kann jeder lesen.",art:"Alltag",
+      auftrag:"Kann da jemand mitlesen? <b>Verschlüsselt</b> oder <b>offen</b>?",
+      karten:[["WhatsApp-Nachricht",true,"Nur du und dein Freund können sie lesen."],["Zettel an der Pinnwand",false,"Den kann jeder lesen."],["Online-Banking",true,"Bankdaten werden immer verschlüsselt."],
+        ["Webseite mit Schloss neben der Adresse",true,"Das Schloss heißt: verschlüsselt."],["Postkarte",false,"Der Postbote kann sie lesen."],["WLAN mit Passwort",true,"Das Funk-Signal ist verschlüsselt."],["Radio-Durchsage",false,"Alle hören mit."]],
+      merke:"Das <b>Schloss</b> neben der Internet-Adresse heißt: Die Verbindung ist verschlüsselt."}),
+    caesarScheibe({titel:"Fußball-Geheimnis",punkte:10,wort:"IXVVEDOO",schluessel:3,modus:"ent",auftrag:"Entschlüssle mit dem Schlüssel 3."}),
+    caesarScheibe({titel:"Verschlüssle ROBLOX",punkte:15,wort:"ROBLOX",schluessel:2,modus:"ver",auftrag:"Verschlüssle ROBLOX mit dem Schlüssel <b>2</b>."}),
+    caesarScheibe({titel:"Noch ein Code zum Knacken",punkte:15,wort:"PIVRIR",schluessel:4,modus:"knacken",auftrag:"Schlüssel unbekannt! Dreh, bis ein echtes Wort herauskommt."}),
+    gartenzaun({titel:"Gartenzaun: SCHULE",punkte:15,wort:"SCHULE",modus:"ver",auftrag:"Verschlüssle SCHULE mit dem Gartenzaun."}),
+    symbolCode({titel:"Gitter-Code schreiben",punkte:15,wort:"HILFE",modus:"schreiben",auftrag:"Jetzt du: Klick für jeden Buchstaben das <b>richtige Zeichen</b>!"}),
+    blitzQuiz({titel:"Spionage-Quiz",punkte:10,auftrag:"Schnell gewusst, Agent?",
+      fragen:[{frage:"Wie viele verschiedene Caesar-Schlüssel gibt es?",richtig:"25",falsch:["1000","3"]},
+        {frage:"Wer kann eine verschlüsselte WhatsApp-Nachricht lesen?",richtig:"Nur du und dein Chat-Partner",falsch:["Alle im Internet","Nur WhatsApp"]},
+        {frage:"Was ist beim Gartenzaun anders?",richtig:"Die Reihenfolge",falsch:["Die Buchstaben","Die Farbe"]},
+        {frage:"Mit Schlüssel 1 wird aus A …",richtig:"B",falsch:["Z","C"]}],
+      merke:"Echte Verschlüsselung benutzt riesige Schlüssel. Die kann kein Computer der Welt durchprobieren."}),
+    /* ---- Profi-Teile ---- */
+    caesarScheibe({titel:"Profi: Die Geheimbotschaft",punkte:20,wort:"VASBEZNGVX VFG FHCRE",schluessel:13,modus:"ent",auftrag:"Profi! Eine ganze Botschaft mit dem Schlüssel <b>13</b>."}),
+    caesarScheibe({titel:"Profi: Code knacken",punkte:20,wort:"PNQNRVWRB",schluessel:9,modus:"knacken",auftrag:"Profi! Ein schwieriger Code. Dreh, bis du das Wort erkennst."}),
+    symbolCode({titel:"Profi: Gitter-Botschaft",punkte:20,wort:"TREFF UM DREI",modus:"lesen",auftrag:"Profi! Eine ganze Botschaft im Gitter-Code."}),
+    gartenzaun({titel:"Profi: Langer Zaun",punkte:20,wort:"GEHEIMAGENT",modus:"ver",auftrag:"Profi! Verschlüssle GEHEIMAGENT mit dem Gartenzaun."}),
   ],
 });
-}
 
 /* Station 11 · Algorithmen im Alltag – genaue Anleitungen, Sequenz, Wiederholung, Verzweigung */
 station({
@@ -12805,7 +12982,7 @@ station({id:"zahlen",nr:95,spiel:true,ico:"🔢",titel:"Zahlen-Detektiv",kurz:"F
    eine Sprechblase statt langer Hinweise, ein großes „GESCHAFFT!“ mit Konfetti nach jedem Teil.
    Bewusst NICHT übernommen: Countdown, Blitz-Timer, Bestzeiten (kein zusätzlicher Zeitdruck, kein Vergleich).
    Welche Stationen den Stil haben, steht in AGENT_STATIONEN. Alles hängt an der Klasse body.agent (src/agent.css). */
-const AGENT_STATIONEN=new Set(["chat","pixel","binaer","ordner","tippen","passwort","fake","aufwaermen","maus27","computer27"]);
+const AGENT_STATIONEN=new Set(["chat","pixel","binaer","geheim","ordner","tippen","passwort","fake","aufwaermen","maus27","computer27"]);
 const agentAn=st=>!!st&&AGENT_STATIONEN.has(st.id);
 const AO="#1b1f3b";
 /* Info5-Tiername → gezeichnete Agenten-Figur. Tiere ohne eigene Zeichnung bekommen Kopf mit Emoji, Hut und Mantel. */
