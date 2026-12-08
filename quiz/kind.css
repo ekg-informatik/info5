@@ -76,3 +76,4 @@ body.k-offline::after{content:"Verbindung wird gesucht …";position:fixed;left:
     radial-gradient(circle,#f2643b 0 4px,transparent 5px) 85% 15%/12px 12px no-repeat,radial-gradient(circle,#2f6fd6 0 4px,transparent 5px) 15% 85%/12px 12px no-repeat;
   animation:k-funken .9s .2s ease-out both}
 @keyframes k-funken{from{transform:scale(.4);opacity:1}to{transform:scale(1.5);opacity:0}}
+.k-ende .k-fig-gross{margin-top:44px}
