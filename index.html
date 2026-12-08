@@ -5134,6 +5134,133 @@ button.bn-b{cursor:pointer;box-shadow:0 2px 0 #1f2340}button.bn-b:hover{backgrou
 .gsp .gs-r{width:min(520px,54%)}
 .gsp-wort.lang{font-size:1.55rem}
 @media (orientation:portrait) and (max-width:900px){.kb-feld.gs:not(.gsy){flex-direction:column;gap:12px}.gs .gs-r{width:min(560px,96%)}.gs-rad{height:min(250px,30vh)}}
+
+/* ===== Station 11 Algorithmen (al-) ===== */
+.os-schirm .kb-feld.al-rm{display:flex;flex-direction:row;gap:26px;align-items:center;justify-content:center}
+.al-prog{background:#fff;border:3px solid #1f2340;border-radius:16px;padding:10px 12px;box-shadow:0 5px 0 rgba(31,35,64,.18);width:min(380px,40%);display:flex;flex-direction:column;gap:8px}
+.al-prog-k{display:flex;align-items:center;gap:8px}.al-prog-k b{font:400 1.15rem var(--serif);color:#1f2340}.al-prog-k small{margin-left:auto;font:600 .72rem var(--sans);color:#6b7090;text-align:right;max-width:120px}
+.al-prog-k .nn-ic{width:26px;height:26px;color:#7a5af5}
+.al-chips{display:flex;flex-wrap:wrap;gap:5px;align-content:flex-start}
+.al-chip{width:38px;height:38px;border-radius:10px;border:2.5px solid #1f2340;background:#eef3ff;display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:0 3px 0 rgba(31,35,64,.25);transition:transform .12s,opacity .2s;position:relative;color:#1f2340}
+.al-chip svg{width:24px;height:24px}.al-chip.bM{background:#fff1d6}
+.al-chip:hover{transform:translateY(-2px)}
+.al-chip.hak{opacity:.38;transform:scale(.92)}.al-chip.hak::after{content:"";position:absolute;right:-4px;bottom:-4px;width:14px;height:14px;border-radius:50%;background:#19b48f url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12l4 4 8-8' fill='none' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E") center/10px no-repeat;border:2px solid #fff}
+.al-loop{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center;padding:4px 6px 4px 4px;border:3px dashed #7a5af5;border-radius:12px;background:#f3efff}
+.al-loop>b{font:400 1rem var(--serif);color:#fff;background:#7a5af5;border-radius:8px;padding:5px 7px}
+.al-legende{display:flex;gap:14px;border-top:2px dashed #e1e5f0;padding-top:6px}.al-legende span{display:flex;align-items:center;gap:5px}.al-legende svg{width:20px;height:20px;color:#1f2340}.al-legende small{font:600 .75rem var(--sans);color:#4a5068}
+.al-netz-w{display:flex;flex-direction:column;align-items:center;gap:10px}
+.al-netz{--g:min(48px,calc((var(--feld) - 135px) / var(--h)));position:relative;display:grid;grid-template-columns:repeat(var(--w),var(--g));grid-template-rows:repeat(var(--h),var(--g));gap:0;border:4px solid #1f2340;border-radius:10px;background:#fff;box-shadow:0 6px 0 rgba(31,35,64,.2)}
+.al-z{border:1px solid #dfe3ee;background:#fff;cursor:pointer;padding:0;transition:background .15s}
+.al-z:hover{background:#efeaff}.al-z.an{background:#7a5af5}
+.al-z.start{box-shadow:inset 0 0 0 3px #ffd54a}
+.al-z.zuviel{background:#ff6b5e!important;background-image:linear-gradient(45deg,transparent 45%,#fff 45% 55%,transparent 55%),linear-gradient(-45deg,transparent 45%,#fff 45% 55%,transparent 55%)!important}
+.al-z.fehlt{outline:3px dashed #ff4b3e;outline-offset:-5px;background:#fff3f2}
+.al-z.probe{background:#fff}.al-z.probe.an{background:#d9d0ff}.al-z.probe.gemalt{background:#19b48f;animation:al-klecks .3s}
+@keyframes al-klecks{0%{transform:scale(.4)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.al-figur{position:absolute;width:calc(100% / var(--w));height:calc(100% / var(--h));display:grid;place-items:center;pointer-events:none;transition:left .18s,top .18s;z-index:2}
+.al-figur svg{width:76%;height:auto;filter:drop-shadow(0 2px 0 rgba(31,35,64,.3))}
+.al-figur.faehrt svg{animation:al-wackel .3s infinite alternate}
+@keyframes al-wackel{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+.al-knoepfe{display:flex;gap:10px}
+.al-antenne{animation:al-blink 1.4s infinite}@keyframes al-blink{50%{fill:#ffd54a}}
+.al-robo.jubelt{animation:al-hops .5s 2}@keyframes al-hops{50%{transform:translateY(-10px)}}
+
+.os-schirm .kb-feld.al-rb{display:flex;flex-direction:row;gap:24px;align-items:center;justify-content:center}
+.al-rb-l{display:flex;flex-direction:column;align-items:center;gap:8px;width:250px}
+.al-blase{position:relative;background:#fff;border:3px solid #1f2340;border-radius:16px;padding:10px 14px;font:600 .95rem/1.35 var(--sans);color:#1f2340;text-align:center;box-shadow:0 4px 0 rgba(31,35,64,.15)}
+.al-blase::after{content:"";position:absolute;left:50%;bottom:-12px;width:18px;height:18px;background:#fff;border-right:3px solid #1f2340;border-bottom:3px solid #1f2340;transform:translateX(-50%) rotate(45deg)}
+.al-zaehler{font:600 .85rem var(--sans);color:#4a5068;background:rgba(255,255,255,.85);border-radius:10px;padding:4px 10px}.al-zaehler b{font:400 1.2rem var(--serif);color:#7a5af5}
+.al-zettel{background:#fffdf3;border:3px solid #1f2340;border-radius:14px;padding:12px 16px;width:min(560px,58%);box-shadow:0 6px 0 rgba(31,35,64,.18);background-image:repeating-linear-gradient(transparent 0 33px,#e7ebf5 33px 35px)}
+.al-zettel-k{display:flex;align-items:center;gap:8px;margin-bottom:6px}.al-zettel-k b{font:400 1.1rem var(--serif)}.al-zettel-k .nn-ic{width:24px;height:24px;color:#f2643b}
+.al-zettel ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.al-zettel li[data-i]{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:10px;cursor:pointer;font:600 1rem var(--sans);color:#1f2340;border:2px solid transparent;transition:background .15s}
+.al-zettel li[data-i]:hover{background:#fff1c9;border-color:#ffd54a}
+.al-zettel li i{font:400 .95rem var(--serif);color:#fff;background:#1f2340;border-radius:50%;width:24px;height:24px;display:grid;place-items:center;font-style:normal;flex:none}
+.al-zettel li.genau{background:#dff7ee;border-color:#19b48f;cursor:default}.al-zettel li.genau i{background:#19b48f}
+.al-zettel li em{margin-left:auto;font:700 .7rem var(--sans);font-style:normal;color:#fff;background:#19b48f;border-radius:8px;padding:2px 8px}
+.al-zettel li.offen{background:#fff1c9;border-color:#f2a20c}
+.al-wahl{display:flex;flex-wrap:wrap;gap:6px;padding:6px 4px 8px 34px;align-items:center}.al-wahl small{width:100%;font:700 .75rem var(--sans);color:#a0660a}
+.al-opt{border:2.5px solid #1f2340;background:#fff;border-radius:10px;padding:6px 10px;font:600 .88rem var(--sans);cursor:pointer;box-shadow:0 3px 0 rgba(31,35,64,.2)}
+.al-opt:hover{background:#efeaff}.al-opt.ok{background:#19b48f;color:#fff}
+
+.os-schirm .kb-feld.al-fp{display:flex;flex-direction:row;gap:28px;align-items:center;justify-content:center}
+.al-plan{--rh:calc((var(--feld) - 120px) / (var(--n) * 1.7 + .6));display:flex;flex-direction:column;align-items:flex-start;width:min(560px,58%)}
+.al-start{margin-left:calc(130px - 40px);width:80px;text-align:center;font:400 .95rem var(--serif);color:#fff;background:#1f2340;border-radius:20px;padding:3px 0}
+.al-fz{display:flex;align-items:center;position:relative;height:var(--rh);min-height:46px;max-height:78px}
+.al-fz::before{content:"";position:absolute;left:129px;top:-10px;height:10px;border-left:3px solid #1f2340}
+.al-raute{width:260px;height:100%;display:grid;place-items:center;flex:none;position:relative}
+.al-raute::before{content:"";position:absolute;inset:0;background:#ffd54a;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.al-raute::after{content:"";position:absolute;inset:3px 6px;background:#fff6d6;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.al-raute span{position:relative;z-index:1;font:700 .82rem/1.15 var(--sans);text-align:center;padding:0 58px;color:#1f2340}
+.al-fz.jetzt .al-raute::before{background:#f2643b}.al-fz.jetzt .al-raute::after{background:#fff;}.al-fz.jetzt .al-raute{animation:al-puls 1.2s infinite}
+@keyframes al-puls{50%{transform:scale(1.04)}}
+.al-fz.durch .al-raute::before{background:#19b48f}
+.al-seite{display:flex;align-items:center}
+.al-pfeil{position:relative;display:block}.al-pfeil em{font:700 .72rem var(--sans);font-style:normal;color:#4a5068;background:#fff;border-radius:6px;padding:0 5px}
+.al-pfeil.r{width:56px;height:3px;background:#1f2340;margin-right:6px}.al-pfeil.r::after{content:"";position:absolute;right:-2px;top:-5px;border:6.5px solid transparent;border-left:9px solid #1f2340;border-right:0}
+.al-pfeil.r em{position:absolute;left:10px;top:-19px}
+.al-fz-u{display:flex;flex-direction:column;align-items:flex-start;margin-left:128px}
+.al-pfeil.d{width:3px;height:22px;background:#1f2340}.al-pfeil.d::after{content:"";position:absolute;bottom:-2px;left:-5px;border:6.5px solid transparent;border-top:9px solid #1f2340;border-bottom:0}
+.al-pfeil.d em{position:absolute;left:8px;top:2px}
+.al-fz-u .al-ende{margin-top:4px;margin-left:-60px}
+.al-ende{background:#fff;border:3px solid #1f2340;border-radius:14px;padding:5px 12px;font:700 .82rem/1.2 var(--sans);color:#1f2340;max-width:190px;box-shadow:0 3px 0 rgba(31,35,64,.18);transition:transform .2s}
+.al-ende.an{background:#19b48f;color:#fff;transform:scale(1.12);box-shadow:0 0 0 6px rgba(25,180,143,.3)}
+.al-jn{position:absolute;left:66px;top:calc(100% - 14px);display:flex;gap:6px;z-index:3}
+.al-jn .btn{padding:5px 14px;font-size:.9rem;min-height:0}.al-jn .al-ja{background:#19b48f}.al-jn .al-nein{background:#f2643b}
+.al-fall{width:min(290px,32%);background:#fff;border:3px solid #1f2340;border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;box-shadow:0 6px 0 rgba(31,35,64,.18)}
+.al-fall:empty{display:none}
+.al-fall small{font:700 .75rem var(--sans);color:#7a5af5;text-transform:uppercase;letter-spacing:.05em}.al-fall b{font:400 1.1rem var(--serif)}
+.al-fall p{margin:0;font:600 .95rem/1.4 var(--sans);color:#1f2340}
+.al-fall-tipp{font:600 .75rem/1.3 var(--sans);color:#6b7090;background:#f3f5fb;border-radius:10px;padding:5px 8px}
+
+.os-schirm .kb-feld.al-rm2{display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center}
+.al-band{display:flex;align-items:stretch;gap:10px;position:relative;padding:8px 10px;background:linear-gradient(#c9cfdd,#c9cfdd) center 62%/100% 8px no-repeat}
+.al-st{width:118px;background:#fff;border:3px solid #1f2340;border-radius:14px;padding:6px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;box-shadow:0 4px 0 rgba(31,35,64,.18)}
+.al-st small{font:700 .72rem/1.15 var(--sans);color:#4a5068;text-align:center;min-height:2.3em}
+.al-st.start{background:#1f2340}.al-st.start small{color:#fff;min-height:0}
+.al-zahnrad svg{width:30px;height:30px}.al-st.jetzt .al-zahnrad svg,.al-st.fertig .al-zahnrad svg{animation:al-dreh 2s linear infinite}
+@keyframes al-dreh{to{transform:rotate(360deg)}}
+.al-st.jetzt{border-color:#f2643b;box-shadow:0 0 0 4px rgba(242,100,59,.25),0 4px 0 rgba(31,35,64,.18)}
+.al-kugel{display:grid;place-items:center;min-width:46px;height:46px;border-radius:23px;padding:0 6px;background:#eef1f8;border:3px dashed #b8bfd4;font:400 1.3rem var(--serif);color:#9aa1b8}
+.al-st.fertig .al-kugel,.al-st.start .al-kugel{background:#ffd54a;border:3px solid #1f2340;color:#1f2340;animation:al-klecks .35s}
+.al-ein{display:flex;align-items:center;gap:22px}
+.al-frage{font:600 1.05rem var(--sans);color:#1f2340;background:#fff;border:3px solid #1f2340;border-radius:14px;padding:12px 16px;display:flex;align-items:center;gap:8px}
+.al-frage b{font:400 1.4rem var(--serif)}
+.al-anz{display:inline-grid;place-items:center;min-width:64px;height:48px;border-radius:12px;background:#efeaff;border:3px solid #7a5af5;font:400 1.5rem var(--serif);color:#1f2340}.al-anz.leer{color:#b8a8ff}
+
+.os-schirm .kb-feld.al-wd{display:flex;flex-direction:row;gap:26px;align-items:center;justify-content:center}
+.al-regeln{background:#fff;border:3px solid #1f2340;border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;width:min(330px,36%);box-shadow:0 5px 0 rgba(31,35,64,.18)}
+.al-regeln-k{display:flex;align-items:center;gap:6px;font:400 1.1rem var(--serif)}.al-regeln-k .nn-ic{width:24px;height:24px;color:#7a5af5}
+.al-regel{display:grid;grid-template-columns:auto 34px 1fr;grid-template-rows:auto auto;column-gap:7px;align-items:center;background:#f6f4ff;border-radius:10px;padding:5px 8px}
+.al-regel em{font:800 .68rem var(--sans);font-style:normal;color:#7a5af5;letter-spacing:.06em}
+.al-regel .al-mini{grid-row:span 2;display:grid;place-items:center}.al-regel .al-mini svg{height:30px;width:auto;max-width:34px}
+.al-regel em:first-child{grid-column:1}.al-regel small{font:700 .8rem var(--sans);color:#1f2340}
+.al-regel em:nth-of-type(2){grid-column:1}.al-regel b{font:700 .9rem var(--sans);color:#f2643b}
+.al-buehne{display:flex;flex-direction:column;align-items:center;gap:10px;width:min(480px,52%)}
+.al-zahl{font:600 .9rem var(--sans);color:#4a5068;background:rgba(255,255,255,.85);border-radius:10px;padding:2px 10px}.al-zahl b{font:400 1.2rem var(--serif);color:#7a5af5}
+.al-sig{height:min(150px,calc(var(--feld) - 250px));display:grid;place-items:center;min-width:200px}
+.al-sig-in{display:flex;flex-direction:column;align-items:center;gap:4px;animation:al-rein .3s}
+.al-sig-in svg{height:min(120px,calc(var(--feld) - 280px));width:auto}.al-sig-in small{font:700 .9rem var(--sans);background:#fff;border-radius:8px;padding:1px 10px}
+@keyframes al-rein{from{transform:scale(.3);opacity:0}}
+.al-zeit{width:100%;height:12px;border-radius:6px;background:rgba(31,35,64,.12);overflow:hidden}.al-zeit i{display:block;height:100%;width:100%;background:#19b48f;border-radius:6px}.al-zeit i.knapp{background:#f2643b}
+.al-akt{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.al-ab{border:3px solid #1f2340;background:#fff;border-radius:14px;padding:10px 16px;font:700 1rem var(--sans);color:#1f2340;cursor:pointer;box-shadow:0 5px 0 #1f2340;display:flex;align-items:center;gap:8px;transition:transform .1s}
+.al-ab:active{transform:translateY(3px);box-shadow:0 2px 0 #1f2340}
+.al-ab kbd{font:700 .75rem var(--sans);background:#efeaff;border-radius:6px;padding:1px 6px;color:#7a5af5}
+.al-ab.ok{animation:al-gruen .5s}@keyframes al-gruen{0%{background:#19b48f;color:#fff}100%{background:#fff}}
+@media (orientation:portrait) and (max-width:900px){.os-schirm .kb-feld.al-rm,.os-schirm .kb-feld.al-rb,.os-schirm .kb-feld.al-fp,.os-schirm .kb-feld.al-wd{flex-direction:column;gap:14px}
+  .al-prog,.al-zettel,.al-regeln,.al-buehne{width:min(560px,94%)}.al-fall{width:min(520px,94%)}.al-plan{width:auto}.al-rb-l{flex-direction:row;width:auto}.al-band{flex-wrap:wrap;justify-content:center}}
+.al-prog .al-knoepfe{justify-content:flex-end;padding-top:4px}
+.al-chips.viele{gap:3px}.al-chips.viele .al-chip{width:31px;height:31px;border-radius:8px;border-width:2px}.al-chips.viele .al-chip svg{width:19px;height:19px}
+.al-zettel li[data-i]{padding:4px 10px;font-size:.95rem}
+.al-rb-l .al-wahl{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:0;width:100%}.al-rb-l .al-wahl small{text-align:center;width:auto}
+.al-rb-l{width:270px}
+.al-plan{margin-left:64px}
+.al-jn{left:auto;right:calc(100% + 4px);top:50%;transform:translateY(-50%);flex-direction:column;gap:4px}
+.al-jn .btn{padding:3px 10px;font-size:.85rem;width:58px}
+.al-sig{height:170px}.al-sig-in svg{height:138px;filter:drop-shadow(0 6px 0 rgba(31,35,64,.2))}
+.al-knoepfe .btn{white-space:nowrap;padding-left:14px;padding-right:14px}
+@media (orientation:portrait) and (max-width:900px){.al-rb-l{flex-direction:column!important;width:min(560px,94%)!important}.al-rb-l .al-robo{width:80px;height:100px}}
 </style>
 </head>
 <body>
@@ -5148,7 +5275,7 @@ button.bn-b{cursor:pointer;box-shadow:0 2px 0 #1f2340}button.bn-b:hover{backgrou
    Lehrkraft (#lehrer): Stände sehen, Vornamen zuordnen (nur lokal), Klassen von Hand öffnen/schließen.
    Neue Stunde = neue Datei in src/stationen/ (siehe README).
    ===================================================================== */
-const VERSION="da5c5575e1";
+const VERSION="876affa91a";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=q=>document.querySelector(q);
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -10782,6 +10909,230 @@ function symbolCode({titel,punkte=15,merke,auftrag,wort,modus="lesen",art="Gehei
   ctx.loesung=()=>{d.n=W.length;ctx.speichern();zeichne()};
 }}}
 
+/* ---------- Spiele für Station 11 „Algorithmen im Alltag“ (seit 08.12.2026) ----------
+   Laptop-Stil wie Station 1–10. Spielarten: roboMaler (Programm ausführen und malen, auch mit Wiederholung „3x(R M)“),
+   roboBefehle (ungenaue Befehle finden und genau machen), flussPlan (Ablaufplan mit Ja/Nein durchlaufen),
+   rechenMaschine (Rechen-Algorithmus Schritt für Schritt), wennDannReaktion (Wenn-dann-Regeln blitzschnell anwenden).
+   Gezeichnete Symbole werden an NN_IC angehängt (für schrittFolge, fliessband). */
+
+const AL_P=NN_P;
+Object.assign(NN_IC,{
+  brot:`<svg viewBox="0 0 24 24">${AL_P("M4 10c0-4 4-6 8-6s8 2 8 6c0 1-1 2-2 2v8H6v-8c-1 0-2-1-2-2z","#f3c27a")}</svg>`,
+  dose:`<svg viewBox="0 0 24 24">${AL_P("M3 10h18v9H3z","#4fc3a1")}${AL_P("M3 10l2-4h14l2 4","#8ee3c8")}</svg>`,
+  messer:`<svg viewBox="0 0 24 24">${AL_P("M4 20l9-9","none","currentColor",3)}${AL_P("M13 11l6-7c1 2 0 5-3 8z","#dfe5ee")}</svg>`,
+  kaese:`<svg viewBox="0 0 24 24">${AL_P("M3 17l17-9v9z","#ffd54a")}<circle cx="14" cy="14" r="1.6" fill="currentColor"/><circle cx="9" cy="15.5" r="1" fill="currentColor"/></svg>`,
+  browser:`<svg viewBox="0 0 24 24">${AL_P("M3 5h18v14H3z","#fff")}${AL_P("M3 9h18","none")}<circle cx="6" cy="7" r=".9" fill="#ff6b5e"/><circle cx="9" cy="7" r=".9" fill="#ffd54a"/></svg>`,
+  lupe:`<svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6" fill="#bfe6ff" stroke="currentColor" stroke-width="2.4"/>${AL_P("M15 15l5 5","none","currentColor",3)}</svg>`,
+  tastatur:`<svg viewBox="0 0 24 24">${AL_P("M2 7h20v11H2z","#fff")}${AL_P("M5 10h1M9 10h1M13 10h1M17 10h1M7 14h10")}</svg>`,
+  play:`<svg viewBox="0 0 24 24">${AL_P("M3 5h18v14H3z","#ff6b5e")}${AL_P("M10 9l5 3-5 3z","#fff")}</svg>`,
+  zahnbuerste:`<svg viewBox="0 0 24 24">${AL_P("M3 20L15 8","none","currentColor",3)}${AL_P("M14 9l3-3 4 4-3 3z","#8ee3c8")}${AL_P("M16 4l1-1M19 7l1-1M21 9l1-1","none")}</svg>`,
+  tropfen:`<svg viewBox="0 0 24 24">${AL_P("M12 3c4 6 6 9 6 12a6 6 0 0 1-12 0c0-3 2-6 6-12z","#6fc3ff")}</svg>`,
+  kreis:`<svg viewBox="0 0 24 24">${AL_P("M20 12a8 8 0 1 1-3-6.3","none","currentColor",2.8)}${AL_P("M17 2v4h-4","none","currentColor",2.8)}</svg>`,
+  weiche:`<svg viewBox="0 0 24 24">${AL_P("M4 12h6l4-6h6M10 12l4 6h6","none","currentColor",2.6)}${AL_P("M18 4l2 2-2 2M18 16l2 2-2 2","none","currentColor",2.4)}</svg>`,
+  kette:`<svg viewBox="0 0 24 24">${AL_P("M3 12h16","none","currentColor",2.6)}${AL_P("M16 8l4 4-4 4","none","currentColor",2.6)}<circle cx="5" cy="12" r="2" fill="#ffd54a" stroke="currentColor" stroke-width="2"/><circle cx="11" cy="12" r="2" fill="#ffd54a" stroke="currentColor" stroke-width="2"/></svg>`,
+  tablet:`<svg viewBox="0 0 24 24">${AL_P("M5 3h14v18H5z","#bfe6ff")}<circle cx="12" cy="18" r="1" fill="currentColor"/></svg>`,
+  gamepad:`<svg viewBox="0 0 24 24">${AL_P("M6 8h12a4 4 0 0 1 4 4l-1 5a2 2 0 0 1-3.5 1L15 15H9l-2.5 3A2 2 0 0 1 3 17l-1-5a4 4 0 0 1 4-4z","#b9a6ff")}${AL_P("M7 11v3M5.5 12.5h3","none")}<circle cx="16" cy="11.5" r="1" fill="currentColor"/><circle cx="18" cy="13.5" r="1" fill="currentColor"/></svg>`,
+  schluessel:`<svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="4" fill="#ffd54a" stroke="currentColor" stroke-width="2.4"/>${AL_P("M12 12h9M18 12v3M21 12v2","none","currentColor",2.4)}</svg>`,
+  pfanne:`<svg viewBox="0 0 24 24">${AL_P("M3 12h13a0 0 0 0 1 0 0 6 4 0 0 1-13 0z","#6b7090")}${AL_P("M16 12h6","none","currentColor",3)}</svg>`,
+  ei:`<svg viewBox="0 0 24 24">${AL_P("M12 3c4 0 6 6 6 10a6 6 0 0 1-12 0c0-4 2-10 6-10z","#fff7e6")}</svg>`,
+  spuelen:`<svg viewBox="0 0 24 24">${AL_P("M5 9h14l-2 11H7z","#bfe6ff")}${AL_P("M9 4c0 1.5 1 2 1 3M14 3c0 1.5 1 2 1 3","none")}</svg>`,
+  login:`<svg viewBox="0 0 24 24">${AL_P("M14 4h5v16h-5","none")}${AL_P("M3 12h11M10 8l4 4-4 4","none","currentColor",2.6)}</svg>`,
+  zettel:`<svg viewBox="0 0 24 24">${AL_P("M5 3h11l3 3v15H5z","#fffbe6")}${AL_P("M8 9h8M8 13h8M8 17h5")}</svg>`,
+  warten:`<svg viewBox="0 0 24 24">${AL_P("M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9","#fff3c4")}</svg>`,
+});
+
+/* gezeichneter Roboter (froh | denkt | jubelt) */
+function alRobo(stimmung="froh",gr=110){const aug=stimmung==="denkt"?`<path d="M38 50h10M72 50h10" stroke="#1f2340" stroke-width="5" stroke-linecap="round"/>`
+  :stimmung==="jubelt"?`<path d="M37 53q6-8 12 0M71 53q6-8 12 0" fill="none" stroke="#1f2340" stroke-width="5" stroke-linecap="round"/>`
+  :`<circle cx="43" cy="50" r="7" fill="#1f2340"/><circle cx="77" cy="50" r="7" fill="#1f2340"/><circle cx="45" cy="47" r="2.4" fill="#fff"/><circle cx="79" cy="47" r="2.4" fill="#fff"/>`;
+  const mund=stimmung==="denkt"?`<path d="M50 72q5-4 10 0t10 0" fill="none" stroke="#1f2340" stroke-width="4" stroke-linecap="round"/>`
+  :`<path d="M48 68q12 ${stimmung==="jubelt"?14:9} 24 0" fill="${stimmung==="jubelt"?"#ff6b5e":"none"}" stroke="#1f2340" stroke-width="4" stroke-linecap="round"/>`;
+  return`<svg class="al-robo ${stimmung}" viewBox="0 0 120 150" width="${gr}" height="${gr*1.25}">
+    <line x1="60" y1="6" x2="60" y2="22" stroke="#1f2340" stroke-width="4"/><circle cx="60" cy="8" r="6" fill="#ff6b5e" stroke="#1f2340" stroke-width="3" class="al-antenne"/>
+    <rect x="18" y="22" width="84" height="66" rx="20" fill="#9fd8ff" stroke="#1f2340" stroke-width="4"/>
+    <rect x="8" y="44" width="10" height="20" rx="4" fill="#7a5af5" stroke="#1f2340" stroke-width="3"/><rect x="102" y="44" width="10" height="20" rx="4" fill="#7a5af5" stroke="#1f2340" stroke-width="3"/>
+    ${aug}${mund}
+    <rect x="30" y="94" width="60" height="44" rx="12" fill="#ffd54a" stroke="#1f2340" stroke-width="4"/><circle cx="60" cy="112" r="7" fill="#19b48f" stroke="#1f2340" stroke-width="3"/>
+    <path d="M30 104l-14 ${stimmung==="jubelt"?-22:12}M90 104l14 ${stimmung==="jubelt"?-22:12}" stroke="#1f2340" stroke-width="6" stroke-linecap="round"/></svg>`}
+
+/* Befehls-Symbole für Roboter-Programme */
+const AL_BEF={R:`<svg viewBox="0 0 24 24">${AL_P("M4 12h14M13 6l6 6-6 6","none","currentColor",3.2)}</svg>`,L:`<svg viewBox="0 0 24 24">${AL_P("M20 12H6M11 6l-6 6 6 6","none","currentColor",3.2)}</svg>`,
+  U:`<svg viewBox="0 0 24 24">${AL_P("M12 20V6M6 11l6-6 6 6","none","currentColor",3.2)}</svg>`,D:`<svg viewBox="0 0 24 24">${AL_P("M12 4v14M6 13l6 6 6-6","none","currentColor",3.2)}</svg>`,
+  M:`<svg viewBox="0 0 24 24">${AL_P("M14 3l7 7-8 8-7-7z","#ff6b5e")}${AL_P("M6 11l-3 7 3 3 7-3","#ffd54a")}</svg>`};
+const alChip=(b,k)=>`<button class="al-chip b${b}" data-k="${k}">${AL_BEF[b]}</button>`;
+
+/* ===== 1. roboMaler: Programm lesen, Felder anmalen, Roboter prüft ===== */
+function roboMaler({titel,punkte=15,merke,auftrag,w=6,h=6,programm,start=[0,0],art="Roboter"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const bef=malFlach(programm),soll=Array(w*h).fill(0),weg=[];let x=start[0],y=start[1];weg.push([x,y]);
+  bef.forEach(b=>{if(b==="R")x++;if(b==="L")x--;if(b==="U")y--;if(b==="D")y++;if(b==="M")soll[y*w+x]=1;weg.push([x,y,b])});
+  const d=ctx.daten.lp||(ctx.daten.lp={});if(!d.bild||d.bild.length!==w*h)d.bild=Array(w*h).fill(0);d.hak=d.hak||[];
+  let aus=false,sperr=false,sicher=false;ctx.beimVerlassen(()=>{aus=true});
+  const fertig=()=>!!d.ok;
+  let k=0;const chips=malTeile(programm).map(t=>typeof t==="string"?alChip(t,k++):`<span class="al-loop"><b>${t.w}×</b>${t.k.map(b=>alChip(b,k++)).join("")}</span>`).join("");
+  const zeichne=()=>{
+    el.innerHTML=laptop(`<div class="kb-feld al-rm"><div class="al-prog"><div class="al-prog-k">${nnIc("kreis")}<b>Programm</b><small>Tipp: Klick erledigte Befehle ab!</small></div><div class="al-chips${bef.length>30?" viele":""}">${chips}</div>
+        <div class="al-legende"><span>${AL_BEF.R}<small>gehen</small></span><span>${AL_BEF.M}<small>Feld anmalen</small></span></div>
+        ${fertig()?"":`<div class="al-knoepfe"><button class="btn ghost" id="alw">Alles löschen</button><button class="btn" id="alp">Fertig – prüfen</button></div>`}</div>
+      <div class="al-netz-w"><div class="al-netz" style="--w:${w};--h:${h}">${d.bild.map((v,i)=>`<button class="al-z${v?" an":""}${i===start[1]*w+start[0]?" start":""}" data-i="${i}"></button>`).join("")}<div class="al-figur" id="alf">${alRobo("froh",40)}</div></div></div></div>`,{leiste:"Roboter-Maler"});
+    const F=el.querySelector("#alf"),N=el.querySelector(".al-netz");
+    const setz=(px,py)=>{F.style.left=`calc(${px} * 100% / ${w})`;F.style.top=`calc(${py} * 100% / ${h})`};setz(start[0],start[1]);
+    el.querySelectorAll(".al-chip").forEach(c=>{if(d.hak.includes(+c.dataset.k))c.classList.add("hak");c.onclick=()=>{const i=+c.dataset.k;c.classList.toggle("hak");d.hak=c.classList.contains("hak")?[...d.hak,i]:d.hak.filter(z=>z!==i);ctx.speichern()}});
+    if(fertig()){N.querySelectorAll(".al-z").forEach((z,i)=>z.classList.toggle("an",!!soll[i]));setz(...weg[weg.length-1]);tfFertig(el,"Programm genau ausgeführt!");return}
+    const fx=lpFx(el);
+    N.querySelectorAll(".al-z").forEach(z=>z.onclick=()=>{if(sperr)return;const i=+z.dataset.i;d.bild[i]=d.bild[i]?0:1;z.classList.toggle("an",!!d.bild[i]);N.querySelectorAll(".fehlt,.zuviel").forEach(q=>q.classList.remove("fehlt","zuviel"));ctx.speichern()});
+    const W=el.querySelector("#alw");W.onclick=()=>{if(!sicher){sicher=true;W.textContent="Wirklich?";setTimeout(()=>{sicher=false;if(W.isConnected)W.textContent="Alles löschen"},2500);return}
+      d.bild=Array(w*h).fill(0);d.hak=[];ctx.speichern();zeichne()};
+    el.querySelector("#alp").onclick=()=>pruef(true)};
+  const pruef=(anim)=>{if(sperr||fertig())return fertig();const fs=soll.map((v,i)=>d.bild[i]!==v?i:-1).filter(i=>i>=0);
+    if(d.bild.every(v=>!v)){meldung(el,false,"Mal zuerst die Felder an, die der Roboter malt.");return false}
+    if(fs.length){ctx.fehler();fs.forEach(i=>el.querySelector(`.al-z[data-i="${i}"]`).classList.add(soll[i]?"fehlt":"zuviel"));
+      lpFx(el).nein(el.querySelector("#alp"),`${fs.length} ${fs.length===1?"Feld stimmt":"Felder stimmen"} nicht`);
+      agentSag("Rot = zu viel angemalt, gestrichelt = fehlt. Geh das Programm nochmal mit dem Finger durch!","oops");return false}
+    if(!anim){d.ok=true;ctx.speichern();zeichne();ctx.geschafft(punkte);return true}
+    /* Wow: Roboter fährt das Programm ab */
+    sperr=true;const F=el.querySelector("#alf"),N=el.querySelector(".al-netz"),ms=Math.max(110,Math.min(260,5200/weg.length));
+    N.querySelectorAll(".al-z").forEach(z=>z.classList.add("probe"));let s=1;F.classList.add("faehrt");
+    const schritt=()=>{if(aus)return;if(s>=weg.length){F.classList.remove("faehrt");lpSchrei(el,"PERFEKT!","Der Roboter malt genau dein Bild.","#19b48f");
+        setTimeout(()=>{if(aus)return;d.ok=true;ctx.speichern();sperr=false;zeichne();ctx.geschafft(punkte)},1100);return}
+      const [px,py,b]=weg[s];F.style.left=`calc(${px} * 100% / ${w})`;F.style.top=`calc(${py} * 100% / ${h})`;
+      if(b==="M"){const z=N.querySelector(`.al-z[data-i="${py*w+px}"]`);z.classList.add("gemalt");}
+      s++;setTimeout(schritt,ms)};setTimeout(schritt,250);return true};
+  zeichne();
+  ctx.fertig=()=>fertig();ctx.pruefer=()=>pruef(false);
+  ctx.loesung=()=>{d.bild=soll.slice();d.ok=true;ctx.speichern();zeichne()};
+}}}
+
+/* ===== 2. roboBefehle: Ungenaue Befehle finden und genau machen ===== */
+function roboBefehle({titel,punkte=15,merke,auftrag,kopf="Anleitung für den Roboter",zeilen:Z,art="Roboter"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const d=ctx.daten.lp||(ctx.daten.lp={});d.ok=d.ok||[];d.mix=d.mix||{};let offen=-1,sperr=false,aus=false;ctx.beimVerlassen(()=>{aus=true});
+  const vage=Z.map((z,i)=>Array.isArray(z)?i:-1).filter(i=>i>=0),fertig=()=>vage.every(i=>d.ok.includes(i));
+  vage.forEach(i=>{if(!d.mix[i]){d.mix[i]=lpMisch([1,2,3]);}});
+  const text=i=>Array.isArray(Z[i])?(d.ok.includes(i)?Z[i][1]:Z[i][0]):Z[i];
+  const zeichne=(stimmung="froh",sag="")=>{
+    el.innerHTML=laptop(`<div class="kb-feld al-rb"><div class="al-rb-l">${sag?`<div class="al-blase">${sag}</div>`:`<div class="al-blase">${fertig()?"Jetzt verstehe ich alles!":"Ich mache <b>genau</b>, was da steht. Was ist mir zu ungenau?"}</div>`}${alRobo(stimmung,offen>=0?80:120)}
+        ${offen>=0?`<div class="al-wahl"><small>Was ist genau genug?</small>${d.mix[offen].map(k=>`<button class="al-opt" data-k="${k}">${Z[offen][k]}</button>`).join("")}</div>`:`<div class="al-zaehler"><b>${d.ok.length}</b> von ${vage.length} ungenauen Befehlen repariert</div>`}</div>
+      <div class="al-zettel"><div class="al-zettel-k">${nnIc("zettel")}<b>${esc(kopf)}</b></div><ol>${Z.map((z,i)=>`<li class="${d.ok.includes(i)?"genau":""}${offen===i?" offen":""}" data-i="${i}"><i>${i+1}</i><span>${text(i)}</span>${d.ok.includes(i)?`<em>genau</em>`:""}</li>`).join("")}</ol></div></div>`,{leiste:"Roboter-Anleitung",fort:[d.ok.length,vage.length]});
+    if(fertig()){tfFertig(el,"Alles genau!");return}
+    const fx=lpFx(el);
+    el.querySelectorAll(".al-zettel li[data-i]").forEach(li=>li.onclick=()=>{if(sperr)return;const i=+li.dataset.i;if(d.ok.includes(i))return;
+      if(Array.isArray(Z[i])){offen=i;zeichne("denkt",`Hä? ${Z[i][4]||"Das ist mir zu ungenau!"}`)}
+      else{ctx.fehler();fx.nein(li,"Der ist schon genau");agentSag("Diesen Befehl versteht der Roboter. Such Wörter wie „etwas“, „irgendwie“, „ein bisschen“.","oops")}});
+    el.querySelectorAll(".al-opt").forEach(b=>b.onclick=e=>{e.stopPropagation();if(sperr)return;const k=+b.dataset.k,i=offen;
+      if(k===1){sperr=true;d.ok.push(i);offen=-1;ctx.speichern();b.classList.add("ok");
+        setTimeout(()=>{if(aus)return;sperr=false;zeichne("jubelt","Verstanden! Das kann ich machen.");if(fertig()){lpSchrei(el,"ALLES GENAU!","Der Roboter legt los!","#19b48f");ctx.geschafft(punkte)}},500)}
+      else{ctx.fehler();fx.nein(b,"Immer noch ungenau");agentSag("Genau heißt: mit Zahl oder ganz klarer Angabe.","oops")}})};
+  zeichne();
+  ctx.fertig=()=>fertig();ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Repariere alle ungenauen Befehle.");return false};
+  ctx.loesung=()=>{d.ok=vage.slice();offen=-1;ctx.speichern();zeichne("jubelt")};
+}}}
+
+/* ===== 3. flussPlan: Ablaufplan mit Ja/Nein-Fragen. fragen:[{f,ja,nein}] – ja/nein ist "weiter" oder ein Ende-Text.
+   faelle:[{wer,t,a:[true,false,…]}] – a = Antworten auf die Fragen, die der Fall durchläuft. ===== */
+function flussPlan({titel,punkte=15,merke,auftrag,name="Ablaufplan",fragen:Q,faelle:F_,art="Ablaufplan"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const faelle=weniger(F_,.67),d=ctx.daten.lp||(ctx.daten.lp={});d.c=d.c||0;d.s=d.s||0;let sperr=false,aus=false;ctx.beimVerlassen(()=>{aus=true});
+  const fertig=()=>d.c>=faelle.length;
+  const endeVon=(q,ja)=>{const z=ja?Q[q].ja:Q[q].nein;return z==="weiter"?null:z};
+  const zeichne=(endeAn=null)=>{const fall=faelle[Math.min(d.c,faelle.length-1)];
+    const zeile=(q,i)=>{const ja=Q[i].ja,nein=Q[i].nein,letzt=i===Q.length-1;
+      const seitL=ja!=="weiter"?"Ja":"Nein",seitT=ja!=="weiter"?ja:nein,untenL=letzt?(ja!=="weiter"?"Nein":"Ja"):(ja==="weiter"?"Ja":"Nein"),untenT=letzt?(ja!=="weiter"?nein:ja):null;
+      const jetzt=!fertig()&&endeAn==null&&i===d.s;
+      return`<div class="al-fz${jetzt?" jetzt":""}${i<d.s?" durch":""}"><div class="al-raute"><span>${q.f}</span></div>
+        <div class="al-seite"><span class="al-pfeil r"><em>${seitL}</em></span><div class="al-ende${endeAn===`${i}s`?" an":""}">${seitT}</div></div>
+        ${jetzt?`<div class="al-jn"><button class="btn al-ja" data-a="1">Ja</button><button class="btn al-nein" data-a="0">Nein</button></div>`:""}</div>
+        ${letzt?`<div class="al-fz-u"><span class="al-pfeil d"><em>${untenL}</em></span><div class="al-ende${endeAn===`${i}u`?" an":""}">${untenT}</div></div>`:`<div class="al-fz-u"><span class="al-pfeil d"><em>${untenL}</em></span></div>`}`};
+    el.innerHTML=laptop(`<div class="kb-feld al-fp"><div class="al-plan" style="--n:${Q.length}"><div class="al-start">Start</div>${Q.map(zeile).join("")}</div>
+      <div class="al-fall">${fertig()?"":`<small>Fall ${d.c+1} von ${faelle.length}</small>${nnKopf(fall.wer,"froh",64)}<b>${esc(fall.wer)}</b><p>${fall.t}</p><div class="al-fall-tipp">Geh den Plan von oben durch: Klick bei jeder Frage <b>Ja</b> oder <b>Nein</b>.</div>`}</div></div>`,{leiste:name,fort:[d.c,faelle.length]});
+    if(fertig()){tfFertig(el,"Ablaufplan gemeistert!");return}
+    const fx=lpFx(el);
+    el.querySelectorAll(".al-jn button").forEach(b=>b.onclick=()=>{if(sperr||endeAn!=null)return;const a=b.dataset.a==="1",soll=fall.a[d.s];
+      if(a!==soll){ctx.fehler();fx.nein(b,"Lies den Fall nochmal");agentSag(`Schau genau in den Fall: ${Q[d.s].f}`,"oops");return}
+      const e=endeVon(d.s,a);
+      if(e==null){d.s++;ctx.speichern();zeichne();return}
+      sperr=true;const letzt=d.s===Q.length-1,seite=letzt?(Q[d.s].ja!=="weiter"?a:!a):true;
+      zeichne(`${d.s}${seite?"s":"u"}`);const ende=el.querySelector(".al-ende.an");const m=fx.rel(ende);lpFunken(el,m.x,m.y,10);fx.pop(m.x,m.y-40,"Richtig!","#0f7a5f");
+      setTimeout(()=>{if(aus)return;d.c++;d.s=0;sperr=false;ctx.speichern();
+        if(fertig()){zeichne();lpSchrei(el,"PLAN-PROFI!","Alle Fälle gelöst","#19b48f");ctx.geschafft(punkte)}else zeichne()},1500)})};
+  zeichne();
+  ctx.fertig=()=>fertig();ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Geh alle Fälle durch den Plan.");return false};
+  ctx.loesung=()=>{d.c=faelle.length;ctx.speichern();zeichne()};
+}}}
+
+/* ===== 4. rechenMaschine: Rechen-Algorithmus Schritt für Schritt. schritte:[[Text,"*2"|"+4"|"-3"|"/2"|"-s"]] ===== */
+function rechenMaschine({titel,punkte=10,merke,auftrag,start,schritte:S,zauber=true,art="Algorithmus"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const op=(v,o,s)=>{const n=o.slice(1)==="s"?s:+o.slice(1);return o[0]==="+"?v+n:o[0]==="-"?v-n:o[0]==="*"?v*n:v/n};
+  const lauf=s=>{const r=[s];S.forEach(([t,o])=>r.push(op(r[r.length-1],o,s)));return r};
+  const R=lauf(start),d=ctx.daten.lp||(ctx.daten.lp={});d.n=d.n||0;let aus=false,los=null;ctx.beimVerlassen(()=>{aus=true;los&&los()});
+  const fertig=()=>!!d.ok,immer=zauber&&[3,8,11].every(z=>lauf(z).at(-1)===R.at(-1));
+  const zeichne=()=>{
+    el.innerHTML=laptop(`<div class="kb-feld al-rm2"><div class="al-band">
+        <div class="al-st start"><small>Start</small><b class="al-kugel">${start}</b></div>
+        ${S.map(([t],i)=>`<div class="al-st${i<d.n?" fertig":i===d.n&&!fertig()?" jetzt":""}"><span class="al-zahnrad">${AL_ZAHN}</span><small>${i+1}. ${t}</small><b class="al-kugel">${i<d.n?R[i+1]:"?"}</b></div>`).join("")}</div>
+      ${fertig()||d.n>=S.length?`<div class="al-zauber" id="alz"></div>`:`<div class="al-ein"><div class="al-frage">${S[d.n][0]}: <b>${R[d.n]}</b> → <span class="al-anz" id="ala">?</span></div>${bnPad()}</div>`}</div>`,{leiste:"Rechen-Maschine",fort:[d.n,S.length]});
+    if(fertig()){tfFertig(el,`Ergebnis: ${R.at(-1)}`);return}if(d.n>=S.length)return;
+    const fx=lpFx(el);
+    los=bnPadBinden(el,"#ala",(v,leer)=>{if(v===R[d.n+1]){d.n++;ctx.speichern();
+        if(d.n>=S.length){los();los=null;zeichne();el.querySelectorAll(".al-st").forEach(s=>s.classList.remove("jetzt"));ende()}
+        else{los();los=null;zeichne();const k=el.querySelectorAll(".al-st")[d.n].querySelector(".al-kugel");const m=fx.rel(k);lpFunken(el,m.x,m.y,6)}}
+      else{ctx.fehler();leer();fx.nein(el.querySelector(".al-frage"),"Nochmal rechnen");agentSag(`Rechne in Ruhe: ${R[d.n]} – ${S[d.n][0]}.`,"oops")}},4)};
+  const ende=()=>{const Z=el.querySelector(".kb-feld");
+    if(!immer){d.ok=true;ctx.speichern();lpSchrei(el,"RICHTIG!",`Ergebnis: ${R.at(-1)}`,"#19b48f");ctx.geschafft(punkte);setTimeout(()=>{if(!aus)zeichne()},1200);return}
+    /* Wow: Die Maschine probiert andere Startzahlen – es kommt immer dasselbe heraus */
+    const probe=[7,12,25].filter(z=>z!==start).slice(0,2);let k=0;
+    const p=()=>{if(aus)return;if(k>=probe.length){d.ok=true;ctx.speichern();lpSchrei(el,`IMMER ${R.at(-1)}!`,"Egal welche Startzahl – ein guter Algorithmus klappt immer.","#7a5af5");ctx.geschafft(punkte);setTimeout(()=>{if(!aus)zeichne()},1800);return}
+      const r=lauf(probe[k]);const st=el.querySelectorAll(".al-st");st.forEach(s=>s.classList.remove("fertig"));st[0].querySelector(".al-kugel").textContent=r[0];st.forEach((s,i)=>{if(i)s.querySelector(".al-kugel").textContent="?"});
+      lpSchrei(el,`Probe mit ${r[0]}`,"",["#f2643b","#2f6fd6"][k],true);
+      r.slice(1).forEach((v,i)=>setTimeout(()=>{if(aus)return;st[i+1].classList.add("fertig");st[i+1].querySelector(".al-kugel").textContent=v},700+i*380));
+      k++;setTimeout(p,1100+r.length*380+600)};
+    setTimeout(p,500)};
+  zeichne();
+  ctx.fertig=()=>fertig();ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Rechne alle Schritte der Maschine.");return false};
+  ctx.loesung=()=>{d.n=S.length;d.ok=true;ctx.speichern();los&&los();los=null;zeichne()};
+}}}
+const AL_ZAHN=`<svg viewBox="0 0 40 40"><path d="M17 2h6l1 5 4 2 4-3 4 4-3 4 2 4 5 1v6l-5 1-2 4 3 4-4 4-4-3-4 2-1 5h-6l-1-5-4-2-4 3-4-4 3-4-2-4-5-1v-6l5-1 2-4-3-4 4-4 4 3 4-2z" fill="#b9a6ff" stroke="#1f2340" stroke-width="2.4" stroke-linejoin="round"/><circle cx="20" cy="20" r="6" fill="#fff" stroke="#1f2340" stroke-width="2.4"/></svg>`;
+
+/* ===== 5. wennDannReaktion: Signal erscheint – nach der Regel blitzschnell reagieren ===== */
+const WD_SIG={
+  rot:`<svg viewBox="0 0 60 130"><rect x="6" y="4" width="48" height="122" rx="14" fill="#2b2f4a" stroke="#1f2340" stroke-width="4"/><circle cx="30" cy="30" r="15" fill="#ff4b3e"/><circle cx="30" cy="65" r="15" fill="#5a4a2a"/><circle cx="30" cy="100" r="15" fill="#20483a"/></svg>`,
+  gelb:`<svg viewBox="0 0 60 130"><rect x="6" y="4" width="48" height="122" rx="14" fill="#2b2f4a" stroke="#1f2340" stroke-width="4"/><circle cx="30" cy="30" r="15" fill="#5a2a2a"/><circle cx="30" cy="65" r="15" fill="#ffc21a"/><circle cx="30" cy="100" r="15" fill="#20483a"/></svg>`,
+  gruen:`<svg viewBox="0 0 60 130"><rect x="6" y="4" width="48" height="122" rx="14" fill="#2b2f4a" stroke="#1f2340" stroke-width="4"/><circle cx="30" cy="30" r="15" fill="#5a2a2a"/><circle cx="30" cy="65" r="15" fill="#5a4a2a"/><circle cx="30" cy="100" r="15" fill="#2fd27a"/></svg>`,
+  sonne:`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="22" fill="#ffd54a" stroke="#1f2340" stroke-width="4"/>${[0,45,90,135,180,225,270,315].map(a=>`<line x1="${50+32*Math.cos(a*Math.PI/180)}" y1="${50+32*Math.sin(a*Math.PI/180)}" x2="${50+44*Math.cos(a*Math.PI/180)}" y2="${50+44*Math.sin(a*Math.PI/180)}" stroke="#f2a20c" stroke-width="6" stroke-linecap="round"/>`).join("")}</svg>`,
+  regen:`<svg viewBox="0 0 100 100"><path d="M24 56a16 16 0 0 1 4-31 22 22 0 0 1 42 4 14 14 0 0 1 4 27z" fill="#cfd8ea" stroke="#1f2340" stroke-width="4"/>${[30,48,66].map(x=>`<path d="M${x} 68l-5 14" stroke="#2f6fd6" stroke-width="6" stroke-linecap="round"/>`).join("")}</svg>`,
+  schnee:`<svg viewBox="0 0 100 100"><path d="M24 56a16 16 0 0 1 4-31 22 22 0 0 1 42 4 14 14 0 0 1 4 27z" fill="#eef3fb" stroke="#1f2340" stroke-width="4"/>${[[30,74],[50,84],[70,74]].map(([x,y])=>`<g stroke="#6fc3ff" stroke-width="4" stroke-linecap="round"><line x1="${x-7}" y1="${y}" x2="${x+7}" y2="${y}"/><line x1="${x}" y1="${y-7}" x2="${x}" y2="${y+7}"/></g>`).join("")}</svg>`,
+  gewitter:`<svg viewBox="0 0 100 100"><path d="M24 56a16 16 0 0 1 4-31 22 22 0 0 1 42 4 14 14 0 0 1 4 27z" fill="#8a91ad" stroke="#1f2340" stroke-width="4"/><path d="M52 58l-12 18h12l-6 18 18-24H52l6-12z" fill="#ffd54a" stroke="#1f2340" stroke-width="3" stroke-linejoin="round"/></svg>`,
+  klingel:`<svg viewBox="0 0 100 100"><path d="M30 66V46a20 20 0 0 1 40 0v20l8 8H22z" fill="#ffd54a" stroke="#1f2340" stroke-width="4" stroke-linejoin="round"/><circle cx="50" cy="82" r="7" fill="#f2a20c" stroke="#1f2340" stroke-width="3"/><path d="M14 40q-4 12 2 24M86 40q4 12-2 24" fill="none" stroke="#f2643b" stroke-width="5" stroke-linecap="round"/></svg>`,
+  akku:`<svg viewBox="0 0 100 100"><rect x="18" y="32" width="58" height="36" rx="7" fill="#fff" stroke="#1f2340" stroke-width="4"/><rect x="78" y="42" width="7" height="16" rx="2" fill="#1f2340"/><rect x="24" y="38" width="10" height="24" rx="3" fill="#ff4b3e"/></svg>`,
+  stern:`<svg viewBox="0 0 100 100"><path d="M50 10l12 26 28 3-21 19 6 28-25-14-25 14 6-28-21-19 28-3z" fill="#ffd54a" stroke="#1f2340" stroke-width="4" stroke-linejoin="round"/></svg>`,
+};
+const WD_SIGNAME={rot:"Ampel rot",gelb:"Ampel gelb",gruen:"Ampel grün",sonne:"Sonne",regen:"Regen",schnee:"Schnee",gewitter:"Gewitter",klingel:"Es klingelt",akku:"Akku fast leer",stern:"Level geschafft"};
+function wennDannReaktion({titel,punkte=15,merke,auftrag,regeln:RG,runden:N0=12,zeit:Z0=2600,art="Wenn-dann"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const L=leicht(),N=L?Math.ceil(N0*.7):N0,Z=L?Z0*1.4:Z0,d=ctx.daten.lp||(ctx.daten.lp={});d.n=d.n||0;d.f=d.f||0;
+  const akt=[...new Set(RG.map(r=>r[1]))];let aus=false,tim=0,live=false,soll=null,t0=0,raf=0,letztSig=null,combo=0;
+  ctx.beimVerlassen(()=>{aus=true;clearTimeout(tim);cancelAnimationFrame(raf);document.removeEventListener("keydown",tast)});
+  const fertig=()=>d.n>=N;
+  el.innerHTML=laptop(`<div class="kb-feld al-wd"><div class="al-regeln"><b class="al-regeln-k">${nnIc("weiche")}Die Regeln</b>${RG.map(([s,a])=>`<div class="al-regel"><em>WENN</em><span class="al-mini">${WD_SIG[s]}</span><small>${WD_SIGNAME[s]}</small><em>DANN</em><b>${a}</b></div>`).join("")}</div>
+    <div class="al-buehne"><div class="al-zahl"><b id="wdn">${d.n}</b> / ${N}</div><div class="al-sig" id="wds"></div><div class="al-zeit"><i id="wdz"></i></div>
+      <div class="al-akt">${akt.map((a,i)=>`<button class="al-ab" data-a="${esc(a)}"><kbd>${i+1}</kbd>${a}</button>`).join("")}</div></div></div>`,{leiste:"Wenn-dann-Reaktion",fort:[d.n,N]});
+  const fx=lpFx(el),S=el.querySelector("#wds"),ZB=el.querySelector("#wdz"),knoepfe=[...el.querySelectorAll(".al-ab")];
+  if(fertig()){tfFertig(el,"Regeln im Griff!");ctx.fertig=()=>true;ctx.pruefer=()=>{ctx.geschafft(tfStreng(punkte,d.f));return true};ctx.loesung=()=>{};return}
+  const zeitJetzt=()=>Math.max(Z*.6,Z*Math.pow(.95,d.n));
+  const neu=()=>{if(aus)return;if(fertig()){live=false;S.innerHTML="";lpSchrei(el,"REGEL-PROFI!",`${N-Math.min(N,d.f)} von ${N} ohne Fehler`,"#19b48f");setTimeout(()=>{if(aus)return;tfFertig(el,"Regeln im Griff!");ctx.geschafft(tfStreng(punkte,d.f))},1300);return}
+    let r;do{r=RG[Math.floor(Math.random()*RG.length)]}while(RG.length>1&&r[0]===letztSig&&Math.random()<.7);letztSig=r[0];soll=r[1];
+    S.innerHTML=`<div class="al-sig-in">${WD_SIG[r[0]]}<small>${WD_SIGNAME[r[0]]}</small></div>`;live=true;t0=performance.now();const zt=zeitJetzt();
+    const lauf=()=>{if(aus||!live)return;const p=(performance.now()-t0)/zt;ZB.style.width=Math.max(0,100-p*100)+"%";ZB.classList.toggle("knapp",p>.66);
+      if(p>=1){live=false;d.f++;d.n++;combo=0;ctx.speichern();zahl();fx.nein(S,"Zu langsam!");agentSag("Schneller! Schau auf die Regel links.","oops");tim=setTimeout(neu,900);return}raf=requestAnimationFrame(lauf)};raf=requestAnimationFrame(lauf)};
+  const zahl=()=>{el.querySelector("#wdn").textContent=d.n;const dt=el.querySelector(".lp-dots");if(dt)dt.outerHTML=lpDots(d.n,N)};
+  const wahl=a=>{if(!live)return;live=false;cancelAnimationFrame(raf);const b=knoepfe.find(k=>k.dataset.a===a);
+    if(a===soll){d.n++;combo++;ctx.speichern();zahl();b.classList.remove("ok");void b.offsetWidth;b.classList.add("ok");const m=fx.rel(b);lpFunken(el,m.x,m.y-20,8);
+      if(combo===5||combo===10)lpSchrei(el,`${combo}er-SERIE!`,"","#f2a20c",true);else fx.pop(m.x,m.y-50,lpZuf(["Richtig!","Genau!","Zack!"]),"#0f7a5f")}
+    else{d.f++;d.n++;combo=0;ctx.speichern();zahl();fx.nein(b,`Regel: ${soll}`);agentSag("Lies die Regel: WENN … DANN …","oops")}
+    tim=setTimeout(neu,700)};
+  knoepfe.forEach(b=>b.onclick=()=>wahl(b.dataset.a));
+  const tast=e=>{const i=+e.key-1;if(i>=0&&i<akt.length){e.preventDefault();wahl(akt[i])}};document.addEventListener("keydown",tast);
+  lpLos(el,neu,()=>aus);
+  ctx.fertig=()=>fertig();ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStreng(punkte,d.f));return true}meldung(el,false,"Spiel alle Runden.");return false};
+  ctx.loesung=()=>{d.n=N;d.f=0;live=false;ctx.speichern();S.innerHTML="";tfFertig(el,"Regeln im Griff!")};
+}}}
+
 /* Station 1 · Maus & Tasten – Agenten-Spiele (00-spiele6.js). Seit 05.12.2026 DIE Station 1 (ersetzt die alte Fassung 01-maus.js).
    Alte Stände (id „maus“) bleiben gültig und werden nach der alten Fassung bewertet, siehe standAlias() in app.js. Vorschau: #v/s/maus27 */
 station({
@@ -12392,57 +12743,106 @@ station({
   ],
 });
 
-/* Station 11 · Algorithmen im Alltag – genaue Anleitungen, Sequenz, Wiederholung, Verzweigung */
+/* Station 11 · Algorithmen im Alltag – genaue Anleitungen, Sequenz, Wiederholung, Verzweigung
+   Seit 08.12.2026 als Laptop-Spiele (00-spieleC.js), 25 Teile, Profi-Teile ab Teil 21.
+   Ab dem ersten Unterricht mit der Station: Reihenfolge und Anzahl nicht mehr ändern, neue Teile hinten anhängen. */
 station({
   id:"algorithmus",nr:11,ico:"🧭",titel:"Algorithmen im Alltag",kapitel:"algo",
   kurz:"Genaue Anleitungen schreiben und ausführen – wie ein Computer",
   klp:"Algorithmen: Algorithmen im Alltag erkennen und beschreiben, Anweisungen präzise formulieren, Grundbausteine Sequenz, Wiederholung und Verzweigung",
+  pause:()=>drohnenJagd({titel:"Drohnen-Jagd",auftrag:"Pause! Klick die Drohnen weg – aber <b>nicht</b> die Vögel!"}),
   schritte:[
-    reihenfolge({titel:"Das Pausenbrot",punkte:10,text:"Ein Roboter soll dein Pausenbrot machen. Er kann nicht mitdenken! Bring die Befehle in die richtige Reihenfolge.",
-      schritte:["Brotdose öffnen","Eine Scheibe Brot herausnehmen","Messer nehmen","Butter auf das Brot streichen","Käse auf das Brot legen","Brot in die Dose legen","Dose schließen"],
+    schrittFolge({titel:"Das Pausenbrot",punkte:10,ziel:"Programm: Pausenbrot",auftrag:"Ein Roboter soll dein Pausenbrot machen. Er kann <b>nicht mitdenken</b>! Klick die Befehle der Reihe nach.",
+      schritte:[["Brotdose öffnen","dose"],["Eine Scheibe Brot herausnehmen","brot"],["Messer nehmen","messer"],["Butter auf das Brot streichen","messer"],["Käse auf das Brot legen","kaese"],["Brot in die Dose legen","brot"],["Dose schließen","dose"]],
       merke:"Ein <b>Algorithmus</b> ist eine genaue Anleitung, die Schritt für Schritt zum Ziel führt."}),
-    fehlerSuche({titel:"Der verwirrte Roboter",punkte:15,art:"📋 Anleitung für einen Roboter",
-      text:"Diese Anleitung ist für einen Roboter. Aber manche Befehle sind <b>ungenau</b> – der Roboter versteht sie nicht. Finde die 4 ungenauen Befehle!",
-      teile:[["1. Geh zur Tür."],["2. Mach sie irgendwie auf.",true,"„Irgendwie“ – wie denn? Klinke runterdrücken und ziehen!"],["3. Geh ein paar Schritte.",true,"Wie viele genau? 3? 10?"],["4. Dreh dich nach rechts."],["5. Nimm das Ding da.",true,"Welches Ding? Der Roboter muss es genau wissen."],["6. Warte ein bisschen.",true,"Wie lange? 5 Sekunden? 1 Stunde?"],["7. Komm zurück zum Tisch."]],
+    roboBefehle({titel:"Der verwirrte Roboter",punkte:15,auftrag:"Der Roboter versteht <b>ungenaue</b> Befehle nicht. Klick sie an und mach sie genau!",
+      zeilen:["Geh zur Tür.",
+        ["Mach sie irgendwie auf.","Drück die Klinke runter und zieh.","Mach sie schnell auf.","Mach sie ganz normal auf.","Irgendwie? Wie denn?"],
+        ["Geh ein paar Schritte.","Geh 3 Schritte nach vorne.","Geh ein Stück.","Geh weiter.","Wie viele sind „ein paar“?"],
+        "Dreh dich nach rechts.",
+        ["Nimm das Ding da.","Nimm den roten Ball.","Nimm das Teil.","Nimm irgendwas.","Welches Ding?"],
+        ["Warte ein bisschen.","Warte 5 Sekunden.","Warte kurz.","Warte eine Weile.","Wie lange ist „ein bisschen“?"],
+        "Komm zurück zum Tisch."],
       merke:"Computer verstehen kein „irgendwie“ oder „ein paar“. Jeder Befehl muss <b>ganz genau</b> sein."}),
-    reihenfolge({titel:"Ein Video suchen",punkte:10,text:"Auch am Computer folgst du Algorithmen. Bring die Schritte in die richtige Reihenfolge.",
-      schritte:["Browser öffnen","Die Video-Seite aufrufen","Ins Suchfeld klicken","Suchwort eintippen","Enter drücken","Ein Video aus der Liste anklicken"]}),
-    malRoboter({titel:"Du bist der Roboter",punkte:15,w:6,h:6,programm:"M D M D M D M R M R M"}),
-    malRoboter({titel:"Das Roboter-Gesicht",punkte:20,w:6,h:6,programm:"R D M R R R M R D D M D L M L M L M L M L U M",
-      text:"Ein längeres Programm! Start wieder <b>oben links</b>. Geh Befehl für Befehl vor – tippe mit dem Finger mit, damit du die Stelle nicht verlierst.",
-      merke:"Computer führen Programme <b>Befehl für Befehl</b> aus. Ein einziger falscher Befehl, und das Bild stimmt nicht mehr."}),
-    paare({titel:"Wenn … dann …",punkte:10,text:"Computer treffen Entscheidungen mit <b>Wenn … dann …</b>. Was passt zusammen?",
-      paare:[["Wenn die Ampel rot ist,","dann bleibe ich stehen."],["Wenn der Akku fast leer ist,","dann zeigt das Handy eine Warnung."],["Wenn das Passwort richtig ist,","dann öffnet sich das Konto."],["Wenn ich auf ▶️ tippe,","dann startet das Video."],["Wenn es regnet,","dann nehme ich einen Schirm mit."]],
+    roboMaler({titel:"Du bist der Roboter",punkte:15,w:6,h:6,programm:"M D M D M D M R M R M",auftrag:"Du bist der Roboter! Start <b>oben links</b>. Führe die Befehle aus und mal die Felder an.",
+      merke:"Ein <b>Programm</b> ist ein Algorithmus, den ein Computer ausführen kann."}),
+    memoryPaare({titel:"Roboter-Wörter",punkte:10,auftrag:"Finde die Paare: Wort und Bedeutung!",
+      paare:[["Algorithmus","Genaue Schritt-für-Schritt-Anleitung",NN_IC.block],["Befehl","Ein einzelner Schritt",NN_IC.pin],["Programm","Algorithmus für den Computer",NN_IC.browser],["Fehler","Ein Befehl stimmt nicht",NN_IC.stopp],["Roboter","Macht genau, was da steht",NN_IC.schluessel]],
+      merke:"Ein Fehler im Programm heißt <b>Bug</b> (Käfer). Ihn zu finden heißt <b>Debugging</b>."}),
+    schrittFolge({titel:"Ein Video suchen",punkte:10,ziel:"Programm: Video suchen",auftrag:"Auch am Computer folgst du Algorithmen. Klick die Schritte der Reihe nach.",
+      schritte:[["Browser öffnen","browser"],["Die Video-Seite aufrufen","play"],["Ins Suchfeld klicken","lupe"],["Suchwort eintippen","tastatur"],["Enter drücken","tastatur"],["Ein Video anklicken","play"]]}),
+    rechenMaschine({titel:"Der Zahlen-Zauber",punkte:10,start:5,auftrag:"Auch Rechnen ist ein Algorithmus. Die Maschine braucht dich: Rechne <b>jeden Schritt</b>!",
+      schritte:[["Verdopple","*2"],["Zähle 4 dazu","+4"],["Teile durch 2","/2"],["Zieh die Startzahl ab","-s"]],
+      merke:"Ein guter Algorithmus klappt <b>immer</b> – egal, mit welcher Zahl du anfängst."}),
+    roboMaler({titel:"Das Roboter-Gesicht",punkte:20,w:6,h:6,programm:"R D M R R R M R D D M D L M L M L M L M L U M",auftrag:"Ein längeres Programm! Start oben links. Hak erledigte Befehle ab, damit du die Stelle nicht verlierst.",
+      merke:"Computer führen Programme <b>Befehl für Befehl</b> aus. Ein falscher Befehl, und das Bild stimmt nicht mehr."}),
+    wennDannReaktion({titel:"Die Ampel-Regel",punkte:15,runden:12,zeit:2600,auftrag:"Wenn … dann …! Schau auf das Signal und reagiere <b>blitzschnell</b> nach der Regel.",
+      regeln:[["rot","Stehen bleiben"],["gelb","Warten"],["gruen","Losgehen"]],
       merke:"<b>Wenn … dann …</b> heißt in der Informatik <b>Verzweigung</b>: Je nach Situation macht das Programm etwas anderes."}),
-    sortieren({titel:"Die drei Bausteine",punkte:15,
-      text:"Jedes Programm besteht aus drei Bausteinen: <b>Sequenz</b> (der Reihe nach), <b>Wiederholung</b> (mehrmals dasselbe) und <b>Verzweigung</b> (wenn … dann …). Sortiere!",
-      toepfe:[["s","Sequenz","➡️"],["w","Wiederholung","🔁"],["v","Verzweigung","🔀"]],
-      karten:[["Erst Schuhe an, dann Jacke an, dann losgehen","","s"],["Mach 20 Hampelmänner","","w"],["Wenn es klingelt, ist die Pause vorbei","","v"],["Rühre den Teig 30-mal um","","w"],["Wenn der Teller leer ist, darfst du aufstehen","","v"],["Klingeln, warten, Tür aufmachen","","s"]],
-      merke:"<b>Sequenz</b> ➡️ · <b>Wiederholung</b> 🔁 · <b>Verzweigung</b> 🔀 – damit kannst du jedes Programm bauen."}),
-    malRoboter({titel:"Das Muster",punkte:15,w:6,h:6,programm:"M R R M R R M D D M L L M L L M D D M R R M R R M",
-      text:"Der Roboter malt ein Muster. Was fällt dir auf? Manche Befehle wiederholen sich!"}),
-    eingabe({titel:"Der Zahlen-Zauber",punkte:10,zahl:true,
-      text:"Auch Rechnen ist ein Algorithmus. Führe die Anleitung genau aus:",
-      html:`<ol class="anleitung"><li>Nimm die Zahl <b>5</b>.</li><li>Verdopple sie.</li><li>Zähle 4 dazu.</li><li>Teile durch 2.</li><li>Ziehe die Zahl vom Anfang (5) ab.</li></ol><p class="frage">Welche Zahl kommt heraus?</p>`,
-      antwort:"2",platz:"Ergebnis",
-      merke:"Probier es im Kopf mit einer anderen Zahl – es kommt <b>immer 2</b> heraus. Gute Algorithmen funktionieren immer."}),
-    reihenfolge({titel:"Zähne putzen für Roboter",punkte:10,text:"Zum Schluss: ein Algorithmus mit <b>Wiederholung</b> und <b>Verzweigung</b>. Bring ihn in die richtige Reihenfolge.",
-      schritte:["Zahnpasta auf die Zahnbürste","Wiederhole 3 Minuten lang: Zähne schrubben","Wenn noch Schaum im Mund ist: ausspülen","Zahnbürste abwaschen"]}),
-    /* ---- Ergänzt im Nov. 2026 (mehr Übung, damit die Station eine Stunde füllt; neue Teile immer hinten anhängen) ---- */
-    fehlerSuche({titel:"Das Pfannkuchen-Rezept",punkte:15,art:"📋 Rezept für einen Roboter",
-      text:"Ein Roboter soll Pfannkuchen backen. Finde die 4 <b>ungenauen</b> Befehle.",
-      teile:[["1. Nimm 2 Eier."],["2. Gib etwas Mehl dazu.",true,"Wie viel ist „etwas“? Zum Beispiel 200 Gramm."],["3. Rühre, bis es gut ist.",true,"Was heißt „gut“? Besser: 2 Minuten rühren."],["4. Gib 300 ml Milch dazu."],["5. Brate es eine Weile.",true,"Wie lange? Zum Beispiel 2 Minuten pro Seite."],["6. Mach noch was Leckeres drauf.",true,"Was genau? Zum Beispiel Apfelmus."]]}),
-    malRoboter({titel:"Der Rahmen",punkte:15,w:6,h:6,programm:"R M R M R M D M D M L M L M U M",
-      text:"Neues Programm, Start oben links. Geh Befehl für Befehl vor."}),
-    sortieren({titel:"Die drei Bausteine 2",punkte:15,text:"Sortiere wieder: <b>Sequenz</b>, <b>Wiederholung</b> oder <b>Verzweigung</b>?",
-      toepfe:[["s","Sequenz","➡️"],["w","Wiederholung","🔁"],["v","Verzweigung","🔀"]],
-      karten:[["Wenn es regnet, nimm einen Schirm","","v"],["Laufe 3 Runden um den Sportplatz","","w"],["Tür auf, reingehen, Tür zu","","s"],["Wenn das Level geschafft ist, kommt das nächste","","v"],["Klatsche 10-mal","","w"],["Erst Zähne putzen, dann ins Bett","","s"]]}),
-    eingabe({titel:"Der Zahlen-Zauber 2",punkte:10,zahl:true,
-      text:"Führe die Anleitung genau aus:",
-      html:`<ol class="anleitung"><li>Nimm die Zahl <b>7</b>.</li><li>Zähle 3 dazu.</li><li>Verdopple das Ergebnis.</li><li>Ziehe 6 ab.</li><li>Teile durch 2.</li><li>Ziehe die Zahl vom Anfang (7) ab.</li></ol><p class="frage">Welche Zahl kommt heraus?</p>`,
-      antwort:"0",platz:"Ergebnis"}),
-    reihenfolge({titel:"Ein Online-Spiel starten",punkte:10,text:"Auch Zocken folgt einem Algorithmus. Bring die Schritte in die richtige Reihenfolge.",
-      schritte:["Tablet einschalten","Die Spiele-App öffnen","Einloggen","Einen Spielmodus wählen","Auf „Spielen“ tippen","Warten, bis Gegner gefunden sind"]}),
+    memoryPaare({titel:"Wenn … dann …",punkte:10,auftrag:"Welches <b>Dann</b> gehört zu welchem <b>Wenn</b>?",
+      paare:[["Wenn die Ampel rot ist,","dann bleibe ich stehen."],["Wenn der Akku fast leer ist,","dann kommt eine Warnung."],["Wenn das Passwort richtig ist,","dann öffnet sich das Konto."],["Wenn ich auf Play tippe,","dann startet das Video."],["Wenn es regnet,","dann nehme ich einen Schirm."]]}),
+    flussPlan({titel:"Darf ich zocken?",punkte:15,name:"Ablaufplan: Zocken",auftrag:"Das ist ein <b>Ablaufplan</b>. Geh mit jedem Kind den Plan durch!",
+      fragen:[{f:"Hausaufgaben fertig?",ja:"weiter",nein:"Erst Hausaufgaben!"},{f:"Ist es vor 19 Uhr?",ja:"weiter",nein:"Zu spät – morgen!"},{f:"Zimmer aufgeräumt?",ja:"30 Minuten zocken!",nein:"Erst aufräumen!"}],
+      faelle:[{wer:"Ayla",t:"Hausaufgaben fertig. Es ist 16 Uhr. Das Zimmer ist ordentlich.",a:[true,true,true]},
+        {wer:"Can",t:"Er hat die Hausaufgaben noch nicht gemacht.",a:[false]},
+        {wer:"Mia",t:"Hausaufgaben fertig. Es ist schon 20 Uhr.",a:[true,false]}],
+      merke:"Ein <b>Ablaufplan</b> zeigt einen Algorithmus mit Verzweigungen: Bei jeder Frage geht es mit <b>Ja</b> oder <b>Nein</b> weiter."}),
+    fliessband({titel:"Die drei Bausteine",punkte:15,schild:"BAUSTEIN-FABRIK",leiste:"Baustein-Band",auftrag:"Jedes Programm hat drei Bausteine. Sortier die Karten in die richtige Kiste!",
+      toepfe:[["s","Sequenz",NN_IC.kette],["w","Wiederholung",NN_IC.kreis],["v","Verzweigung",NN_IC.weiche]],
+      karten:[["Erst Schuhe an, dann Jacke an","","s"],["Mach 20 Hampelmänner","","w"],["Wenn es klingelt, ist Pause","","v"],["Rühre 30-mal um","","w"],["Wenn der Teller leer ist, darfst du aufstehen","","v"],["Klingeln, warten, Tür aufmachen","","s"],["Laufe 3 Runden","","w"],["Wenn es regnet, nimm den Schirm","","v"],["Tür auf, rein, Tür zu","","s"]],
+      merke:"<b>Sequenz</b> = der Reihe nach · <b>Wiederholung</b> = mehrmals dasselbe · <b>Verzweigung</b> = wenn … dann …"}),
+    roboBefehle({titel:"Das Pfannkuchen-Rezept",punkte:15,kopf:"Rezept für den Back-Roboter",auftrag:"Der Back-Roboter braucht ein genaues Rezept. Finde die <b>ungenauen</b> Befehle!",
+      zeilen:["Nimm 2 Eier.",
+        ["Gib etwas Mehl dazu.","Gib 200 Gramm Mehl dazu.","Gib genug Mehl dazu.","Gib viel Mehl dazu.","Wie viel ist „etwas“?"],
+        ["Rühre, bis es gut ist.","Rühre 2 Minuten lang.","Rühre ordentlich.","Rühre eine Zeit lang.","Was heißt „gut“?"],
+        "Gib 300 ml Milch dazu.",
+        ["Brate es eine Weile.","Brate jede Seite 2 Minuten.","Brate es, bis es fertig ist.","Brate es kurz.","Wie lange ist „eine Weile“?"],
+        ["Mach was Leckeres drauf.","Streich 1 Löffel Apfelmus drauf.","Mach was Süßes drauf.","Mach Belag drauf.","Was genau?"]]}),
+    roboMaler({titel:"Das Muster",punkte:15,w:6,h:6,programm:"M R R M R R M D D M L L M L L M D D M R R M R R M",auftrag:"Der Roboter malt ein Muster. Was fällt dir auf? Manche Befehle <b>wiederholen</b> sich!"}),
+    wischWahl({titel:"Genau oder ungenau?",punkte:10,links:"ungenau",rechts:"genau",okJa:"Genau!",okNein:"Ungenau!",fehlJa:"Das ist genau genug.",fehlNein:"Das ist zu ungenau.",art:"Roboter",
+      auftrag:"Versteht der Roboter den Befehl? Wisch die Karte – oder drück einen Knopf.",
+      karten:[["Geh 4 Schritte nach links.",true,"Zahl und Richtung – perfekt."],["Mach das Licht irgendwann aus.",false,"Wann denn?"],["Stell den Wecker auf 7:00 Uhr.",true,"Ganz genau."],["Nimm ein paar Stifte.",false,"Wie viele?"],["Drück 2-mal auf den roten Knopf.",true,"Klare Angabe."],["Räum das Zeug weg.",false,"Welches Zeug? Wohin?"],["Füll das Glas halb mit Wasser.",true,"Halb ist eine klare Angabe."],["Mach es so wie immer.",false,"Ein Roboter weiß nicht, wie „immer“ ist."]],
+      merke:"Genaue Befehle haben <b>Zahlen</b>, <b>Richtungen</b> oder <b>klare Namen</b>."}),
+    rechenMaschine({titel:"Der Zahlen-Zauber 2",punkte:10,start:7,auftrag:"Neue Maschine, neue Schritte. Rechne jeden Schritt!",
+      schritte:[["Zähle 3 dazu","+3"],["Verdopple","*2"],["Zieh 6 ab","-6"],["Teile durch 2","/2"],["Zieh die Startzahl ab","-s"]]}),
+    flussPlan({titel:"Der Handy-Wecker",punkte:15,name:"Ablaufplan: Wecker",auftrag:"So entscheidet ein Handy, ob der Wecker klingelt. Geh jeden Fall durch!",
+      fragen:[{f:"Ist der Wecker an?",ja:"weiter",nein:"Kein Klingeln"},{f:"Ist es 7:00 Uhr?",ja:"weiter",nein:"Weiter warten"},{f:"Ist heute Schule?",ja:"Klingeln!",nein:"Ausschlafen"}],
+      faelle:[{wer:"Montag",t:"Der Wecker ist an. Es ist 7:00 Uhr. Heute ist Schule.",a:[true,true,true]},
+        {wer:"Samstag",t:"Der Wecker ist an. Es ist 7:00 Uhr. Heute ist keine Schule.",a:[true,true,false]},
+        {wer:"Dienstag",t:"Der Wecker ist an. Es ist erst 6:30 Uhr.",a:[true,false]},
+        {wer:"Ferien",t:"Der Wecker ist aus.",a:[false]}]}),
+    wennDannReaktion({titel:"Der Wetter-Roboter",punkte:15,runden:14,zeit:2600,auftrag:"Der Roboter packt deine Tasche. Wenn … dann …! Reagiere schnell.",
+      regeln:[["sonne","Kappe"],["regen","Schirm"],["schnee","Mütze"],["gewitter","Drinnen bleiben"]]}),
+    schrittFolge({titel:"Zähne putzen für Roboter",punkte:10,ziel:"Programm: Zähne putzen",auftrag:"Ein Algorithmus mit <b>Wiederholung</b> und <b>Verzweigung</b>. Klick die Schritte der Reihe nach.",
+      schritte:[["Zahnpasta auf die Zahnbürste","zahnbuerste"],["Wiederhole 3 Minuten: Zähne schrubben","kreis"],["Wenn noch Schaum im Mund ist: ausspülen","weiche"],["Zahnbürste abwaschen","tropfen"],["Zahnbürste in den Becher stellen","zahnbuerste"]]}),
+    roboMaler({titel:"Der Rahmen",punkte:15,w:6,h:6,programm:"R M R M R M D M D M L M L M U M",auftrag:"Neues Programm, Start oben links. Hak Befehl für Befehl ab."}),
+    blitzQuiz({titel:"Algorithmus-Quiz",punkte:10,auftrag:"Schnell gewusst?",
+      fragen:[{frage:"Was ist ein Algorithmus?",richtig:"Eine genaue Anleitung",falsch:["Ein Computerspiel","Ein Roboter"]},
+        {frage:"„Wenn es regnet, nimm den Schirm“ ist …",richtig:"eine Verzweigung",falsch:["eine Wiederholung","eine Sequenz"]},
+        {frage:"„Klatsche 10-mal“ ist …",richtig:"eine Wiederholung",falsch:["eine Verzweigung","ein Fehler"]},
+        {frage:"Welcher Befehl ist genau?",richtig:"Geh 5 Schritte",falsch:["Geh ein Stück","Geh irgendwohin"]},
+        {frage:"Ein Fehler im Programm heißt …",richtig:"Bug",falsch:["Bot","Byte"]}]}),
+    /* ---- Profi-Teile ---- */
+    roboMaler({titel:"Profi: Das Haus",punkte:20,w:7,h:7,programm:"R R R M D R M L L M D L M R M R M R M R M D M L L L L M D M R R M R R M D M L L M L L M D M R M R M R M R M",start:[0,0],auftrag:"Profi! Ein langes Programm auf einem größeren Feld. Start oben links."}),
+    flussPlan({titel:"Profi: Ins Kino?",punkte:20,name:"Ablaufplan: Kino",auftrag:"Profi! Ein Plan mit <b>vier</b> Fragen. Geh jeden Fall genau durch.",
+      fragen:[{f:"Ist der Film ab 6?",ja:"weiter",nein:"Anderer Film!"},{f:"Hast du 8 Euro?",ja:"weiter",nein:"Erst sparen!"},{f:"Erlauben es die Eltern?",ja:"weiter",nein:"Zu Hause bleiben"},{f:"Gibt es noch Plätze?",ja:"Viel Spaß im Kino!",nein:"Nächste Vorstellung"}],
+      faelle:[{wer:"Elif",t:"Film ab 6. Sie hat 10 Euro. Die Eltern sagen ja. Es gibt noch Plätze.",a:[true,true,true,true]},
+        {wer:"Jonas",t:"Film ab 6. Er hat 10 Euro. Die Eltern sagen ja. Alles ist ausverkauft.",a:[true,true,true,false]},
+        {wer:"Lina",t:"Film ab 6. Sie hat nur 5 Euro.",a:[true,false]},
+        {wer:"Emir",t:"Der Film ist erst ab 16.",a:[false]}]}),
+    rechenMaschine({titel:"Profi: Die Mega-Maschine",punkte:20,start:6,auftrag:"Profi! Sechs Schritte. Rechne ganz genau!",
+      schritte:[["Mal 3","*3"],["Zähle 12 dazu","+12"],["Teile durch 3","/3"],["Zieh die Startzahl ab","-s"],["Mal 10","*10"],["Zieh 15 ab","-15"]]}),
+    wennDannReaktion({titel:"Profi: Der Verkehrt-Tag",punkte:20,runden:16,zeit:2300,auftrag:"Profi! Heute ist <b>Verkehrt-Tag</b>: Die Regeln sind anders als sonst. Lies genau!",
+      regeln:[["gruen","Stehen bleiben"],["rot","Losgehen"],["gelb","Hüpfen"],["klingel","Hinsetzen"]],
+      merke:"Ein Computer folgt <b>immer</b> den Regeln im Programm – auch wenn sie komisch sind."}),
+    roboBefehle({titel:"Profi: Der Fahrrad-Roboter",punkte:20,kopf:"Anleitung: Fahrrad aufpumpen",auftrag:"Profi! Fünf Befehle sind ungenau. Findest du alle?",
+      zeilen:[["Hol das Ding zum Pumpen.","Hol die Luftpumpe aus dem Keller.","Hol das Pump-Teil.","Hol, was man braucht.","Welches Ding? Wo?"],
+        "Nimm die Kappe vom Ventil ab.",
+        ["Steck die Pumpe irgendwie drauf.","Steck die Pumpe fest auf das Ventil.","Steck die Pumpe drauf, so gut es geht.","Steck die Pumpe schnell drauf.","Irgendwie? Wie denn?"],
+        ["Pump ziemlich lange.","Pump 30-mal.","Pump eine ganze Weile.","Pump, bis du müde bist.","Wie lange ist „ziemlich lange“?"],
+        ["Prüf, ob es reicht.","Drück mit dem Daumen: Der Reifen muss hart sein.","Prüf es kurz.","Schau mal drauf.","Wie prüfe ich das?"],
+        "Schraub die Kappe wieder auf.",
+        ["Stell das Fahrrad irgendwohin.","Stell das Fahrrad in den Fahrradständer.","Stell es weg.","Stell es woanders hin.","Wohin denn?"]]}),
   ],
 });
 
@@ -12982,7 +13382,7 @@ station({id:"zahlen",nr:95,spiel:true,ico:"🔢",titel:"Zahlen-Detektiv",kurz:"F
    eine Sprechblase statt langer Hinweise, ein großes „GESCHAFFT!“ mit Konfetti nach jedem Teil.
    Bewusst NICHT übernommen: Countdown, Blitz-Timer, Bestzeiten (kein zusätzlicher Zeitdruck, kein Vergleich).
    Welche Stationen den Stil haben, steht in AGENT_STATIONEN. Alles hängt an der Klasse body.agent (src/agent.css). */
-const AGENT_STATIONEN=new Set(["chat","pixel","binaer","geheim","ordner","tippen","passwort","fake","aufwaermen","maus27","computer27"]);
+const AGENT_STATIONEN=new Set(["chat","pixel","binaer","geheim","algorithmus","ordner","tippen","passwort","fake","aufwaermen","maus27","computer27"]);
 const agentAn=st=>!!st&&AGENT_STATIONEN.has(st.id);
 const AO="#1b1f3b";
 /* Info5-Tiername → gezeichnete Agenten-Figur. Tiere ohne eigene Zeichnung bekommen Kopf mit Emoji, Hut und Mantel. */
