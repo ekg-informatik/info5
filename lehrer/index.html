@@ -2750,6 +2750,13 @@ body.agent.ag-spiel .steps{margin-bottom:10px}
 .tf-wach b{font:400 2.4rem/1 var(--serif,inherit);letter-spacing:.02em}
 .tf-wach span{font-weight:700;font-size:1.25rem;background:#f2643b;padding:12px 24px;border-radius:999px;border:3px solid #fff;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .tf-wach:focus-visible{outline:4px solid #ffe07a;outline-offset:-6px}
+/* Zwei Zeichen auf einer Taste (09.12.2026): oben das Umschalt-Zeichen (! " § …), unten die Ziffer */
+.tk-ob,.tk-un{display:block;font-style:normal;line-height:.95;text-align:center}
+.tk-ob{font-size:.82em;opacity:.75}
+.tk:has(.tk-ob){align-content:center;gap:0}
+.taste:has(.tk-ob){display:flex;flex-direction:column;justify-content:center;align-items:center}
+.tf-kombi{white-space:nowrap}
+.tf-kombi kbd{display:inline-block;min-width:1.6em;padding:1px 6px;margin:0 1px;border-radius:6px;background:#fff;border:1.5px solid #1f2340;box-shadow:0 2px 0 #1f2340;font:700 .95em var(--sans);text-align:center;color:#1f2340}
 /* ---------- Agenten-Stil, ruhige Fassung (02.12.2026 abends) – nur wenn body.agent gesetzt ist, siehe src/agent.js ----------
    Talib: Farben gut, aber zu unruhig und zu viel. Darum: helles Papier ohne Muster-Kleckse, feine Linien statt dicker Umrisse,
    EINE kräftige Farbe für die Handlung (Koralle), Gelb nur für „Merke“, Grün nur für richtig. Bewegung nur als Antwort auf eine Handlung. */
@@ -5624,7 +5631,7 @@ span.al-z{display:block}
    Lehrkraft (#lehrer): Stände sehen, Vornamen zuordnen (nur lokal), Klassen von Hand öffnen/schließen.
    Neue Stunde = neue Datei in src/stationen/ (siehe README).
    ===================================================================== */
-const VERSION="bc236981e2";
+const VERSION="e12daf522a";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=q=>document.querySelector(q);
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -7387,8 +7394,8 @@ const TAST_REIHEN=["1234567890ß","qwertzuiopü","asdfghjklöä","yxcvbnm,.-"];
 const FINGER={};["1qay","2wsx","3edc","4rfv5tgb","6zhn7ujm","8ik,","9ol.","0pöäüß-"].forEach((g,f)=>[...g].forEach(c=>FINGER[c]=f));
 const FINGER_NAME=["kleiner Finger links","Ringfinger links","Mittelfinger links","Zeigefinger links","Zeigefinger rechts","Mittelfinger rechts","Ringfinger rechts","kleiner Finger rechts"];
 function tastaturBild(naechst){
-  const k=(naechst||"").toLowerCase(),gross=naechst&&naechst!==k;
-  return`<div class="tastatur">${TAST_REIHEN.map((r,ri)=>`<div class="t-reihe" style="padding-left:${ri*14}px">${ri===3?`<span class="taste breit${gross?" naechst":""}">⇧</span>`:""}${[...r].map(c=>`<span class="taste f${FINGER[c]}${c===k?" naechst":""}${c==="f"||c==="j"?" huegel":""}">${c==="ß"?"ß":c.toUpperCase()}</span>`).join("")}</div>`).join("")}
+  const sh=typeof TF_SHIFT!=="undefined"&&TF_SHIFT[naechst],k=sh||(naechst||"").toLowerCase(),gross=naechst&&(!!sh||naechst!==k);
+  return`<div class="tastatur">${TAST_REIHEN.map((r,ri)=>`<div class="t-reihe" style="padding-left:${ri*14}px">${ri===3?`<span class="taste breit${gross?" naechst":""}">⇧</span>`:""}${[...r].map(c=>`<span class="taste f${FINGER[c]}${c===k?" naechst":""}${c==="f"||c==="j"?" huegel":""}">${typeof tfKappe==="function"?tfKappe(c):c==="ß"?"ß":c.toUpperCase()}</span>`).join("")}</div>`).join("")}
     <div class="t-reihe"><span class="taste leer${naechst===" "?" naechst":""}">Leertaste</span></div></div>`;
 }
 function tippen({titel,punkte=15,merke,text,zeilen,zeigeTastatur=true,rennen,art="Tippen"}){return{titel,punkte,merke,art,zeige(el,ctx){
@@ -7411,7 +7418,8 @@ function tippen({titel,punkte=15,merke,text,zeilen,zeigeTastatur=true,rennen,art
         const p=Math.max(Math.ceil(punkte/2),punkte-Math.floor(d.f/4));ctx.speichern();ctx.geschafft(p)}}zeichne()}
     else{d.f++;zeichne(true);
       const soll=z[d.p],caps=e.getModifierState&&e.getModifierState("CapsLock");
-      if(e.key.toLowerCase()===soll.toLowerCase()&&e.key!==soll){
+      if(typeof TF_SHIFT!=="undefined"&&TF_SHIFT[soll]&&e.key===TF_SHIFT[soll])meldung(el,false,`Hier kommt <b>${esc(soll)}</b>: Halte <b>Umschalt ⇧</b> gedrückt und drück dann <b>${esc(TF_SHIFT[soll].toUpperCase())}</b>. (Die Feststelltaste ⇪ hilft hier nicht.)`);
+      else if(e.key.toLowerCase()===soll.toLowerCase()&&e.key!==soll){
         if(soll===soll.toLowerCase())meldung(el,false,caps?`Du schreibst <b>GROSS</b>, hier soll aber <b>klein</b> stehen. Die <b>Feststelltaste ⇪</b> ist an: Drück sie einmal, dann ist sie aus.`
           :`Du schreibst <b>GROSS</b>, hier soll aber <b>klein</b> stehen. Lass die <b>Umschalt-Taste ⇧</b> los.`);
         else meldung(el,false,`Hier kommt ein <b>Großbuchstabe</b>: Halte <b>Umschalt ⇧</b> gedrückt und drück dann ${esc(soll.toLowerCase())}.`)}}
@@ -8827,7 +8835,11 @@ const leicht=()=>{try{return!!(meineStaende().profil?.leicht)||(VS&&!!lsGet("if5
 const weniger=(a,anteil=.6,min=2)=>leicht()?a.slice(0,Math.max(min,Math.ceil(a.length*anteil))):a;
 const TF_FARBE=["#ff9fb8","#ffbf7a","#ffe07a","#8fe0a8","#8fe0a8","#ffe07a","#ffbf7a","#ff9fb8","#c3a6ff"];
 const TF_NAME=[...FINGER_NAME,"Daumen"];
-const TF_SHIFT={"!":"1","?":"ß",":":".",";":",","\"":"2"};   // Zeichen, die man mit ⇧ + Taste bekommt
+/* Zeichen, die man mit ⇧ + Taste bekommt (deutsche Tastatur). Seit 09.12.2026 alle Ziffern-/Satzzeichen-Tasten; das Tastatur-Bild zeigt
+   sie klein oben auf der Taste (Talib: auf dem Bild stand nur „1“, Kinder erkannten das „!“ nicht). */
+const TF_SHIFT={"!":"1","\"":"2","§":"3","$":"4","%":"5","&":"6","/":"7","(":"8",")":"9","=":"0","?":"ß",";":",",":":".","_":"-"};
+const TF_OBEN=Object.fromEntries(Object.entries(TF_SHIFT).map(([a,b])=>[b,a]));
+const tfKappe=c=>TF_OBEN[c]?`<i class="tk-ob">${esc(TF_OBEN[c])}</i><i class="tk-un">${esc(c)}</i>`:c==="ß"?"ß":c.toUpperCase();
 const TF_SONDER={Backspace:"⌫",Enter:"↵"};
 const tfBasis=c=>TF_SONDER[c]?c:TF_SHIFT[c]||(c||"").toLowerCase();
 const tfGross=c=>!TF_SONDER[c]&&(!!TF_SHIFT[c]||(c!==c.toLowerCase()&&/\p{L}/u.test(c)));
@@ -8836,13 +8848,13 @@ const tfStrafe=(punkte,f)=>Math.max(Math.ceil(punkte/2),punkte-Math.floor(f/4));
 /* Tipp-Training strenger (seit 04.12.2026, Talib: zu viele Einsen und Zweien): jeder 2. Fehler kostet 1 Punkt (vorher jeder 4.),
    höchstens die Hälfte. Gilt nur für die Tipp-Spiele in dieser Datei; tfStrafe bleibt für die anderen Stationen. */
 const tfStreng=(punkte,f)=>Math.max(Math.ceil(punkte/2),punkte-Math.floor(f/2));
-const tfHilfe=c=>c==null?"&nbsp;":`<i class="nt-punkt" style="background:${TF_FARBE[tfFinger(c)]}"></i><b>${TF_NAME[tfFinger(c)]??""}</b>${tfGross(c)?" + <b>⇧</b> mit der anderen Hand":""}`;
+const tfHilfe=c=>c==null?"&nbsp;":`<i class="nt-punkt" style="background:${TF_FARBE[tfFinger(c)]}"></i><b>${TF_NAME[tfFinger(c)]??""}</b>${TF_SHIFT[c]?` · <span class="tf-kombi"><kbd>⇧</kbd> halten + <kbd>${esc(TF_SHIFT[c].toUpperCase())}</kbd> = <kbd>${esc(c)}</kbd></span>`:tfGross(c)?" + <b>⇧</b> mit der anderen Hand":""}`;
 const tfSpans=(t,p,ohneLeer)=>[...t].map((x,i)=>`<span class="${i<p?"ok":i===p?"jetzt":""}">${x===" "?(ohneLeer?"&nbsp;":"␣"):esc(x)}</span>`).join("");
 
 /* Bildschirm-Tastatur (klein). opt: naechst, sonder (Rücktaste/Enter zeigen), neutral (ohne Farben) */
 function tfTastatur({naechst="",sonder=false,neutral=false,cls=""}={}){
   const fa=f=>neutral?"#eef1f7":TF_FARBE[f];
-  const taste=c=>`<span class="tk${c==="f"||c==="j"?" huegel":""}" data-c="${esc(c)}" style="--f:${fa(FINGER[c])}">${c==="ß"?"ß":c.toUpperCase()}</span>`;
+  const taste=c=>`<span class="tk${c==="f"||c==="j"?" huegel":""}" data-c="${esc(c)}" style="--f:${fa(FINGER[c])}">${tfKappe(c)}</span>`;
   const so=k=>sonder?`<span class="tk so" data-c="${k}" style="--f:${fa(7)}">${TF_SONDER[k]}${k==="Enter"?" Enter":""}</span>`:"";
   const h=`<div class="tf-tast ${cls}">
     ${TAST_REIHEN.map((r,ri)=>`<div class="tk-r" style="margin-left:${ri*12}px">${ri===3?`<span class="tk sh" data-s="l" style="--f:${fa(0)}">⇧</span>`:""}${[...r].map(taste).join("")}${ri===0?so("Backspace"):ri===1?so("Enter"):""}${ri===3?`<span class="tk sh" data-s="r" style="--f:${fa(7)}">⇧</span>`:""}</div>`).join("")}
@@ -8899,7 +8911,8 @@ function tfWach(ruhe){let zu=false,an=false;
   tfWachAus=weg;
   return()=>{zu=true;weg();clearInterval(t);removeEventListener("blur",blur);removeEventListener("focus",fokus);document.removeEventListener("visibilitychange",sicht)}}
 /* Hinweis bei Groß/Klein-Verwechslung */
-function tfGrossHinweis(e,soll){if(!soll||e.key.toLowerCase()!==soll.toLowerCase()||e.key===soll)return"";
+function tfGrossHinweis(e,soll){if(soll&&TF_SHIFT[soll]&&e.key===TF_SHIFT[soll])return`${soll} geht so: ⇧ halten, dann ${TF_SHIFT[soll].toUpperCase()} drücken.`;
+  if(!soll||e.key.toLowerCase()!==soll.toLowerCase()||e.key===soll)return"";
   const caps=e.getModifierState&&e.getModifierState("CapsLock");
   if(soll===soll.toLowerCase())return caps?"⇪ Feststelltaste ist an – einmal drücken!":"Klein! Lass ⇧ los.";
   return"Groß! Halte ⇧ mit der anderen Hand."}
@@ -8910,7 +8923,7 @@ function tastenMalen({titel,punkte=10,merke,auftrag,art="Finger"}){return{titel,
   const R=[3,4,2,5,1,6,0,7,8],d=ctx.daten.lp||(ctx.daten.lp={});d.r=d.r||0;d.ok=d.ok||[];
   const tasten=f=>f===8?[" "]:[...TAST_REIHEN.slice(1).join("")].filter(c=>FINGER[c]===f);
   const zeichne=()=>{const fertig=d.r>=R.length,f=R[d.r],t=fertig?[]:tasten(f),n=t.filter(c=>d.ok.includes(c)).length;
-    const k=(c,ri)=>`<button class="tk${d.ok.includes(c)?" gemalt":""}${c==="f"||c==="j"?" huegel":""}" data-c="${esc(c)}" style="--f:${TF_FARBE[c===" "?8:FINGER[c]]}"${ri===0?" disabled":""}>${c===" "?"Leertaste":c==="ß"?"ß":c.toUpperCase()}</button>`;
+    const k=(c,ri)=>`<button class="tk${d.ok.includes(c)?" gemalt":""}${c==="f"||c==="j"?" huegel":""}" data-c="${esc(c)}" style="--f:${TF_FARBE[c===" "?8:FINGER[c]]}"${ri===0?" disabled":""}>${c===" "?"Leertaste":tfKappe(c)}</button>`;
     el.innerHTML=laptop(`<div class="kb-feld tm">
       ${fertig?"":`<div class="tm-karte" style="--f:${TF_FARBE[f]}"><svg class="tm-stift" viewBox="0 0 40 40"><path d="M8 32 L12 22 L28 6 L34 12 L18 28Z" fill="${TF_FARBE[f]}" stroke="#1f2340" stroke-width="2.5" stroke-linejoin="round"/><path d="M8 32 L12 22 L18 28Z" fill="#1f2340"/></svg>
         <span>Mal an:</span><b>${TF_NAME[f]}</b><small>${n} / ${t.length}</small></div>`}

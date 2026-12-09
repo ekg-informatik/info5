@@ -1741,3 +1741,10 @@ body.agent.ag-spiel .steps{margin-bottom:10px}
 .tf-wach b{font:400 2.4rem/1 var(--serif,inherit);letter-spacing:.02em}
 .tf-wach span{font-weight:700;font-size:1.25rem;background:#f2643b;padding:12px 24px;border-radius:999px;border:3px solid #fff;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .tf-wach:focus-visible{outline:4px solid #ffe07a;outline-offset:-6px}
+/* Zwei Zeichen auf einer Taste (09.12.2026): oben das Umschalt-Zeichen (! " § …), unten die Ziffer */
+.tk-ob,.tk-un{display:block;font-style:normal;line-height:.95;text-align:center}
+.tk-ob{font-size:.82em;opacity:.75}
+.tk:has(.tk-ob){align-content:center;gap:0}
+.taste:has(.tk-ob){display:flex;flex-direction:column;justify-content:center;align-items:center}
+.tf-kombi{white-space:nowrap}
+.tf-kombi kbd{display:inline-block;min-width:1.6em;padding:1px 6px;margin:0 1px;border-radius:6px;background:#fff;border:1.5px solid #1f2340;box-shadow:0 2px 0 #1f2340;font:700 .95em var(--sans);text-align:center;color:#1f2340}

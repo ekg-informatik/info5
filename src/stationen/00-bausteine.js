@@ -455,8 +455,8 @@ const TAST_REIHEN=["1234567890ß","qwertzuiopü","asdfghjklöä","yxcvbnm,.-"];
 const FINGER={};["1qay","2wsx","3edc","4rfv5tgb","6zhn7ujm","8ik,","9ol.","0pöäüß-"].forEach((g,f)=>[...g].forEach(c=>FINGER[c]=f));
 const FINGER_NAME=["kleiner Finger links","Ringfinger links","Mittelfinger links","Zeigefinger links","Zeigefinger rechts","Mittelfinger rechts","Ringfinger rechts","kleiner Finger rechts"];
 function tastaturBild(naechst){
-  const k=(naechst||"").toLowerCase(),gross=naechst&&naechst!==k;
-  return`<div class="tastatur">${TAST_REIHEN.map((r,ri)=>`<div class="t-reihe" style="padding-left:${ri*14}px">${ri===3?`<span class="taste breit${gross?" naechst":""}">⇧</span>`:""}${[...r].map(c=>`<span class="taste f${FINGER[c]}${c===k?" naechst":""}${c==="f"||c==="j"?" huegel":""}">${c==="ß"?"ß":c.toUpperCase()}</span>`).join("")}</div>`).join("")}
+  const sh=typeof TF_SHIFT!=="undefined"&&TF_SHIFT[naechst],k=sh||(naechst||"").toLowerCase(),gross=naechst&&(!!sh||naechst!==k);
+  return`<div class="tastatur">${TAST_REIHEN.map((r,ri)=>`<div class="t-reihe" style="padding-left:${ri*14}px">${ri===3?`<span class="taste breit${gross?" naechst":""}">⇧</span>`:""}${[...r].map(c=>`<span class="taste f${FINGER[c]}${c===k?" naechst":""}${c==="f"||c==="j"?" huegel":""}">${typeof tfKappe==="function"?tfKappe(c):c==="ß"?"ß":c.toUpperCase()}</span>`).join("")}</div>`).join("")}
     <div class="t-reihe"><span class="taste leer${naechst===" "?" naechst":""}">Leertaste</span></div></div>`;
 }
 function tippen({titel,punkte=15,merke,text,zeilen,zeigeTastatur=true,rennen,art="Tippen"}){return{titel,punkte,merke,art,zeige(el,ctx){
@@ -479,7 +479,8 @@ function tippen({titel,punkte=15,merke,text,zeilen,zeigeTastatur=true,rennen,art
         const p=Math.max(Math.ceil(punkte/2),punkte-Math.floor(d.f/4));ctx.speichern();ctx.geschafft(p)}}zeichne()}
     else{d.f++;zeichne(true);
       const soll=z[d.p],caps=e.getModifierState&&e.getModifierState("CapsLock");
-      if(e.key.toLowerCase()===soll.toLowerCase()&&e.key!==soll){
+      if(typeof TF_SHIFT!=="undefined"&&TF_SHIFT[soll]&&e.key===TF_SHIFT[soll])meldung(el,false,`Hier kommt <b>${esc(soll)}</b>: Halte <b>Umschalt ⇧</b> gedrückt und drück dann <b>${esc(TF_SHIFT[soll].toUpperCase())}</b>. (Die Feststelltaste ⇪ hilft hier nicht.)`);
+      else if(e.key.toLowerCase()===soll.toLowerCase()&&e.key!==soll){
         if(soll===soll.toLowerCase())meldung(el,false,caps?`Du schreibst <b>GROSS</b>, hier soll aber <b>klein</b> stehen. Die <b>Feststelltaste ⇪</b> ist an: Drück sie einmal, dann ist sie aus.`
           :`Du schreibst <b>GROSS</b>, hier soll aber <b>klein</b> stehen. Lass die <b>Umschalt-Taste ⇧</b> los.`);
         else meldung(el,false,`Hier kommt ein <b>Großbuchstabe</b>: Halte <b>Umschalt ⇧</b> gedrückt und drück dann ${esc(soll.toLowerCase())}.`)}}

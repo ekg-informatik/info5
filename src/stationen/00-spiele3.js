@@ -11,7 +11,11 @@ const leicht=()=>{try{return!!(meineStaende().profil?.leicht)||(VS&&!!lsGet("if5
 const weniger=(a,anteil=.6,min=2)=>leicht()?a.slice(0,Math.max(min,Math.ceil(a.length*anteil))):a;
 const TF_FARBE=["#ff9fb8","#ffbf7a","#ffe07a","#8fe0a8","#8fe0a8","#ffe07a","#ffbf7a","#ff9fb8","#c3a6ff"];
 const TF_NAME=[...FINGER_NAME,"Daumen"];
-const TF_SHIFT={"!":"1","?":"ß",":":".",";":",","\"":"2"};   // Zeichen, die man mit ⇧ + Taste bekommt
+/* Zeichen, die man mit ⇧ + Taste bekommt (deutsche Tastatur). Seit 09.12.2026 alle Ziffern-/Satzzeichen-Tasten; das Tastatur-Bild zeigt
+   sie klein oben auf der Taste (Talib: auf dem Bild stand nur „1“, Kinder erkannten das „!“ nicht). */
+const TF_SHIFT={"!":"1","\"":"2","§":"3","$":"4","%":"5","&":"6","/":"7","(":"8",")":"9","=":"0","?":"ß",";":",",":":".","_":"-"};
+const TF_OBEN=Object.fromEntries(Object.entries(TF_SHIFT).map(([a,b])=>[b,a]));
+const tfKappe=c=>TF_OBEN[c]?`<i class="tk-ob">${esc(TF_OBEN[c])}</i><i class="tk-un">${esc(c)}</i>`:c==="ß"?"ß":c.toUpperCase();
 const TF_SONDER={Backspace:"⌫",Enter:"↵"};
 const tfBasis=c=>TF_SONDER[c]?c:TF_SHIFT[c]||(c||"").toLowerCase();
 const tfGross=c=>!TF_SONDER[c]&&(!!TF_SHIFT[c]||(c!==c.toLowerCase()&&/\p{L}/u.test(c)));
@@ -20,13 +24,13 @@ const tfStrafe=(punkte,f)=>Math.max(Math.ceil(punkte/2),punkte-Math.floor(f/4));
 /* Tipp-Training strenger (seit 04.12.2026, Talib: zu viele Einsen und Zweien): jeder 2. Fehler kostet 1 Punkt (vorher jeder 4.),
    höchstens die Hälfte. Gilt nur für die Tipp-Spiele in dieser Datei; tfStrafe bleibt für die anderen Stationen. */
 const tfStreng=(punkte,f)=>Math.max(Math.ceil(punkte/2),punkte-Math.floor(f/2));
-const tfHilfe=c=>c==null?"&nbsp;":`<i class="nt-punkt" style="background:${TF_FARBE[tfFinger(c)]}"></i><b>${TF_NAME[tfFinger(c)]??""}</b>${tfGross(c)?" + <b>⇧</b> mit der anderen Hand":""}`;
+const tfHilfe=c=>c==null?"&nbsp;":`<i class="nt-punkt" style="background:${TF_FARBE[tfFinger(c)]}"></i><b>${TF_NAME[tfFinger(c)]??""}</b>${TF_SHIFT[c]?` · <span class="tf-kombi"><kbd>⇧</kbd> halten + <kbd>${esc(TF_SHIFT[c].toUpperCase())}</kbd> = <kbd>${esc(c)}</kbd></span>`:tfGross(c)?" + <b>⇧</b> mit der anderen Hand":""}`;
 const tfSpans=(t,p,ohneLeer)=>[...t].map((x,i)=>`<span class="${i<p?"ok":i===p?"jetzt":""}">${x===" "?(ohneLeer?"&nbsp;":"␣"):esc(x)}</span>`).join("");
 
 /* Bildschirm-Tastatur (klein). opt: naechst, sonder (Rücktaste/Enter zeigen), neutral (ohne Farben) */
 function tfTastatur({naechst="",sonder=false,neutral=false,cls=""}={}){
   const fa=f=>neutral?"#eef1f7":TF_FARBE[f];
-  const taste=c=>`<span class="tk${c==="f"||c==="j"?" huegel":""}" data-c="${esc(c)}" style="--f:${fa(FINGER[c])}">${c==="ß"?"ß":c.toUpperCase()}</span>`;
+  const taste=c=>`<span class="tk${c==="f"||c==="j"?" huegel":""}" data-c="${esc(c)}" style="--f:${fa(FINGER[c])}">${tfKappe(c)}</span>`;
   const so=k=>sonder?`<span class="tk so" data-c="${k}" style="--f:${fa(7)}">${TF_SONDER[k]}${k==="Enter"?" Enter":""}</span>`:"";
   const h=`<div class="tf-tast ${cls}">
     ${TAST_REIHEN.map((r,ri)=>`<div class="tk-r" style="margin-left:${ri*12}px">${ri===3?`<span class="tk sh" data-s="l" style="--f:${fa(0)}">⇧</span>`:""}${[...r].map(taste).join("")}${ri===0?so("Backspace"):ri===1?so("Enter"):""}${ri===3?`<span class="tk sh" data-s="r" style="--f:${fa(7)}">⇧</span>`:""}</div>`).join("")}
@@ -83,7 +87,8 @@ function tfWach(ruhe){let zu=false,an=false;
   tfWachAus=weg;
   return()=>{zu=true;weg();clearInterval(t);removeEventListener("blur",blur);removeEventListener("focus",fokus);document.removeEventListener("visibilitychange",sicht)}}
 /* Hinweis bei Groß/Klein-Verwechslung */
-function tfGrossHinweis(e,soll){if(!soll||e.key.toLowerCase()!==soll.toLowerCase()||e.key===soll)return"";
+function tfGrossHinweis(e,soll){if(soll&&TF_SHIFT[soll]&&e.key===TF_SHIFT[soll])return`${soll} geht so: ⇧ halten, dann ${TF_SHIFT[soll].toUpperCase()} drücken.`;
+  if(!soll||e.key.toLowerCase()!==soll.toLowerCase()||e.key===soll)return"";
   const caps=e.getModifierState&&e.getModifierState("CapsLock");
   if(soll===soll.toLowerCase())return caps?"⇪ Feststelltaste ist an – einmal drücken!":"Klein! Lass ⇧ los.";
   return"Groß! Halte ⇧ mit der anderen Hand."}
@@ -94,7 +99,7 @@ function tastenMalen({titel,punkte=10,merke,auftrag,art="Finger"}){return{titel,
   const R=[3,4,2,5,1,6,0,7,8],d=ctx.daten.lp||(ctx.daten.lp={});d.r=d.r||0;d.ok=d.ok||[];
   const tasten=f=>f===8?[" "]:[...TAST_REIHEN.slice(1).join("")].filter(c=>FINGER[c]===f);
   const zeichne=()=>{const fertig=d.r>=R.length,f=R[d.r],t=fertig?[]:tasten(f),n=t.filter(c=>d.ok.includes(c)).length;
-    const k=(c,ri)=>`<button class="tk${d.ok.includes(c)?" gemalt":""}${c==="f"||c==="j"?" huegel":""}" data-c="${esc(c)}" style="--f:${TF_FARBE[c===" "?8:FINGER[c]]}"${ri===0?" disabled":""}>${c===" "?"Leertaste":c==="ß"?"ß":c.toUpperCase()}</button>`;
+    const k=(c,ri)=>`<button class="tk${d.ok.includes(c)?" gemalt":""}${c==="f"||c==="j"?" huegel":""}" data-c="${esc(c)}" style="--f:${TF_FARBE[c===" "?8:FINGER[c]]}"${ri===0?" disabled":""}>${c===" "?"Leertaste":tfKappe(c)}</button>`;
     el.innerHTML=laptop(`<div class="kb-feld tm">
       ${fertig?"":`<div class="tm-karte" style="--f:${TF_FARBE[f]}"><svg class="tm-stift" viewBox="0 0 40 40"><path d="M8 32 L12 22 L28 6 L34 12 L18 28Z" fill="${TF_FARBE[f]}" stroke="#1f2340" stroke-width="2.5" stroke-linejoin="round"/><path d="M8 32 L12 22 L18 28Z" fill="#1f2340"/></svg>
         <span>Mal an:</span><b>${TF_NAME[f]}</b><small>${n} / ${t.length}</small></div>`}
