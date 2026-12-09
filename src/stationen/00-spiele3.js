@@ -39,11 +39,49 @@ function tfLeucht(el,zeichen){el.querySelectorAll(".tf-tast .tk.an").forEach(t=>
 const tfKurz=(t,cls,ms)=>{if(!t)return;t.classList.remove(cls);void t.offsetWidth;t.classList.add(cls);clearTimeout(t["_"+cls]);t["_"+cls]=setTimeout(()=>t.classList.remove(cls),ms)};
 const tfRot=(el,c)=>tfKurz(tfTaste(el,c),"rot",500);
 const tfDrueck=(el,c)=>tfKurz(tfTaste(el,c),"drueck",200);
-/* Tastendruck auf dem ganzen Dokument */
-function tfHoeren(ctx,fn,{sonder=false}={}){const h=e=>{if(e.ctrlKey||e.altKey||e.metaKey)return;
+/* Tastendruck auf dem ganzen Dokument.
+   Seit 09.12.2026 (Talib: Kinder drücken die Feststelltaste, weil sie glauben, sie müssten groß tippen; manchmal „hängt“ das Spiel und nur
+   Neuladen hilft): ⇪ wird so gewertet, als wäre sie aus (tasteOhneCaps), dazu ein Schild „Feststelltaste ist an“. Tab und Alt schicken den
+   Fokus nicht mehr in die Browser-Leiste. Kommen keine Tasten mehr an (Fokus woanders), erscheint groß „Hier klicken, dann geht's weiter“;
+   Zeit-Spiele halten so lange an (opt.ruhe(true/false)). */
+function tfHoeren(ctx,fn,{sonder=false,ruhe=null}={}){
+  const h=e=>{tfCaps(e);
+    if(e.key==="Tab"||e.key==="Alt"){e.preventDefault();return}
+    if(e.ctrlKey||e.altKey||e.metaKey)return;
     if(e.key.length!==1&&!(sonder&&TF_SONDER[e.key]))return;
-    if(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;e.preventDefault();fn(e)};
-  document.addEventListener("keydown",h);ctx.beimVerlassen(()=>document.removeEventListener("keydown",h))}
+    const a=document.activeElement;
+    if(a&&/INPUT|TEXTAREA/.test(a.tagName)){if(a.isConnected&&a.offsetParent!==null)return;a.blur()}   // unsichtbares Feld behält sonst alle Tasten
+    e.preventDefault();tfWachAus();fn(tfOhneCaps(e))};
+  const hoch=e=>{tfCaps(e);if(e.key==="Alt")e.preventDefault()};   // Alt loslassen öffnet sonst das Browser-Menü
+  document.addEventListener("keydown",h);document.addEventListener("keyup",hoch);
+  const w=tfWach(ruhe);
+  ctx.beimVerlassen(()=>{document.removeEventListener("keydown",h);document.removeEventListener("keyup",hoch);w()})}
+/* Taste so, als wäre ⇪ aus (Umschalt bleibt wirksam). Für alle Tipp-Spiele (auch tkHoeren, Satz-Tippen in 00-bausteine.js). */
+function tasteOhneCaps(e){const k=e.key;if(!k||k.length!==1)return k;let c=false;try{c=!!e.getModifierState?.("CapsLock")}catch(x){}if(!c)return k;
+  const g=k.toUpperCase(),l=k.toLowerCase();if(g===l||g.length!==1||l.length!==1)return k;return k===g?l:g}
+const tfOhneCaps=e=>({key:tasteOhneCaps(e),code:e.code,shiftKey:e.shiftKey,ctrlKey:e.ctrlKey,altKey:e.altKey,metaKey:e.metaKey,repeat:e.repeat,target:e.target,
+  getModifierState:m=>m==="CapsLock"?false:e.getModifierState?.(m),preventDefault:()=>e.preventDefault(),stopPropagation:()=>e.stopPropagation(),capsAn:(()=>{try{return!!e.getModifierState?.("CapsLock")}catch(x){return false}})()});
+/* Schild „Feststelltaste ist an“ oben im Laptop-Bildschirm */
+function tfCaps(e){let an=false;try{an=!!e.getModifierState?.("CapsLock")}catch(x){return}
+  if(e.key==="CapsLock"&&e.type==="keydown")return;   // beim Drücken meldet manches System noch den alten Zustand; keyup zählt
+  const s=document.querySelector("#oss")||document.querySelector("#body");if(!s)return;let b=s.querySelector(".tf-caps");
+  if(an&&!b){s.insertAdjacentHTML("beforeend",`<div class="tf-caps" role="status"><b>⇪</b><span>Feststelltaste ist an.<small>Macht nichts: Klein und groß zählt beides.</small></span></div>`)}
+  else if(!an&&b)b.remove()}
+/* Wach-Schild: Tasten kommen nicht an (Fenster hat den Fokus verloren) → groß „Hier klicken“, Spiel ruht. Gibt eine Aufräum-Funktion zurück. */
+let tfWachAus=()=>{};
+function tfWach(ruhe){let zu=false,an=false;
+  const zeig=()=>{if(zu||an)return;const s=document.querySelector("#oss")||document.querySelector("#body");if(!s)return;an=true;ruhe?.(true);
+    s.insertAdjacentHTML("beforeend",`<button class="tf-wach" type="button"><b>Pause</b><span>Klick hier, dann geht's weiter.</span></button>`);
+    s.querySelector(".tf-wach").addEventListener("pointerdown",e=>{e.preventDefault();window.focus();weg()})};
+  const weg=()=>{if(!an)return;an=false;document.querySelectorAll(".tf-wach").forEach(x=>x.remove());if(!zu)ruhe?.(false)};
+  const blur=()=>{setTimeout(()=>{if(!document.hasFocus())zeig()},120)};
+  const fokus=()=>weg();
+  const sicht=()=>{if(document.hidden)ruhe?.(true);else if(!an)ruhe?.(false)};
+  addEventListener("blur",blur);addEventListener("focus",fokus);document.addEventListener("visibilitychange",sicht);
+  /* Nachschauen, falls kein blur kam (nicht in der Lehrer-Vorschau im Rahmen) */
+  const t=window.top===window?setInterval(()=>{if(!document.hidden&&!document.hasFocus())zeig()},1500):0;
+  tfWachAus=weg;
+  return()=>{zu=true;weg();clearInterval(t);removeEventListener("blur",blur);removeEventListener("focus",fokus);document.removeEventListener("visibilitychange",sicht)}}
 /* Hinweis bei Groß/Klein-Verwechslung */
 function tfGrossHinweis(e,soll){if(!soll||e.key.toLowerCase()!==soll.toLowerCase()||e.key===soll)return"";
   const caps=e.getModifierState&&e.getModifierState("CapsLock");
@@ -83,14 +121,16 @@ const AR_SKIN={
     bild:f=>`<svg viewBox="0 0 60 76"><path d="M30 3 C38 18 54 34 54 50 A24 24 0 0 1 6 50 C6 34 22 18 30 3Z" fill="#8fd0ff" stroke="#1f2340" stroke-width="2.5"/><path d="M16 46 Q16 36 24 30" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".75"/></svg>`},
   fisch:{ico:"🐟",leiste:"Fische angeln",jubel:["Hab dich!","Gefangen!","Zack!"],nein:k=>"Kein Fisch fängt mit "+k+" an!",
     bild:f=>`<svg viewBox="0 0 150 64"><path d="M26 32 L4 12 Q2 32 4 52Z" fill="${f}" stroke="#1f2340" stroke-width="2.5" stroke-linejoin="round"/><path d="M60 10 Q76 -2 96 8" fill="${f}" stroke="#1f2340" stroke-width="2.5"/><ellipse cx="80" cy="34" rx="58" ry="26" fill="${f}" stroke="#1f2340" stroke-width="2.5"/><circle cx="122" cy="27" r="6" fill="#fff" stroke="#1f2340" stroke-width="2"/><circle cx="123.5" cy="27" r="2.6" fill="#1f2340"/><path d="M128 40 Q132 42 136 40" stroke="#1f2340" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`}};
+/* Groß/klein egal (09.12.2026): Ein kleiner Buchstabe zählt auch, wenn er groß getippt wurde (⇧ gehalten). Große Ziel-Buchstaben bleiben streng. */
+const arGleich=(k,s)=>k===s||(!!s&&s.length===1&&s===s.toLowerCase()&&k.toLowerCase()===s);
 function arcadeTippen({titel,punkte=15,merke,auftrag,art="Tippen",skin="ballon",dinge,ziel:ZIEL_=20}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
-  const ziel=leicht()?Math.ceil(ZIEL_*.6):ZIEL_;
+  const LEICHT=leicht(),ziel=LEICHT?Math.ceil(ZIEL_*.6):ZIEL_;let ruht=false;
   const S=AR_SKIN[skin],W=dinge.some(x=>x.length>1),d=ctx.daten.lp||(ctx.daten.lp={});d.n=d.n||0;d.f=d.f||0;
   el.innerHTML=laptop(`<div class="kb-feld ar ar-${skin}"><div class="ar-feld" id="arf">${skin==="regen"?'<div class="ar-wolken"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="ar-boden"></div>':skin==="fisch"?'<div class="ar-wasser"><i></i><i></i><i></i></div><div class="ar-pflanze"></div>':""}
     <div class="ar-zahl" id="arz">${S.ico} <b>${Math.min(d.n,ziel)}</b> / ${ziel}</div></div>${tfTastatur()}</div>`,{leiste:S.leiste});
   const F=el.querySelector("#arf"),fx=lpFx(el);let objs=[],lock=null,aus=false,raf=0,letzt=performance.now(),naechst=0,bahn=0;
   const BAHNEN=skin==="fisch"?3:4;
-  const w=()=>Math.min(1,d.n/ziel),dauer=()=>((W?13:7.5)-w()*(W?3.5:3))*(leicht()?1.4:1),abstand=()=>(W?2800:1500)-w()*(W?600:550),maxN=W?2:3;
+  const w=()=>Math.min(1,d.n/ziel),dauer=()=>((W?13:7.5)-w()*(W?3.5:3))*(LEICHT?1.4:1),abstand=()=>(W?2800:1500)-w()*(W?600:550),maxN=W?2:3;
   const leucht=()=>tfLeucht(el,lock?[lock.t[lock.i]]:objs.map(o=>o.t[0]));
   const setze=o=>{const B=F.clientWidth,H=F.clientHeight;let x,y;
     if(skin==="fisch"){x=-160+(B+160)*o.p;y=14+o.bahn*((H-80)/(BAHNEN-1))}
@@ -101,11 +141,13 @@ function arcadeTippen({titel,punkte=15,merke,auftrag,art="Tippen",skin="ballon",
     e.innerHTML=S.bild(TF_FARBE[tfFinger(t[0])])+`<b class="ar-t">${tfSpans(t,-1,true)}</b>`;
     bahn=(bahn+(BAHNEN===4?3:2))%BAHNEN;const o={t,e,p:0,bahn,i:0};F.append(e);objs.push(o);setze(o);leucht()};
   const weg=o=>{objs=objs.filter(x=>x!==o);if(lock===o)lock=null};
-  const schleife=t=>{if(aus)return;const dt=Math.min(60,t-letzt)/1000;letzt=t;
-    if(t>naechst&&objs.length<maxN){neu();naechst=t+abstand()}
+  /* Eine Ausnahme in einem Bild darf die Schleife nicht stoppen (sonst stehen die Ballons still, bis man neu lädt). Pause (ruht): nichts bewegt sich. */
+  const schleife=t=>{if(aus)return;raf=requestAnimationFrame(schleife);const dt=Math.max(0,Math.min(60,t-letzt))/1000;letzt=t;
+    if(ruht||!el.isConnected){naechst=Math.max(naechst,t+400);return}
+    try{if(t>naechst&&objs.length<maxN){neu();naechst=t+abstand()}
     for(const o of objs.slice()){o.p+=dt/dauer();setze(o);
-      if(o.p>=1){weg(o);d.f++;ctx.speichern();if(skin==="regen"){o.e.classList.add("platsch");const r=fx.rel(o.e);fx.pop(r.x,r.y+10,"Platsch!","#4a8fe6")}else o.e.classList.add("fort");setTimeout(()=>o.e.remove(),400);leucht()}}
-    raf=requestAnimationFrame(schleife)};
+      if(o.p>=1){weg(o);d.f++;ctx.speichern();if(skin==="regen"){o.e.classList.add("platsch");const r=fx.rel(o.e);fx.pop(r.x,r.y+10,"Platsch!","#4a8fe6")}else o.e.classList.add("fort");setTimeout(()=>o.e.remove(),400);leucht()}}}
+    catch(x){console.warn("arcadeTippen",x)}};
   const ende=()=>{aus=true;cancelAnimationFrame(raf);objs.forEach(o=>o.e.remove());objs=[];lock=null;tfLeucht(el,[]);tfFertig(el,{ballon:"Alle geplatzt! 🎈",regen:"Alles trocken! ☂️",fisch:"Eimer voll! 🪣"}[skin])};
   const treffer=o=>{weg(o);o.e.classList.add("weg");const r=fx.rel(o.e);fx.pop(r.x,r.y-14,lpZuf(S.jubel),"#f2643b");setTimeout(()=>o.e.remove(),420);
     d.n++;ctx.speichern();const z=el.querySelector("#arz b");z.textContent=Math.min(d.n,ziel);fx.hopp(z.parentNode);
@@ -113,11 +155,11 @@ function arcadeTippen({titel,punkte=15,merke,auftrag,art="Tippen",skin="ballon",
     if(d.n>=ziel){ende();ctx.geschafft(tfStreng(punkte,d.f))}else leucht()};
   const fehl=(e,soll)=>{d.f++;ctx.speichern();tfRot(el,e.key);fx.blitz();agentSag(tfGrossHinweis(e,soll)||(lock?"Gesucht: "+(soll===" "?"Leertaste":soll):S.nein(e.key===" "?"Leertaste":e.key.toUpperCase())),"oops")};
   tfHoeren(ctx,e=>{if(aus)return;const k=e.key;tfDrueck(el,k);
-    if(lock){const s=lock.t[lock.i];if(k===s){lock.e.querySelectorAll(".ar-t span")[lock.i].classList.add("ok");lock.i++;if(lock.i>=lock.t.length)treffer(lock);else leucht()}else fehl(e,s);return}
-    const c=objs.filter(o=>o.t[0]===k).sort((a,b)=>b.p-a.p)[0];
+    if(lock){const s=lock.t[lock.i];if(arGleich(k,s)){lock.e.querySelectorAll(".ar-t span")[lock.i].classList.add("ok");lock.i++;if(lock.i>=lock.t.length)treffer(lock);else leucht()}else fehl(e,s);return}
+    const c=objs.filter(o=>arGleich(k,o.t[0])).sort((a,b)=>b.p-a.p)[0];
     if(!c){fehl(e,objs[0]?.t[0]);return}
     if(c.t.length===1){treffer(c);return}
-    lock=c;c.i=1;c.e.classList.add("lock");c.e.querySelector(".ar-t span").classList.add("ok");leucht()});
+    lock=c;c.i=1;c.e.classList.add("lock");c.e.querySelector(".ar-t span").classList.add("ok");leucht()},{ruhe:r=>{ruht=r}});
   ctx.beimVerlassen(()=>{aus=true;cancelAnimationFrame(raf)});
   if(d.n>=ziel)ende();else{naechst=performance.now()+200;raf=requestAnimationFrame(schleife)}
   ctx.fertig=()=>!!(d.n>=ziel);ctx.pruefer=()=>{if(d.n>=ziel){ctx.geschafft(tfStreng(punkte,d.f));return true}meldung(el,false,"Tippe die Buchstaben, bis der Zähler voll ist.");return false};
@@ -140,15 +182,16 @@ function maulwurf({titel,punkte=15,merke,auftrag,buchstaben,ziel:ZIEL_=20,art="T
   const runter=(a,wie)=>{aktiv=aktiv.filter(x=>x!==a);clearTimeout(a.t);const l=loch(a.c);l.classList.remove("oben");if(wie)l.classList.add(wie);setTimeout(()=>l.classList.remove(wie||"x"),500)};
   const hoch=()=>{if(aus)return;const frei=B.filter(c=>c!==letzter&&!aktiv.some(a=>a.c===c));const c=lpZuf(frei.length?frei:B);letzter=c;
     const a={c};a.t=setTimeout(()=>{runter(a);const l=loch(c),r=fx.rel(l);fx.pop(r.x,r.y-36,"Hihi!","#9aa0b4")},zeit());aktiv.push(a);loch(c).classList.add("oben")};
-  const takt=()=>{if(aus)return;const max=d.n>=ziel*0.5?2:1;if(aktiv.length<max)hoch();tim=setTimeout(takt,aktiv.length<max?250:420)};
+  let ruht=false;
+  const takt=()=>{if(aus)return;if(ruht){tim=setTimeout(takt,400);return}const max=d.n>=ziel*0.5?2:1;if(aktiv.length<max)hoch();tim=setTimeout(takt,aktiv.length<max?250:420)};
   const ende=()=>{aus=true;clearTimeout(tim);aktiv.forEach(a=>clearTimeout(a.t));el.querySelectorAll(".mw-loch.oben").forEach(l=>l.classList.remove("oben"));aktiv=[];tfFertig(el,"Alle erwischt! 🔨")};
   ctx.beimVerlassen(()=>{aus=true;clearTimeout(tim);aktiv.forEach(a=>clearTimeout(a.t))});
-  tfHoeren(ctx,e=>{if(aus)return;const k=e.key,a=aktiv.find(x=>x.c===k);
+  tfHoeren(ctx,e=>{if(aus)return;const k=e.key.toLowerCase(),a=aktiv.find(x=>x.c===k);
     if(a){runter(a,"bonk");const r=fx.rel(loch(k));fx.pop(r.x,r.y-40,lpZuf(["Bonk!","Erwischt!","Zack!"]),"#f2643b");
       d.n++;ctx.speichern();const z=el.querySelector("#arz b");z.textContent=Math.min(d.n,ziel);fx.hopp(z.parentNode);
       if(d.n===Math.ceil(ziel/2))fx.banner("Jetzt zwei auf einmal!");
       if(d.n>=ziel){ende();ctx.geschafft(tfStreng(punkte,d.f))}}
-    else{d.f++;ctx.speichern();const l=loch(k.toLowerCase());if(l)fx.wackel(l);fx.blitz();agentSag(tfGrossHinweis(e,aktiv[0]?.c)||(l?"Da war keiner!":"Die Taste "+(k===" "?"Leertaste":k.toUpperCase())+" hat kein Loch."),"oops")}});
+    else{d.f++;ctx.speichern();const l=loch(k.toLowerCase());if(l)fx.wackel(l);fx.blitz();agentSag(tfGrossHinweis(e,aktiv[0]?.c)||(l?"Da war keiner!":"Die Taste "+(k===" "?"Leertaste":k.toUpperCase())+" hat kein Loch."),"oops")}},{ruhe:r=>{ruht=r}});
   if(d.n>=ziel)ende();else tim=setTimeout(takt,600);
   ctx.fertig=()=>!!(d.n>=ziel);ctx.pruefer=()=>{if(d.n>=ziel){ctx.geschafft(tfStreng(punkte,d.f));return true}meldung(el,false,"Drück die Taste, wo der Maulwurf rausguckt.");return false};
   ctx.loesung=()=>{d.n=ziel;ende()};

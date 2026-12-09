@@ -194,7 +194,7 @@ const TK_NAME={Enter:"↵ Enter"," ":"Leertaste",Backspace:"⌫ Rücktaste",Tab:
 const tkKappe=t=>`<kbd class="tk-kappe${t.length>2?" breit":""}">${esc(t)}</kbd>`;
 /* Tastendruck inkl. Sondertasten und Strg; verhindert Browser-Aktionen (Strg+S, Tab, Pfeile …) */
 function tkHoeren(ctx,fn){const h=e=>{if(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
-    if(["Shift","Control","Alt","AltGraph","Meta"].includes(e.key))return;if(e.key.length===1||TK_NAME[e.key]||e.ctrlKey||e.metaKey){e.preventDefault()}fn(e)};
+    if(["Shift","Control","Alt","AltGraph","Meta"].includes(e.key))return;if(e.key.length===1||TK_NAME[e.key]||e.ctrlKey||e.metaKey){e.preventDefault()}tfCaps(e);fn(tfOhneCaps(e))};   // ⇪ an zählt wie aus (09.12.2026)
   document.addEventListener("keydown",h);ctx.beimVerlassen(()=>document.removeEventListener("keydown",h))}
 const strgT=(e,k)=>(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()===k;
 
@@ -228,7 +228,7 @@ function tastenInvasion({titel,punkte=15,merke,auftrag,art="Tasten",wellen=null}
         const sp=u.el.querySelectorAll(".ti-code span");sp[bossI-1].className="ok";sp[bossI]?.classList.add("jetzt");z.innerHTML=`🛸 Code <b>${bossI}</b> / ${W0.boss.length}`;
         if(bossI>=W0.boss.length){lpFunken(el,m.x,m.y,20,"#ff4d4d");weiter()}}
       else{d.f++;ctx.speichern();fx.blitz();agentSag(`Gesucht: ${TK_NAME[soll]||soll.toUpperCase()}`,"oops")}return}
-    const u=us.filter(x=>x.k===e.key).sort((a,b)=>b.y-a.y)[0];
+    const u=us.filter(x=>arGleich(e.key,x.k)).sort((a,b)=>b.y-a.y)[0];
     if(u){laser(u);us=us.filter(x=>x!==u);const m=fx.rel(u.el);u.el.classList.add("platzt");setTimeout(()=>u.el.remove(),300);lpFunken(el,m.x,m.y,10);fx.pop(m.x,m.y-40,lpZuf(["Treffer!","ZAP!","Weg!"]),"#0f7a5f");
       treffer++;z.innerHTML=`🛸 <b>${treffer}</b> / ${W0.n}`;if(treffer>=W0.n)weiter()}
     else{d.f++;ctx.speichern();fx.blitz();agentSag(`Kein UFO hat ${TK_NAME[e.key]||e.key.toUpperCase()}!`,"oops")}});

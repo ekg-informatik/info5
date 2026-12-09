@@ -113,12 +113,12 @@ function tippTempo({titel,punkte=10,merke,text,satz,art="Tippen"}){return{titel,
     uhr();
     const b=el.querySelector("#tnoch");if(b)b.onclick=()=>{p=0;f=0;start=0;ende=0;neuRekord=false;zeichne()};
   };
-  const taste=e=>{
+  const taste=e=>{   /* ⇪ an zählt wie aus (tasteOhneCaps, 09.12.2026) */
     if(ende||e.ctrlKey||e.altKey||e.metaKey||e.key.length!==1)return;
     if(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
     e.preventDefault();
     if(!start){start=Date.now();timer=setInterval(uhr,250)}
-    if(e.key===satz[p]){p++;
+    if(tasteOhneCaps(e)===satz[p]){p++;
       if(p>=satz.length){ende=Date.now();clearInterval(timer);const t=ende-start;
         neuRekord=!!d.best&&t<d.best;if(!d.best||t<d.best)d.best=t;d.runden=(d.runden||0)+1;ctx.speichern();ctx.geschafft(punkte)}
       zeichne()}
@@ -470,12 +470,12 @@ function tippen({titel,punkte=15,merke,text,zeilen,zeigeTastatur=true,rennen,art
       <p class="muted small">Einfach lostippen – die Seite hört zu. Kein Klick nötig.</p>
       ${zeigeTastatur?tastaturBild(c):""}${MLD}`;
   };
-  const taste=e=>{
+  const taste=e=>{   /* ⇪ an zählt wie aus (tasteOhneCaps, 09.12.2026) */
     if(fertig()||e.ctrlKey||e.altKey||e.metaKey||e.key.length!==1)return;
     if(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
     e.preventDefault();if(!d.start)d.start=Date.now();
     const z=zeilen[d.z];
-    if(e.key===z[d.p]){d.p++;if(d.p>=z.length){d.z++;d.p=0;if(fertig()){d.zeit=Date.now()-d.start;
+    if(tasteOhneCaps(e)===z[d.p]){d.p++;if(d.p>=z.length){d.z++;d.p=0;if(fertig()){d.zeit=Date.now()-d.start;
         const p=Math.max(Math.ceil(punkte/2),punkte-Math.floor(d.f/4));ctx.speichern();ctx.geschafft(p)}}zeichne()}
     else{d.f++;zeichne(true);
       const soll=z[d.p],caps=e.getModifierState&&e.getModifierState("CapsLock");
