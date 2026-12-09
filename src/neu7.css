@@ -806,3 +806,20 @@ span.al-z{display:block}
 .dt-ck .dt-kopf{padding-bottom:4px}.dt-schilde i:not(.an){filter:grayscale(1)}
 .dt-ck .dt-zeilen.zwei{display:grid;grid-template-columns:1fr 1fr;align-content:start}.dt-ck .dt-handy:has(.zwei){width:min(470px,48vw)}
 .dt-ck .dt-zeilen.zwei .dt-z{min-height:44px}
+/* ===== Station 5 Profi: „Wenig Platz“ (pwPlatz, 00-spieleJ.js, 09.12.2026) ===== */
+.pdk-fenster{width:350px}.pdk-fenster .pw-in{height:38px;min-height:0;padding:4px 10px;font-size:1.05rem;letter-spacing:.04em}
+.pdk-alt{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;background:#fff4f2;border:2px dashed #ffb2a8;border-radius:10px;padding:5px 10px}
+.pdk-alt span{font:600 .72rem var(--sans);color:#a33a2d;text-transform:uppercase;letter-spacing:.05em}.pdk-alt b{font:600 1rem var(--mono,ui-monospace,monospace);color:#1f2340;text-decoration:line-through 2px #ff6b5e}
+.pdk-alt small{margin-left:auto;font:500 .75rem var(--sans);color:#a33a2d}
+.pdk .pw-lab b{color:#c2410c}
+.pdk .pw-kae{margin-top:8px}
+.pdk-uhr{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:8px 12px;box-shadow:0 6px 16px rgba(31,35,64,.1);transition:background .4s,box-shadow .4s}
+.pdk-uhr svg{flex:none}.pdk-uhr div{display:flex;flex-direction:column;min-width:0}
+.pdk-uhr small{font:500 .75rem var(--sans);color:#6b6880}.pdk-uhr b{font:1.05rem/1.15 "Lilita One",var(--sans);color:#c23b2e}
+.pdk-uhr .pdk-sand{transform-origin:24px 39px;animation:pdkSand 1.6s ease-in-out infinite}
+.pdk-uhr.sicher{background:#e6f8f1;box-shadow:0 0 0 3px #19b48f,0 6px 16px rgba(25,180,143,.25)}.pdk-uhr.sicher b{color:#0f7a5f}.pdk-uhr.sicher .pdk-sand{animation:none}
+.pdk-runde{align-self:flex-start;font:600 .8rem var(--sans);color:#fff;background:#1f2340;border-radius:20px;padding:4px 12px}
+.pdk-zu{animation:pdkZu .5s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes pdkZu{0%{transform:scale(1)}50%{transform:scale(1.35) translateY(-4px);box-shadow:0 0 0 3px #19b48f}100%{transform:scale(1);box-shadow:0 0 0 2px #19b48f}}
+@keyframes pdkSand{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.6)}}
+.pdk .pw-kae{gap:3px;flex-wrap:nowrap}.pdk .pw-kae i{width:17px;flex:none}

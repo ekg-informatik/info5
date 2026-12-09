@@ -83,5 +83,28 @@ async def main():
         await geh(16)
         for j in [0,1,2,5]: await pg.click(f'.hd-k[data-i="{j}"]');await pg.wait_for_timeout(300)
         await gel(16)
+        # Profi-Teile 23–26 (seit 09.12.2026)
+        await geh(22)
+        for w in [0,1,0,0,1,0,0,1]: await pg.keyboard.press('ArrowRight' if w else 'ArrowLeft');await pg.wait_for_timeout(800)
+        await gel(22)
+        await geh(23)
+        for pw,shot in [("katzekatzekatze",0),("Sonne7Sonne7",0),("fussball",1)]:
+            await pg.fill('#pdki',pw);await pg.wait_for_timeout(200)
+            if shot: await pg.screenshot(path='/tmp/x_platz_falsch.png')
+            if pw=="fussball":
+                assert await pg.evaluate("document.querySelector('#pdkok').disabled")
+                await pg.fill('#pdki','Fu7!ball#Xy');await pg.wait_for_timeout(200)
+                assert await pg.evaluate("document.querySelector('#pdki').value.length")==11
+            await pg.click('#pdkok');await pg.wait_for_timeout(2200)
+        await gel(23)
+        await geh(24)
+        for j in [0,1,3,4,6]: await pg.click(f'.hd-k[data-i="{j}"]');await pg.wait_for_timeout(300)
+        await gel(24)
+        await geh(25)
+        for s_,r in enumerate([0,1,0,1]):
+            await pg.click(f'.hc-a[data-i="{1-r}"]');await pg.wait_for_timeout(300)
+            await pg.click(f'.hc-a[data-i="{r}"]');await pg.wait_for_timeout(1900)
+            await pg.click('.hc-weiter',force=True);await pg.wait_for_timeout(300)
+        await gel(25)
         print(sorted(ok.items()),len(ok),errs);await b.close()
 asyncio.run(main())

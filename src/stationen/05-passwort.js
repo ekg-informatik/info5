@@ -1,5 +1,5 @@
 /* Station 5 · Passwort-Werkstatt – starke Passwörter bauen, Satz-Trick, Passwort-Regeln
-   Seit 03.12.2026 als Laptop-Spiele (00-spiele4.js), 22 Teile.
+   Seit 03.12.2026 als Laptop-Spiele (00-spiele4.js), 22 Teile. Seit 09.12.2026 Profi-Teile 23–26 hinten (00-spieleJ.js: pwPlatz).
    Ab dem ersten Unterricht mit der Station: Reihenfolge und Anzahl nicht mehr ändern, neue Teile hinten anhängen. */
 station({
   id:"passwort",nr:5,ico:"🔐",titel:"Passwort-Werkstatt",kapitel:"netz",
@@ -75,5 +75,28 @@ station({
       merke:"Passwort ändern: Einstellungen → Passwort ändern → altes eingeben → neues zweimal → Speichern."}),
     kontoLabor({titel:"Dein Meister-Passwort",punkte:15,app:["Schul-Konto","🏫","#19b48f"],tipp:"(Tipp: Satz-Trick!)",auftrag:"Erfinde mit dem Satz-Trick ein Meister-Passwort!",
       merke:"Geschafft. Du weißt jetzt mehr über Passwörter als viele Erwachsene. 🛡️"}),
+    /* ---- Profi-Teile (seit 09.12.2026, Talib: Station soll wie 1–4 länger und anspruchsvoller sein) ---- */
+    daumenCheck({titel:"Profi: Fallen-Check",punkte:15,auftrag:"Profi! Diese Passwörter <b>sehen</b> stark aus – oder schwach. Lass dich nicht reinlegen!",
+      karten:[["P@ssw0rt",false,"Hacker kennen den Trick: @ für a, 0 für o."],["pizzaregenschirmtrompetemond",true,"Sehr lang. Länge schlägt Tricks!"],["Sommer2026!",false,"Jahreszeit + Jahr + ! – das probieren Hacker zuerst."],["Kx7!",false,"Wild gemischt, aber viel zu kurz."],
+        ["Grüner?Kaktus_liest8Bücher",true,"Lang, gemischt, verrückt."],["asdfghjkl",false,"Nur Tasten nebeneinander."],["Hallo123!",false,"Ein bekanntes Wort mit 123 – steht in jeder Hacker-Liste."],["4Pinguine!tanzen_Salsa",true,"Lang und gemischt."]],
+      merke:"Tricks wie <b>@ statt a</b> oder <b>! am Ende</b> kennen Hacker. Was wirklich hilft: <b>Länge</b> und ein Satz, den niemand kennt."}),
+    pwPlatz({titel:"Profi: Wenig Platz",punkte:20,auftrag:"Profi! Mach das alte Passwort stark – aber du hast nur wenige Kästchen.",
+      runden:[["katze",15],["Sonne7",13],["fussball",11]],
+      merke:"Viel Platz: <b>lang</b> machen reicht. Wenig Platz: <b>alle vier Arten</b> mischen – GROSS, klein, Zahl und Zeichen."}),
+    hackerDetektiv({titel:"Profi: Hacker-Detektiv 3",punkte:15,auftrag:"Profi! Noahs Profil. Hacker drehen Wörter auch um oder hängen Zahlen an. Finde alle erratbaren!",
+      profil:{name:"Noah",bild:PDK_KIND,infos:[[PDK_IC.torte,"Geburtstag: 21.02.2014"],[PDK_IC.pfote,"Hamster: Krümel"],[PDK_IC.schild,"Spitzname: Nono"],[PDK_IC.trikot,"Trikot-Nummer: 7"],[PDK_IC.farbe,"Lieblingsfarbe: Grün"]]},
+      karten:[["Krümel2102",true,[1,0]],["nono_07",true,[2,3]],["4Pinguine!tanzen",false],["lemürk",true,[1]],["Grün7Noah",true,[4,3]],["Mond?Eis_8Rad",false],["Hamster!2014",true,[1,0]]],
+      merke:"Umdrehen, Zahl anhängen oder <b>@ statt a</b> hilft nicht. Hacker probieren genau das. Nimm nichts aus deinem Leben!"}),
+    handyChat({titel:"Profi: Gemeine Tricks",punkte:20,auftrag:"Profi! Diese Nachrichten sind gut getarnt. Was machst du?",fertigText:"Trick-Profi!",
+      szenen:[
+        {von:"Lukas",ico:"L",text:"Hey, ich hab dir aus Versehen einen Code geschickt. Schickst du ihn mir zurück?",antwort:"Okay …",
+          optionen:[["Nein. Den Code gebe ich nie weiter",true,"Richtig! Das ist der Zwei-Faktor-Code für DEIN Konto. Vielleicht ist Lukas' Konto gehackt."],["Klar, ist ja seiner",false,"Falle! Mit dem Code kommt der Hacker in dein Konto."]]},
+        {von:"Spiele-Shop",ico:"S",farbe:"#e8a21a",text:"Gratis 5000 Münzen! Melde dich hier an: spiele-shop.gratis-muenzen.net",antwort:"(Seite nicht geöffnet)",
+          optionen:[["Schnell anmelden, bevor es weg ist",false,"Falle! Die Seite klaut dein Passwort."],["Nicht anklicken – die Adresse ist falsch",true,"Genau! Die echte Seite heißt anders. Gratis-Münzen sind ein alter Trick."]]},
+        {von:"Schul-Konto",ico:"!",farbe:"#4a8fe6",text:"Neue Anmeldung bei deinem Konto von einem fremden Gerät. Warst du das?",antwort:"Passwort geändert. Gut gemacht!",
+          optionen:[["Nein → sofort Passwort ändern und Lehrkraft fragen",true,"Super! Jemand kennt vielleicht dein Passwort."],["Einfach wegklicken",false,"Dann bleibt der Fremde in deinem Konto."]]},
+        {von:"Mia",ico:"M",text:"Mein Passwort ist kaputt. Gib mir deins, dann spiel ich kurz mit deinem Konto.",antwort:"Okay, dann frag ich jemand anderen.",
+          optionen:[["Okay, aber nur heute",false,"Auch nur einmal ist zu viel. Danach kennt sie es."],["Nein. Aber ich helfe dir, deins neu zu machen",true,"Richtig und nett! Dein Passwort bleibt bei dir."]]}],
+      merke:"Gute Tricks sehen echt aus. Gib <b>nie</b> Passwort oder Code weiter, prüf die <b>Adresse</b> und frag lieber einmal zu viel."}),
   ],
 });
