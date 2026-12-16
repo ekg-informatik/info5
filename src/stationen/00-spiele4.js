@@ -17,7 +17,7 @@ function hackerRoboter({titel,punkte=10,merke,auftrag,art="Hacker"}){return{tite
   const zeichne=()=>{
     const links=d.ph===0?`<div class="hr-handy"><div class="hr-schloss">🔒</div><div class="hr-pin" id="hrp">${"<i></i>".repeat(4)}</div>
         <div class="hr-tasten">${[1,2,3,4,5,6,7,8,9,"",0,"⌫"].map(z=>z===""?"<span></span>":`<button data-z="${z}">${z}</button>`).join("")}</div></div>`
-      :d.ph===1?`${lpFenster("Anmelden","🔑",`${pwInput("hri","Denk dir ein Passwort aus …")}<div id="hrk">${pwKaestchen("",12)}</div><button class="btn hr-los" id="hrlos" disabled>🤖 Hacker los!</button>`,{cls:"auf hr-fenster",farbe:"#7a5af5"})}`
+      :d.ph===1?`${lpFenster("Anmelden","🔑",`${pwInput("hri","Passwort ausdenken")}<div id="hrk">${pwKaestchen("",12)}</div><button class="btn hr-los" id="hrlos" disabled>🤖 Hacker los!</button>`,{cls:"auf hr-fenster",farbe:"#7a5af5"})}`
       :`<div class="os-alles">Der Roboter gibt auf! 😵</div>`;
     el.innerHTML=laptop(`<div class="kb-feld hr">${links}
       <div class="hr-robo"><div class="hr-blase" id="hrb">${d.ph===0?"Tipp eine PIN. Ich knacke sie! 😎":d.ph===1?"Füll alle 12 Kästchen! 😏":"Zu lang für mich … 💤"}</div><div class="hr-figur" id="hrf">${d.ph===2?"😵":"🤖"}</div><div class="hr-zahl" id="hrz"></div></div></div>`,{leiste:"Hacker-Roboter",fort:[d.ph,2]});
@@ -118,7 +118,7 @@ function knackSortieren({titel,punkte=10,merke,auftrag,karten,art="Passwort"}){r
 function kontoLabor({titel,punkte=15,merke,auftrag,app=["PixelPlay","🎮","#7a5af5"],tipp="",art="Passwort"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
   const d=ctx.daten.lp||(ctx.daten.lp={});
   el.innerHTML=laptop(`<div class="kb-feld kl">${lpFenster("Neues Konto – "+app[0],app[1],`
-      <label class="pw-lab">Passwort${tipp?` <em>${tipp}</em>`:""}</label>${pwInput("kli","Denk dir ein Passwort aus …")}
+      <label class="pw-lab">Passwort${tipp?` <em>${tipp}</em>`:""}</label>${pwInput("kli","Passwort ausdenken")}
       <div id="klk">${pwKaestchen("",10)}</div><div class="kl-balken"><i id="klb"></i></div>
       <button class="btn" id="klok" disabled>Konto erstellen</button>`,{cls:"auf kl-fenster",farbe:app[2]})}
     <div class="kl-seite"><div class="kl-robo"><span class="kl-figur">🤖<i id="klr"></i></span><small id="klz">Hacker wartet …</small></div>

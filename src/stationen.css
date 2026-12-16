@@ -862,6 +862,7 @@ body.agent.ag-spiel .steps{margin-bottom:10px}
 .pw-lab{display:block;font:600 .76rem var(--sans);color:#6b6880;margin:6px 0 3px}.pw-lab em{font-style:normal;color:#7a5af5}
 .pw-in{width:100%;box-sizing:border-box;font:500 1.05rem var(--mono,ui-monospace,monospace);padding:8px 12px;border:2px solid #dbe0ea;border-radius:10px;background:#fff;color:#1f2340;outline:none}
 .pw-in:focus{border-color:#7a5af5;box-shadow:0 0 0 3px rgba(122,90,245,.18)}
+.pw-in::placeholder{font-family:var(--sans,system-ui,sans-serif);font-size:.92em;letter-spacing:0;color:#7d8499;opacity:1}
 .pw-fest{font:500 .95rem var(--mono,ui-monospace,monospace);padding:6px 12px;border-radius:10px;background:#f1f3f8;color:#6b6880}
 .lp-szene .btn:disabled{opacity:.5;cursor:default}
 /* Hacker-Roboter */
