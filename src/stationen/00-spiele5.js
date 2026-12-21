@@ -5,9 +5,9 @@
 /* ===== 1. Trick-Stempel: Nachricht lesen, den passenden Trick-Stempel draufdrücken ===== */
 const FK_TRICKS=[["⏰","Hetzen","#ffb347","„Schnell, schnell!“","Du sollst nicht nachdenken."],["😱","Angst machen","#ff6b5e","„Sonst passiert was!“","Wer Angst hat, macht Fehler."],["🎁","Geschenk versprechen","#19b48f","„Gratis für dich!“","Niemand verschenkt einfach so etwas."],
   ["🙈","Neugierig machen","#7a5af5","„Guck mal, was das ist …“","Du sollst klicken, ohne zu überlegen."],["🎭","Falscher Freund","#4a8fe6","„Ich bin's doch!“","Fremde tun so, als würdest du sie kennen."]];
-function trickStempel({titel,punkte=10,merke,auftrag,runden:RUNDEN_,intro=false,art="Fake"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
-  const runden=weniger(RUNDEN_);
-  const d=ctx.daten.lp||(ctx.daten.lp={});d.r=d.r||0;let warte=false;
+function trickStempel({titel,punkte=10,merke,auftrag,runden:RUNDEN_,intro=false,art="Fake",nochmal=false}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const basis=weniger(RUNDEN_);
+  const d=ctx.daten.lp||(ctx.daten.lp={});d.r=d.r||0;let warte=false;const runden=nochmal?nmListe(basis,d):basis;
   const fertig=()=>d.r>=runden.length;
   const knopf=([i,t,f,bsp],k)=>`<button class="ts6-s" data-k="${k}" style="--f:${f}"><span>${i}</span><b>${t}</b><small>${bsp}</small></button>`;
   const zeichne=()=>{
@@ -24,7 +24,7 @@ function trickStempel({titel,punkte=10,merke,auftrag,runden:RUNDEN_,intro=false,
       if(k===runden[d.r][3]){warte=true;const m=el.querySelector("#tsm"),[i,t,f,,warum]=FK_TRICKS[k];m.insertAdjacentHTML("beforeend",`<div class="ts6-druck" style="--f:${f}">${i} ${t}</div>`);
         const st=el.querySelector(".ts6-stempel");st.innerHTML=`<p class="hc-warum">💡 ${warum}</p><button class="btn hc-weiter">${d.r+1<runden.length?"Nächste Nachricht ›":"Fertig ›"}</button>`;
         st.querySelector(".hc-weiter").onclick=()=>{d.r++;ctx.speichern();warte=false;zeichne();if(fertig())ctx.geschafft(punkte)}}
-      else{ctx.fehler();fx.nein(b,"Anderer Trick!")}})};
+      else{ctx.fehler();fx.nein(b,"Anderer Trick!");if(nochmal)nmDazu(runden,basis,d,d.r,ctx,el)}})};
   zeichne();
   ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Drück auf jede Nachricht den passenden Stempel.");return false};
   ctx.loesung=()=>{d.gelesen=true;d.r=runden.length;zeichne()};
@@ -58,7 +58,7 @@ function fehlerJagd({titel,punkte=15,merke,auftrag,skin="mail",kopf={},teile,art
 }}}
 
 /* ===== 3. Echt oder Fake: Benachrichtigung wischen oder Knopf drücken (Wisch-Stapel aus 00-spiele4.js) ===== */
-const echtFake=({titel,punkte=10,merke,auftrag,karten,art="Fake"})=>wischSpiel({titel,punkte,merke,auftrag,art,karten,leiste:"Echt oder Fake",fertigText:"Alle geprüft! 🔍",kls:"ef-noti",stapelCls:"ef",
+const echtFake=({titel,punkte=10,merke,auftrag,karten,art="Fake",nochmal=false})=>wischSpiel({titel,punkte,merke,auftrag,art,karten,nochmal,leiste:"Echt oder Fake",fertigText:"Alle geprüft! 🔍",kls:"ef-noti",stapelCls:"ef",
   links:["🚩","Fake"],rechts:["✅","echt"],html:([ico,von,text])=>`<div class="ef-kopf"><span>${ico}</span><b>${esc(von)}</b><small>jetzt</small></div><p>${text}</p>`,
   istRechts:k=>k[3],grund:k=>k[4],okText:w=>w?"Echt ✓":"Fake erkannt! 🚩",fehlText:k=>k[3]?"Das ist echt – den Absender kennst du.":"Vorsicht, das ist Fake!"});
 
@@ -107,9 +107,9 @@ function popupAlarm({titel,punkte=15,merke,auftrag,ziel:ZIEL_=10,art="Fake"}){re
 }}}
 
 /* ===== 6. Fakten-Check: Schritt für Schritt – erst „Wer schreibt?“, dann „Berichten andere?“, dann urteilen ===== */
-function faktenCheck({titel,punkte=15,merke,auftrag,runden:RUNDEN_,art="Fake"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
-  const runden=weniger(RUNDEN_,.67);
-  const d=ctx.daten.lp||(ctx.daten.lp={});d.r=d.r||0;let warte=false;
+function faktenCheck({titel,punkte=15,merke,auftrag,runden:RUNDEN_,art="Fake",nochmal=false}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const basis=weniger(RUNDEN_,.67);
+  const d=ctx.daten.lp||(ctx.daten.lp={});d.r=d.r||0;let warte=false;const runden=nochmal?nmListe(basis,d):basis;
   const fertig=()=>d.r>=runden.length;
   const zeichne=()=>{const r=runden[d.r]||{};
     el.innerHTML=laptop(`<div class="kb-feld fc">${fertig()?"":`<div class="fc-karte" id="fck"><small>Meldung im Internet</small><div class="fc-bild">${r.bild}</div><b>${r.titel}</b></div>
@@ -127,7 +127,7 @@ function faktenCheck({titel,punkte=15,merke,auftrag,runden:RUNDEN_,art="Fake"}){
       if((w===1)===r.echt){warte=true;el.querySelector("#fck").insertAdjacentHTML("beforeend",`<div class="fc-stempel ${r.echt?"echt":"fake"}">${r.echt?"✅ STIMMT":"🚩 FAKE"}</div>`);
         el.querySelector("#fcs3 .fc-box").innerHTML=`<button class="btn hc-weiter">${d.r+1<runden.length?"Nächste Meldung ›":"Fertig ›"}</button>`;
         el.querySelector(".hc-weiter").onclick=()=>{d.r++;ctx.speichern();warte=false;zeichne();if(fertig())ctx.geschafft(punkte)}}
-      else{ctx.fehler();fx.nein(b,"Schau, was die Werkzeuge sagen!")}})};
+      else{ctx.fehler();fx.nein(b,"Schau, was die Werkzeuge sagen!");if(nochmal)nmDazu(runden,basis,d,d.r,ctx,el)}})};
   zeichne();
   ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Prüf jede Meldung Schritt für Schritt.");return false};
   ctx.loesung=()=>{d.r=runden.length;zeichne()};

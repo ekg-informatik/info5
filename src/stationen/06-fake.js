@@ -5,7 +5,7 @@
 /* URL-Runde: falsche Stelle als Text angeben, die Position wird ausgerechnet */
 const u=(url,teil,grund,logo)=>{if(!teil)return[url,null,null,grund,logo];const i=url.indexOf(teil);return[url,i,i+teil.length,grund,logo]};
 station({
-  id:"fake",nr:6,ico:"🎣",titel:"Echt oder Fake?",kapitel:"netz",
+  id:"fake",nr:6,archiv:true,ico:"🎣",titel:"Echt oder Fake?",kapitel:"netz",
   kurz:"Betrüger-Tricks erkennen: falsche Mails, Gewinne und Meldungen",
   pause:()=>drohnenJagd({titel:"Drohnen-Jagd",auftrag:"Klick die Drohnen weg – aber <b>nicht</b> die Vögel!"}),   // Pause-Spiel alle 7 Teile, ohne Note
   klp:"Informatik, Mensch und Gesellschaft: Gefahren im Netz erkennen (Phishing, Betrug), Informationen und Quellen kritisch bewerten (Medienkompetenzrahmen NRW 2.3, 4.4)",

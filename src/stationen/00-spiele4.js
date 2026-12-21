@@ -46,7 +46,7 @@ function hackerRoboter({titel,punkte=10,merke,auftrag,art="Hacker"}){return{tite
 /* ===== 2. Wisch-Stapel (für Daumen-Check und Echt-oder-Fake): Karte ziehen ODER Knopf klicken ODER Pfeiltasten.
    Die nächste Karte liegt schon darunter und rückt weich nach vorne. ===== */
 function wischSpiel(o){const {titel,punkte=10,merke,auftrag,art}=o;return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
-  const karten=weniger(o.karten),d=ctx.daten.lp||(ctx.daten.lp={});d.i=d.i||0;let warte=false;
+  const basis=weniger(o.karten),d=ctx.daten.lp||(ctx.daten.lp={});d.i=d.i||0;let warte=false;const karten=o.nochmal?nmListe(basis,d):basis;   // nochmal: falsche Karte kommt hinten wieder (seit 21.12.2026)
   const fertig=()=>d.i>=karten.length;
   const karte=(i,cls)=>i<karten.length?`<div class="dc-karte ${o.kls||""} ${cls}" data-i="${i}">${o.html(karten[i])}<div class="dc-grund"></div></div>`:"";
   el.innerHTML=laptop(`<div class="kb-feld dc"><div class="dc-reihe">
@@ -66,9 +66,10 @@ function wischSpiel(o){const {titel,punkte=10,merke,auftrag,art}=o;return{titel,
       setTimeout(()=>{c.remove();if(d.i+1<karten.length)stapel.insertAdjacentHTML("afterbegin",karte(d.i+1,"hinten neu"));
         warte=false;binde();if(fertig()){tfFertig(el,o.fertigText);ctx.geschafft(punkte)}},480)}
     else{ctx.fehler();c.style.transition="transform .35s cubic-bezier(.2,1.4,.5,1)";c.style.transform="";setTimeout(()=>fx.wackel(c),300);
-      kn[w].classList.add("nein");setTimeout(()=>kn[w].classList.remove("nein"),500);agentSag(o.fehlText(k),"oops")}};
+      kn[w].classList.add("nein");setTimeout(()=>kn[w].classList.remove("nein"),500);agentSag(o.fehlText(k),"oops");
+      if(o.nochmal&&nmDazu(karten,basis,d,d.i,ctx,el)&&!stapel.querySelector(".dc-karte.hinten"))stapel.insertAdjacentHTML("afterbegin",karte(d.i+1,"hinten neu"))}};
   const binde=()=>{const c=vorn();if(!c)return;let x0=null,dx=0;
-    c.onpointerdown=e=>{if(warte)return;x0=e.clientX;dx=0;c.setPointerCapture(e.pointerId);c.style.transition="none";c.classList.add("zieht")};
+    c.onpointerdown=e=>{if(warte)return;x0=e.clientX;dx=0;try{c.setPointerCapture(e.pointerId)}catch(_){}c.style.transition="none";c.classList.add("zieht")};
     c.onpointermove=e=>{if(x0==null)return;dx=e.clientX-x0;c.style.transform=`translateX(${dx}px) rotate(${dx/16}deg)`;kn[0].classList.toggle("hell",dx<-50);kn[1].classList.toggle("hell",dx>50)};
     c.onpointerup=c.onpointercancel=()=>{if(x0==null)return;x0=null;c.classList.remove("zieht");kn.forEach(b=>b.classList.remove("hell"));
       if(Math.abs(dx)>80)wahl(dx>0?1:0);else{c.style.transition="transform .35s cubic-bezier(.2,1.4,.5,1)";c.style.transform=""}}};
@@ -203,9 +204,9 @@ function hackerDetektiv({titel,punkte=10,merke,auftrag,profil,karten,art="Passwo
 }}}
 
 /* ===== 8. Handy-Chat: Nachricht kommt, Antwort-Blase antippen ===== */
-function handyChat({titel,punkte=15,merke,auftrag,szenen:SZENEN_,art="Chat",fertigText="Passwort-Profi! 🛡️"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
-  const szenen=weniger(SZENEN_,.67);
-  const d=ctx.daten.lp||(ctx.daten.lp={});d.s=d.s||0;let warte=false;
+function handyChat({titel,punkte=15,merke,auftrag,szenen:SZENEN_,art="Chat",fertigText="Passwort-Profi! 🛡️",nochmal=false}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+  const basis=weniger(SZENEN_,.67);
+  const d=ctx.daten.lp||(ctx.daten.lp={});d.s=d.s||0;let warte=false;const szenen=nochmal?nmListe(basis,d):basis;
   const fertig=()=>d.s>=szenen.length;
   const zeichne=()=>{const s=szenen[d.s]||{};
     el.innerHTML=laptop(`<div class="kb-feld hc">${fertig()?"":lpFenster(s.von,`<span class="ch-av">${s.ico}</span>`,`<div class="ch-verlauf" id="hcv"><p class="ch-b du neu">${s.text}</p></div>`,{cls:"auf hc-fenster",farbe:s.farbe||"#19b48f"})}
@@ -218,7 +219,7 @@ function handyChat({titel,punkte=15,merke,auftrag,szenen:SZENEN_,art="Chat",fert
         setTimeout(()=>{v.querySelector(".tippt")?.remove();v.insertAdjacentHTML("beforeend",`<p class="ch-b du neu">${s.antwort||"👍"}</p>`);agentSag("Richtig! 👍","gut");
           const w=el.querySelector(".hc-wahl");w.innerHTML=`<p class="hc-warum">💡 ${reakt}</p><button class="btn hc-weiter">${d.s+1<szenen.length?"Nächste Nachricht ›":"Fertig ›"}</button>`;w.classList.remove("weg");
           w.querySelector(".hc-weiter").onclick=()=>{d.s++;ctx.speichern();warte=false;zeichne();if(fertig())ctx.geschafft(punkte)}},1500)}
-      else{ctx.fehler();b.classList.add("falsch");fx.wackel(b);agentSag(reakt,"oops")}})};
+      else{ctx.fehler();b.classList.add("falsch");fx.wackel(b);agentSag(reakt,"oops");if(nochmal)nmDazu(szenen,basis,d,d.s,ctx,el)}})};
   zeichne();
   ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(punkte);return true}meldung(el,false,"Beantworte zuerst alle Nachrichten.");return false};
   ctx.loesung=()=>{d.s=szenen.length;zeichne()};
