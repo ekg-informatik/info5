@@ -146,8 +146,9 @@ function endungMemory({titel,punkte=10,merke,auftrag,paare,art="Memory"}){return
 }}}
 
 /* ===== 3. Eindringling: Ordner-Fenster, eine Datei gehört nicht hinein → rauswerfen ===== */
-function eindringling({titel,punkte=10,merke,auftrag,runden,art="Finden"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+function eindringling({titel,punkte=10,merke,auftrag,runden:R_,art="Finden"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
   const d=ctx.daten.lp||(ctx.daten.lp={});   // eigener Bereich, alte Stände dieses Teils stören nicht
+  const runden=nmListe(R_,d);   // seit 21.12.2026: falsch geratene Runde kommt hinten noch einmal (Durchklick-Testbot)
   d.ei=d.ei||0;
   const zeichne=()=>{
     const fertig=d.ei>=runden.length,R=runden[d.ei]||{};
@@ -160,7 +161,7 @@ function eindringling({titel,punkte=10,merke,auftrag,runden,art="Finden"}){retur
     el.querySelectorAll(".lp-icon").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;
       if(i===0){b.dataset.aus=1;fx.jubel(b,"Raus!");b.animate([{transform:"none",opacity:1},{transform:"translate(260px,-160px) rotate(220deg) scale(.4)",opacity:0}],{duration:600,easing:"cubic-bezier(.4,0,.9,.6)",fill:"forwards"});
         d.ei++;d.eo=null;ctx.speichern();setTimeout(()=>{zeichne();if(d.ei>=runden.length)ctx.geschafft(punkte)},800)}
-      else{ctx.fehler();fx.nein(b,"Passt doch!");fx.sag(false,`<b>${esc(R.dateien[i])}</b> gehört in diesen Ordner. Welche Endung passt <b>nicht</b>?`)}});
+      else{ctx.fehler();fx.nein(b,"Passt doch!");fx.sag(false,`<b>${esc(R.dateien[i])}</b> gehört in diesen Ordner. Welche Endung passt <b>nicht</b>?`);nmDazu(runden,R_,d,d.ei,ctx,el)}});
   };
   zeichne();
   ctx.fertig=()=>!!(d.ei>=runden.length);ctx.pruefer=()=>{if(d.ei>=runden.length){ctx.geschafft(punkte);return true}meldung(el,false,"Klick die Datei an, die nicht in den Ordner gehört.");return false};
@@ -285,8 +286,9 @@ function suchBlitz({titel,punkte=15,merke,auftrag,dateien,fragen,art="Suchen"}){
 }}}
 
 /* ===== 8. Sortier-Detektiv: Explorer-Liste, Spaltenkopf anklicken sortiert (mit Animation), dann die Datei oben antippen ===== */
-function sortDetektiv({titel,punkte=15,merke,auftrag,dateien,fragen,art="Sortieren"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+function sortDetektiv({titel,punkte=15,merke,auftrag,dateien,fragen:F_,art="Sortieren"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
   const d=ctx.daten.lp||(ctx.daten.lp={});   // eigener Bereich, alte Stände dieses Teils stören nicht
+  const fragen=nmListe(F_,d);   // seit 21.12.2026: geratene Frage kommt hinten noch einmal
   d.sd=d.sd||0;let sort=null,ab=true,fehlR=0;const maxG=Math.max(...dateien.map(x=>x[4]));
   const zeichne=()=>{
     const fertig=d.sd>=fragen.length,F=fragen[d.sd]||{};
@@ -305,7 +307,7 @@ function sortDetektiv({titel,punkte=15,merke,auftrag,dateien,fragen,art="Sortier
       if(sort===k)ab=!ab;else{sort=k;ab=true}zeichne();
       el.querySelectorAll(".sd-z").forEach(z=>{const v=vorher.get(z.dataset.n),n=z.getBoundingClientRect().top;if(v!=null&&v!==n)z.animate([{transform:`translateY(${v-n}px)`},{transform:"none"}],{duration:450,easing:"cubic-bezier(.3,1.2,.5,1)"})})});
     el.querySelectorAll(".sd-z").forEach(z=>z.onclick=()=>{if(z.dataset.n===F.antwort){fx.jubel(z,"Erwischt!");d.sd++;fehlR=0;ctx.speichern();setTimeout(()=>{sort=null;zeichne();if(d.sd>=fragen.length)ctx.geschafft(punkte)},700)}
-      else{ctx.fehler();fehlR++;fx.nein(z);fx.sag(false,fehlR>=2?`Tipp oben auf <b>${{n:"Name",d:"Geändert am",g:"Größe"}[F.spalte]}</b>. Dann steht die Antwort ganz oben.`:"Nicht raten: Sortier zuerst die Liste.")}});
+      else{ctx.fehler();fehlR++;fx.nein(z);if(fehlR===2)nmDazu(fragen,F_,d,d.sd,ctx,el);fx.sag(false,fehlR>=2?`Tipp oben auf <b>${{n:"Name",d:"Geändert am",g:"Größe"}[F.spalte]}</b>. Dann steht die Antwort ganz oben.`:"Nicht raten: Sortier zuerst die Liste.")}});
   };
   zeichne();
   ctx.fertig=()=>!!(d.sd>=fragen.length);ctx.pruefer=()=>{if(d.sd>=fragen.length){ctx.geschafft(punkte);return true}meldung(el,false,"Sortier die Liste und tippe auf die gesuchte Datei.");return false};

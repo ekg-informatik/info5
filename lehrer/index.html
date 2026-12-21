@@ -5767,7 +5767,7 @@ span.al-z{display:block}
    Lehrkraft (#lehrer): Stände sehen, Vornamen zuordnen (nur lokal), Klassen von Hand öffnen/schließen.
    Neue Stunde = neue Datei in src/stationen/ (siehe README).
    ===================================================================== */
-const VERSION="5c05a16fac";
+const VERSION="128e8b723c";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=q=>document.querySelector(q);
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -8592,8 +8592,9 @@ function endungMemory({titel,punkte=10,merke,auftrag,paare,art="Memory"}){return
 }}}
 
 /* ===== 3. Eindringling: Ordner-Fenster, eine Datei gehört nicht hinein → rauswerfen ===== */
-function eindringling({titel,punkte=10,merke,auftrag,runden,art="Finden"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+function eindringling({titel,punkte=10,merke,auftrag,runden:R_,art="Finden"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
   const d=ctx.daten.lp||(ctx.daten.lp={});   // eigener Bereich, alte Stände dieses Teils stören nicht
+  const runden=nmListe(R_,d);   // seit 21.12.2026: falsch geratene Runde kommt hinten noch einmal (Durchklick-Testbot)
   d.ei=d.ei||0;
   const zeichne=()=>{
     const fertig=d.ei>=runden.length,R=runden[d.ei]||{};
@@ -8606,7 +8607,7 @@ function eindringling({titel,punkte=10,merke,auftrag,runden,art="Finden"}){retur
     el.querySelectorAll(".lp-icon").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;
       if(i===0){b.dataset.aus=1;fx.jubel(b,"Raus!");b.animate([{transform:"none",opacity:1},{transform:"translate(260px,-160px) rotate(220deg) scale(.4)",opacity:0}],{duration:600,easing:"cubic-bezier(.4,0,.9,.6)",fill:"forwards"});
         d.ei++;d.eo=null;ctx.speichern();setTimeout(()=>{zeichne();if(d.ei>=runden.length)ctx.geschafft(punkte)},800)}
-      else{ctx.fehler();fx.nein(b,"Passt doch!");fx.sag(false,`<b>${esc(R.dateien[i])}</b> gehört in diesen Ordner. Welche Endung passt <b>nicht</b>?`)}});
+      else{ctx.fehler();fx.nein(b,"Passt doch!");fx.sag(false,`<b>${esc(R.dateien[i])}</b> gehört in diesen Ordner. Welche Endung passt <b>nicht</b>?`);nmDazu(runden,R_,d,d.ei,ctx,el)}});
   };
   zeichne();
   ctx.fertig=()=>!!(d.ei>=runden.length);ctx.pruefer=()=>{if(d.ei>=runden.length){ctx.geschafft(punkte);return true}meldung(el,false,"Klick die Datei an, die nicht in den Ordner gehört.");return false};
@@ -8731,8 +8732,9 @@ function suchBlitz({titel,punkte=15,merke,auftrag,dateien,fragen,art="Suchen"}){
 }}}
 
 /* ===== 8. Sortier-Detektiv: Explorer-Liste, Spaltenkopf anklicken sortiert (mit Animation), dann die Datei oben antippen ===== */
-function sortDetektiv({titel,punkte=15,merke,auftrag,dateien,fragen,art="Sortieren"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
+function sortDetektiv({titel,punkte=15,merke,auftrag,dateien,fragen:F_,art="Sortieren"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
   const d=ctx.daten.lp||(ctx.daten.lp={});   // eigener Bereich, alte Stände dieses Teils stören nicht
+  const fragen=nmListe(F_,d);   // seit 21.12.2026: geratene Frage kommt hinten noch einmal
   d.sd=d.sd||0;let sort=null,ab=true,fehlR=0;const maxG=Math.max(...dateien.map(x=>x[4]));
   const zeichne=()=>{
     const fertig=d.sd>=fragen.length,F=fragen[d.sd]||{};
@@ -8751,7 +8753,7 @@ function sortDetektiv({titel,punkte=15,merke,auftrag,dateien,fragen,art="Sortier
       if(sort===k)ab=!ab;else{sort=k;ab=true}zeichne();
       el.querySelectorAll(".sd-z").forEach(z=>{const v=vorher.get(z.dataset.n),n=z.getBoundingClientRect().top;if(v!=null&&v!==n)z.animate([{transform:`translateY(${v-n}px)`},{transform:"none"}],{duration:450,easing:"cubic-bezier(.3,1.2,.5,1)"})})});
     el.querySelectorAll(".sd-z").forEach(z=>z.onclick=()=>{if(z.dataset.n===F.antwort){fx.jubel(z,"Erwischt!");d.sd++;fehlR=0;ctx.speichern();setTimeout(()=>{sort=null;zeichne();if(d.sd>=fragen.length)ctx.geschafft(punkte)},700)}
-      else{ctx.fehler();fehlR++;fx.nein(z);fx.sag(false,fehlR>=2?`Tipp oben auf <b>${{n:"Name",d:"Geändert am",g:"Größe"}[F.spalte]}</b>. Dann steht die Antwort ganz oben.`:"Nicht raten: Sortier zuerst die Liste.")}});
+      else{ctx.fehler();fehlR++;fx.nein(z);if(fehlR===2)nmDazu(fragen,F_,d,d.sd,ctx,el);fx.sag(false,fehlR>=2?`Tipp oben auf <b>${{n:"Name",d:"Geändert am",g:"Größe"}[F.spalte]}</b>. Dann steht die Antwort ganz oben.`:"Nicht raten: Sortier zuerst die Liste.")}});
   };
   zeichne();
   ctx.fertig=()=>!!(d.sd>=fragen.length);ctx.pruefer=()=>{if(d.sd>=fragen.length){ctx.geschafft(punkte);return true}meldung(el,false,"Sortier die Liste und tippe auf die gesuchte Datei.");return false};
@@ -9780,8 +9782,8 @@ function trickStempel({titel,punkte=10,merke,auftrag,runden:RUNDEN_,intro=false,
 
 /* ===== 2. Fehler-Jagd: verdächtige Stellen in einer echten Oberfläche anklicken ===== */
 function fehlerJagd({titel,punkte=15,merke,auftrag,skin="mail",kopf={},teile,art="Fake"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
-  const d=ctx.daten.lp||(ctx.daten.lp={});d.an=d.an||[];
-  const ziel=teile.filter(t=>t[1]).length;
+  const d=ctx.daten.lp||(ctx.daten.lp={});d.an=d.an||[];d.nein=d.nein||0;
+  const ziel=teile.filter(t=>t[1]).length,FV=leicht()?4:3;   // seit 21.12.2026: sichtbare Fehlversuche, danach von vorn (Durchklick-Testbot)
   const span=([t],i)=>`<span class="fj-st${d.an.includes(i)?" gefunden":""}" data-i="${i}">${t}</span>`;
   const text=teile.map(span).join(" ");
   const ansicht={
@@ -9792,14 +9794,14 @@ function fehlerJagd({titel,punkte=15,merke,auftrag,skin="mail",kopf={},teile,art
     popup:()=>`<div class="fj-browser">${lpFenster("Browser","🌐",`<div class="fj-seite">🐶 Lustige Hunde-Videos …</div><div class="fj-pop"><div class="fj-popkopf">${kopf.titel||"Systemmeldung"}<i>✕</i></div><div class="fj-poptext">${text}</div></div>`,{cls:"auf fj-fenster",farbe:"#6b7390"})}</div>`,
     insta:()=>`<div class="fj-post"><div class="fj-pkopf"><span>${kopf.av||"🎁"}</span><b>${kopf.von||"gewinn_spiel_official"}</b></div><div class="fj-pbild">${kopf.bild||"📱"}</div><div class="fj-ptext">${text}</div></div>`}[skin];
   const zeichne=()=>{el.innerHTML=laptop(`<div class="kb-feld fj fjs-${skin}"><div class="fj-links">${ansicht()}</div>
-      <div class="fj-liste"><div class="fj-lkopf">🔍 Verdächtig: <b id="fjz">${d.an.length}/${ziel}</b></div><ul>${d.an.map(i=>`<li>${teile[i][2]||""}</li>`).join("")}</ul></div></div>`,{leiste:"Fehler-Jagd"});
+      <div class="fj-liste"><div class="fj-lkopf">🔍 Verdächtig: <b id="fjz">${d.an.length}/${ziel}</b></div>${f6Versuche(d.nein,FV)}<ul>${d.an.map(i=>`<li>${teile[i][2]||""}</li>`).join("")}</ul></div></div>`,{leiste:"Fehler-Jagd"});
     if(d.an.length>=ziel)tfFertig(el,"Alles entlarvt! 🚩");
     const fx=lpFx(el);
     el.querySelectorAll(".fj-st[data-i]").forEach(s=>s.onclick=()=>{const i=+s.dataset.i;if(d.an.includes(i)||d.an.length>=ziel)return;
       if(teile[i][1]){d.an.push(i);ctx.speichern();s.classList.add("gefunden");fx.popAn(s,"🚩","#c23b2e",0,-16);
         el.querySelector("#fjz").textContent=`${d.an.length}/${ziel}`;const ul=el.querySelector(".fj-liste ul");ul.insertAdjacentHTML("beforeend",`<li class="neu">${teile[i][2]||""}</li>`);
         if(d.an.length>=ziel){setTimeout(()=>tfFertig(el,"Alles entlarvt! 🚩"),700);ctx.geschafft(punkte)}}
-      else{ctx.fehler();fx.nein(s,"Das ist normal");if(leicht()){const n=teile.findIndex((t,k)=>t[1]&&!d.an.includes(k)),h=el.querySelector(`.fj-st[data-i="${n}"]`);h?.classList.add("hinweis")}}})};
+      else{ctx.fehler();fx.nein(s,"Das ist normal");d.nein++;if(d.nein>FV){d.an=[];d.nein=0;ctx.speichern();f6VonVorn(el,zeichne);return}ctx.speichern();el.querySelector(".f6-fv").outerHTML=f6Versuche(d.nein,FV);if(leicht()){const n=teile.findIndex((t,k)=>t[1]&&!d.an.includes(k)),h=el.querySelector(`.fj-st[data-i="${n}"]`);h?.classList.add("hinweis")}}})};
   zeichne();
   ctx.fertig=()=>!!(d.an.length>=ziel);ctx.pruefer=()=>{if(d.an.length>=ziel){ctx.geschafft(punkte);return true}meldung(el,false,`Finde alle ${ziel} verdächtigen Stellen.`);return false};
   ctx.loesung=()=>{d.an=teile.map((t,i)=>t[1]?i:-1).filter(i=>i>=0);zeichne()};
@@ -10638,7 +10640,8 @@ function roentgen({titel,punkte=15,merke,auftrag,dinge:D_,art="Suchen"}){return{
 
 /* ===== 9. Computer-Doktor: Der kranke PC zeigt sein Problem – wähl das richtige Werkzeug ===== */
 function pcDoktor({titel,punkte=15,merke,auftrag,szenen:S_,art="Helfen"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
-  const szenen=weniger(S_,.75,3),d=ctx.daten.lp||(ctx.daten.lp={});d.i=d.i||0;d.f=d.f||0;let geheilt=false,fb=null,falsch=[];
+  const basis=weniger(S_,.75,3),d=ctx.daten.lp||(ctx.daten.lp={});d.i=d.i||0;d.f=d.f||0;let geheilt=false,fb=null,falsch=[];
+  const szenen=nmListe(basis,d);   // seit 21.12.2026: geratener Patient kommt hinten noch einmal (Durchklick-Testbot)
   const fertig=()=>d.i>=szenen.length;
   const zeichne=()=>{const S=szenen[d.i];if(fertig()){el.innerHTML=laptop(`<div class="kb-feld dk"></div>`,{leiste:"Computer-Doktor",fort:[szenen.length,szenen.length]});tfFertig(el,"Alle Patienten gesund! 🩺");return}
     S.mix??=lpMisch(S.optionen);
@@ -10650,7 +10653,7 @@ function pcDoktor({titel,punkte=15,merke,auftrag,szenen:S_,art="Helfen"}){return
     if(geheilt){el.querySelector("#pfw").onclick=()=>{d.i++;geheilt=false;fb=null;falsch=[];ctx.speichern();zeichne();if(fertig()){lpSchrei(el,"ALLE GESUND!","","#19b48f");ctx.geschafft(tfStrafe(punkte,d.f))}};return}
     el.querySelectorAll(".dk-wz").forEach(b=>b.onclick=()=>{const [t,ok,f]=S.mix[+b.dataset.j];fb=f;
       if(ok){geheilt=true;zeichne();const p=el.querySelector(".dk-monitor"),m=fx.rel(p);lpFunken(el,m.x,m.y,12,"#ff7aa8");lpSchrei(el,"GEHEILT!","","#19b48f",true)}
-      else{d.f++;falsch.push(+b.dataset.j);ctx.speichern();zeichne();fx.wackel(el.querySelector(".dk-patient"))}})};
+      else{d.f++;falsch.push(+b.dataset.j);ctx.fehler();if(falsch.length===1)nmDazu(szenen,basis,d,d.i,ctx,null);ctx.speichern();zeichne();fx.wackel(el.querySelector(".dk-patient"))}})};
   zeichne();
   ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Heile zuerst alle Patienten.");return false};
   ctx.loesung=()=>{d.i=szenen.length;zeichne()};
@@ -12356,11 +12359,11 @@ const DT_RECHT={kontakte:["deine Kontakte","gruppe"],standort:["deinen Standort"
 
 /* ===== 1. dtCheck: art profil|post|chat, wer (Name im Kopf), teile [[text, gefahr?, warum]] ===== */
 function dtCheck({titel,punkte=15,merke,auftrag,art:A="profil",wer="Skaterkid",kopf="",teile:T,art2="Datenschutz"}){return{titel,punkte,merke,auftrag,art:art2,zeige(el,ctx){
-  const d=ctx.daten.lp||(ctx.daten.lp={});d.g=d.g||[];let info=null,aus=false;ctx.beimVerlassen(()=>{aus=true});
-  const N=T.filter(t=>t[1]).length,fertig=()=>d.g.length>=N;
+  const d=ctx.daten.lp||(ctx.daten.lp={});d.g=d.g||[];d.nein=d.nein||0;let info=null,aus=false;ctx.beimVerlassen(()=>{aus=true});
+  const N=T.filter(t=>t[1]).length,fertig=()=>d.g.length>=N,FV=leicht()?4:3;   // seit 21.12.2026: sichtbare Fehlversuche, danach von vorn
   const zeichne=()=>{
     el.innerHTML=laptop(`<div class="kb-feld dt dt-ck"><div class="dt-l"><div class="dt-karte"><small>${d.g.length} von ${N} gefunden</small>
-        <p>Tippe auf alles, was <b>nicht</b> ins Netz gehört.</p><div class="dt-schilde">${T.filter(t=>t[1]).map((_,i)=>`<i class="${i<d.g.length?"an":""}">${NN_IC.schild}</i>`).join("")}</div>
+        <p>Tippe auf alles, was <b>nicht</b> ins Netz gehört.</p><div class="dt-schilde">${T.filter(t=>t[1]).map((_,i)=>`<i class="${i<d.g.length?"an":""}">${NN_IC.schild}</i>`).join("")}</div>${f6Versuche(d.nein,FV)}
         ${info?`<div class="dt-info ${info.ok?"ok":"no"}">${info.t}</div>`:""}</div></div>
       <div class="dt-handy dt-a-${A}"><div class="dt-notch"></div><div class="dt-kopf">${nnKopf(wer,"froh",34)}<div><b>${esc(wer)}</b><small>${kopf||{profil:"Mein Profil",post:"Neuer Post",chat:"Klassen-Chat"}[A]}</small></div></div>
         ${A==="post"?`<div class="dt-foto">${NN_IC.bild}</div>`:""}
@@ -12368,7 +12371,7 @@ function dtCheck({titel,punkte=15,merke,auftrag,art:A="profil",wer="Skaterkid",k
     if(fertig()){tfFertig(el,"Alles geschützt!");return}
     const fx=lpFx(el);
     el.querySelectorAll(".dt-z:not(.weg)").forEach(b=>b.onclick=()=>{const i=+b.dataset.i,[,gef,warum]=T[i];
-      if(!gef){ctx.fehler();fx.nein(b,"Das ist okay");info={ok:false,t:"Das darf man ruhig zeigen. Such weiter!"};zeichne();return}
+      if(!gef){ctx.fehler();fx.nein(b,"Das ist okay");d.nein++;if(d.nein>FV){d.g=[];d.nein=0;info=null;ctx.speichern();f6VonVorn(el,zeichne);return}ctx.speichern();info={ok:false,t:"Das darf man ruhig zeigen. Such weiter!"};zeichne();return}
       d.g.push(i);ctx.speichern();info={ok:true,t:warum||"Gut erkannt!"};const m=fx.rel(b);zeichne();lpFunken(el,m.x,m.y,10,"#7a5af5");
       if(fertig()){lpSchrei(el,"PROFIL GESCHÜTZT!","","#19b48f");ctx.geschafft(punkte)}})};
   zeichne();

@@ -15,11 +15,11 @@ const DT_RECHT={kontakte:["deine Kontakte","gruppe"],standort:["deinen Standort"
 
 /* ===== 1. dtCheck: art profil|post|chat, wer (Name im Kopf), teile [[text, gefahr?, warum]] ===== */
 function dtCheck({titel,punkte=15,merke,auftrag,art:A="profil",wer="Skaterkid",kopf="",teile:T,art2="Datenschutz"}){return{titel,punkte,merke,auftrag,art:art2,zeige(el,ctx){
-  const d=ctx.daten.lp||(ctx.daten.lp={});d.g=d.g||[];let info=null,aus=false;ctx.beimVerlassen(()=>{aus=true});
-  const N=T.filter(t=>t[1]).length,fertig=()=>d.g.length>=N;
+  const d=ctx.daten.lp||(ctx.daten.lp={});d.g=d.g||[];d.nein=d.nein||0;let info=null,aus=false;ctx.beimVerlassen(()=>{aus=true});
+  const N=T.filter(t=>t[1]).length,fertig=()=>d.g.length>=N,FV=leicht()?4:3;   // seit 21.12.2026: sichtbare Fehlversuche, danach von vorn
   const zeichne=()=>{
     el.innerHTML=laptop(`<div class="kb-feld dt dt-ck"><div class="dt-l"><div class="dt-karte"><small>${d.g.length} von ${N} gefunden</small>
-        <p>Tippe auf alles, was <b>nicht</b> ins Netz gehört.</p><div class="dt-schilde">${T.filter(t=>t[1]).map((_,i)=>`<i class="${i<d.g.length?"an":""}">${NN_IC.schild}</i>`).join("")}</div>
+        <p>Tippe auf alles, was <b>nicht</b> ins Netz gehört.</p><div class="dt-schilde">${T.filter(t=>t[1]).map((_,i)=>`<i class="${i<d.g.length?"an":""}">${NN_IC.schild}</i>`).join("")}</div>${f6Versuche(d.nein,FV)}
         ${info?`<div class="dt-info ${info.ok?"ok":"no"}">${info.t}</div>`:""}</div></div>
       <div class="dt-handy dt-a-${A}"><div class="dt-notch"></div><div class="dt-kopf">${nnKopf(wer,"froh",34)}<div><b>${esc(wer)}</b><small>${kopf||{profil:"Mein Profil",post:"Neuer Post",chat:"Klassen-Chat"}[A]}</small></div></div>
         ${A==="post"?`<div class="dt-foto">${NN_IC.bild}</div>`:""}
@@ -27,7 +27,7 @@ function dtCheck({titel,punkte=15,merke,auftrag,art:A="profil",wer="Skaterkid",k
     if(fertig()){tfFertig(el,"Alles geschützt!");return}
     const fx=lpFx(el);
     el.querySelectorAll(".dt-z:not(.weg)").forEach(b=>b.onclick=()=>{const i=+b.dataset.i,[,gef,warum]=T[i];
-      if(!gef){ctx.fehler();fx.nein(b,"Das ist okay");info={ok:false,t:"Das darf man ruhig zeigen. Such weiter!"};zeichne();return}
+      if(!gef){ctx.fehler();fx.nein(b,"Das ist okay");d.nein++;if(d.nein>FV){d.g=[];d.nein=0;info=null;ctx.speichern();f6VonVorn(el,zeichne);return}ctx.speichern();info={ok:false,t:"Das darf man ruhig zeigen. Such weiter!"};zeichne();return}
       d.g.push(i);ctx.speichern();info={ok:true,t:warum||"Gut erkannt!"};const m=fx.rel(b);zeichne();lpFunken(el,m.x,m.y,10,"#7a5af5");
       if(fertig()){lpSchrei(el,"PROFIL GESCHÜTZT!","","#19b48f");ctx.geschafft(punkte)}})};
   zeichne();

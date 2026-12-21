@@ -283,7 +283,8 @@ function roentgen({titel,punkte=15,merke,auftrag,dinge:D_,art="Suchen"}){return{
 
 /* ===== 9. Computer-Doktor: Der kranke PC zeigt sein Problem – wähl das richtige Werkzeug ===== */
 function pcDoktor({titel,punkte=15,merke,auftrag,szenen:S_,art="Helfen"}){return{titel,punkte,merke,auftrag,art,zeige(el,ctx){
-  const szenen=weniger(S_,.75,3),d=ctx.daten.lp||(ctx.daten.lp={});d.i=d.i||0;d.f=d.f||0;let geheilt=false,fb=null,falsch=[];
+  const basis=weniger(S_,.75,3),d=ctx.daten.lp||(ctx.daten.lp={});d.i=d.i||0;d.f=d.f||0;let geheilt=false,fb=null,falsch=[];
+  const szenen=nmListe(basis,d);   // seit 21.12.2026: geratener Patient kommt hinten noch einmal (Durchklick-Testbot)
   const fertig=()=>d.i>=szenen.length;
   const zeichne=()=>{const S=szenen[d.i];if(fertig()){el.innerHTML=laptop(`<div class="kb-feld dk"></div>`,{leiste:"Computer-Doktor",fort:[szenen.length,szenen.length]});tfFertig(el,"Alle Patienten gesund! 🩺");return}
     S.mix??=lpMisch(S.optionen);
@@ -295,7 +296,7 @@ function pcDoktor({titel,punkte=15,merke,auftrag,szenen:S_,art="Helfen"}){return
     if(geheilt){el.querySelector("#pfw").onclick=()=>{d.i++;geheilt=false;fb=null;falsch=[];ctx.speichern();zeichne();if(fertig()){lpSchrei(el,"ALLE GESUND!","","#19b48f");ctx.geschafft(tfStrafe(punkte,d.f))}};return}
     el.querySelectorAll(".dk-wz").forEach(b=>b.onclick=()=>{const [t,ok,f]=S.mix[+b.dataset.j];fb=f;
       if(ok){geheilt=true;zeichne();const p=el.querySelector(".dk-monitor"),m=fx.rel(p);lpFunken(el,m.x,m.y,12,"#ff7aa8");lpSchrei(el,"GEHEILT!","","#19b48f",true)}
-      else{d.f++;falsch.push(+b.dataset.j);ctx.speichern();zeichne();fx.wackel(el.querySelector(".dk-patient"))}})};
+      else{d.f++;falsch.push(+b.dataset.j);ctx.fehler();if(falsch.length===1)nmDazu(szenen,basis,d,d.i,ctx,null);ctx.speichern();zeichne();fx.wackel(el.querySelector(".dk-patient"))}})};
   zeichne();
   ctx.fertig=()=>!!(fertig());ctx.pruefer=()=>{if(fertig()){ctx.geschafft(tfStrafe(punkte,d.f));return true}meldung(el,false,"Heile zuerst alle Patienten.");return false};
   ctx.loesung=()=>{d.i=szenen.length;zeichne()};
