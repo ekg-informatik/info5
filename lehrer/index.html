@@ -5767,7 +5767,7 @@ span.al-z{display:block}
    Lehrkraft (#lehrer): Stände sehen, Vornamen zuordnen (nur lokal), Klassen von Hand öffnen/schließen.
    Neue Stunde = neue Datei in src/stationen/ (siehe README).
    ===================================================================== */
-const VERSION="128e8b723c";
+const VERSION="63107b8aed";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=q=>document.querySelector(q);
 const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
@@ -13926,10 +13926,9 @@ station({
         {t:"Nachrichten nur von Freunden",ic:"blase",sicher:true,start:false,warum:"Sonst können dir Fremde schreiben.",sieht:"Fremde können Mia schreiben"},
         {t:"Dunkles Design",ic:"gluehbirne",sicher:null,start:false}],
       merke:"Stell dein Profil auf <b>privat</b>. Standort und Handynummer bleiben aus."}),
-    fehlerJagd({titel:"Fremde im Spiele-Chat",punkte:15,skin:"spiel",auftrag:"Ein Fremder schreibt dir im Spiel. Finde die <b>4 Stopp-Stellen</b>!",kopf:{von:"Gamer_Kevin_12"},
-      teile:[["Hey, du spielst echt gut!"],["Wollen wir zusammen ein Level spielen?"],["Schick mir doch mal ein Foto von dir.",true,"Fremde brauchen kein Foto von dir."],
-        ["Ich schenk dir 1000 Münzen für deine Handynummer.",true,"Geschenke gegen Daten sind eine Falle."],["Lass uns lieber in einer anderen App schreiben.",true,"Fremde wollen dorthin, wo niemand mitliest."],
-        ["Sag deinen Eltern nichts, das ist unser Geheimnis.",true,"Alarm! Solche Geheimnisse musst du nie für dich behalten."]],
+    stellenJagd({titel:"Fremde im Spiele-Chat",punkte:15,skin:"spiel",von:"Gamer_Kevin_12",auftrag:"Ein Fremder schreibt dir im Spiel. Tipp auf die <b>4 Stopp-Stellen</b>!",
+      zeilen:[["Hey, du spielst echt gut!"],["Schick mir ein Foto von dir.",true,"Fremde: kein Foto"],["Cooler Skin!"],["1000 Münzen für deine Handynummer.",true,"Falle: Daten"],
+        ["Wollen wir ein Level spielen?"],["Lass uns in einer anderen App schreiben.",true,"Weg vom Aufpassen"],["Bis später im Spiel!"],["Sag deinen Eltern nichts.",true,"Alarm! Erzähl es"]],
       merke:"Kommt dir etwas komisch vor? <b>Chat beenden, blockieren, Erwachsenen zeigen.</b> Du bekommst dafür keinen Ärger."}),
     fotoDetektiv({titel:"Was verrät das Foto?",punkte:15,foto:"haus",auftrag:"Du willst dein neues Fahrrad posten. Finde <b>alles, was verrät, wo du wohnst</b>!",
       merke:"Bevor du ein Foto postest: Sieht man <b>Hausnummer, Straße, Schule oder Namen</b>? Dann lieber nicht – oder wegschneiden."}),
@@ -13974,10 +13973,9 @@ station({
       runden:[{an:"Lina",teile:["Lina,",["nerv nicht","danke für die Erinnerung"," schon wieder du","was willst du"],"! Ich",["hab keinen Bock auf dich","komme gleich","komme nie","bleib lieber weg"],". ",["Tschüss, Nervensäge","Bis gleich","Lass mich","Ist mir egal"],"."]},
         {an:"Ben",teile:["Ben, ",["dein Vortrag war voll lahm","dein Vortrag war spannend","du hast nur gestottert","das war peinlich"],". ",["Keiner hat zugehört","Die Bilder waren toll","Alle haben gelacht","Mach das nie wieder"],". Beim nächsten Mal ",["lass es einfach","sprich etwas lauter","bleib zu Hause","sag gar nichts"],"."]}],
       merke:"Freundliche Worte können dasselbe sagen – nur ohne zu verletzen."}),
-    fehlerJagd({titel:"Der Gruppenchat",punkte:15,skin:"chat",auftrag:"In diesem Chat läuft etwas schief. Finde die <b>4 Nachrichten, die nicht okay sind</b>.",kopf:{von:"Klasse 5b"},
-      teile:[["Lina: Wer hat die Mathe-Aufgaben?"],["Ben: Ich schick sie gleich."],["Max: Lasst uns Jonas aus der Gruppe werfen.",true,"Jemanden absichtlich ausschließen ist gemein."],
-        ["Ela: Hier ist ein Foto von Jonas beim Schlafen.",true,"Ohne Erlaubnis kein Foto von anderen posten."],["Tom: Schickt das an alle weiter, sonst passiert euch was!",true,"Kettenbriefe machen Angst."],
-        ["Sara: Morgen Sport, Turnschuhe nicht vergessen!"],["Max: Jonas ist so ein Loser.",true,"Beleidigungen sind nie okay."]],
+    stellenJagd({titel:"Der Gruppenchat",punkte:15,skin:"chat",von:"Klasse 5b",auftrag:"In diesem Chat läuft etwas schief. Tipp auf die <b>4 Nachrichten, die nicht okay sind</b>.",
+      zeilen:[["Lina: Wer hat die Mathe-Aufgaben?"],["Max: Werft Jonas aus der Gruppe.",true,"Ausschließen"],["Ben: Ich schick sie gleich."],["Ela: Foto von Jonas beim Schlafen!",true,"Ohne Erlaubnis"],
+        ["Sara: Turnschuhe nicht vergessen!"],["Tom: Schickt das weiter, sonst passiert was!",true,"Kettenbrief"],["Jonas: Danke, Ben!"],["Max: Jonas ist so ein Loser.",true,"Beleidigung"]],
       merke:"Wenn du so etwas siehst: nicht mitmachen, Screenshot machen, einer Lehrkraft zeigen."}),
     blitzQuiz({titel:"Wer hilft dir?",punkte:10,auftrag:"Im Netz passiert etwas Blödes. Wer hilft dir?",
       fragen:[{frage:"Wen kannst du <b>immer</b> fragen?",richtig:"Eltern oder Lehrkraft",falsch:["Den Fremden aus dem Chat","Niemanden"]},
@@ -13998,10 +13996,9 @@ station({
           optionen:[["Nicht weiterschicken und einem Erwachsenen zeigen",true,"Super. Du hast nichts falsch gemacht."],["Allen in der Klasse zeigen",false,"So verbreitest du es weiter."]]}],
       merke:"Online-Freunde sind <b>Fremde</b>, bis deine Eltern sie kennen."}),
     /* ---- Profi-Teile ---- */
-    fehlerJagd({titel:"Profi: Wer schreibt da wirklich?",punkte:15,skin:"insta",auftrag:"Profi! „Lena, 11“ will deine Freundin sein. Finde die <b>5 Warnzeichen</b> im Profil.",kopf:{von:"lena_11_official",av:K("Lena"),bild:nnKopf("Lena","froh",84)},
-      teile:[["Hi! Ich bin Lena, 11 Jahre."],["Profil erst seit gestern online.",true,"Ganz neue Profile sind oft Fakes."],["Ich mag Pferde und Musik."],
-        ["Welche Schule gehst du? Wo wohnst du genau?",true,"Fragt nach deinem Wohnort."],["Ich schick dir eine Gutschein-Karte, wenn du mir Fotos schickst.",true,"Geschenke gegen Fotos: Das ist eine Falle."],
-        ["Lösch unseren Chat danach lieber.",true,"Spuren verwischen = Alarm."],["Du bist viel reifer als die anderen in deinem Alter.",true,"Schmeicheln, um Vertrauen zu gewinnen."]],
+    stellenJagd({titel:"Profi: Wer schreibt da wirklich?",punkte:15,skin:"insta",von:"lena_11_official",auftrag:"Profi! „Lena, 11“ will deine Freundin sein. Tipp auf die <b>4 Warnzeichen</b> im Profil.",
+      zeilen:[["Hi! Ich bin Lena, 11 Jahre."],["Profil erst seit gestern online.",true,"Neu = oft Fake"],["Ich mag Pferde und Musik."],["Wo wohnst du genau?",true,"Fragt nach Wohnort"],
+        ["Hast du Haustiere?"],["Gutschein, wenn du Fotos schickst.",true,"Falle: Fotos"],["Mein Lieblingsfilm: Ice Age."],["Lösch unseren Chat danach.",true,"Spuren verwischen"]],
       merke:"Erwachsene geben sich im Netz manchmal als Kinder aus. Bei <b>Geheimnissen, Geschenken und Foto-Wünschen</b>: sofort Erwachsenen zeigen."}),
     chatWaechter({titel:"Profi: Chat-Wächter",punkte:20,gruppe:"Klassenfahrt 5b",tempo:3800,auftrag:"Profi! Der Chat läuft <b>schnell</b>. Stopp alle Gemeinheiten – auch die versteckten!",
       nachrichten:[["Lehrerin","Abfahrt Montag 8 Uhr am Bus!",false,"Wichtige Info."],["Sara","Ich freu mich so!",false,"Freude teilen ist schön."],
