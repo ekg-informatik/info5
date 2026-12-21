@@ -3,9 +3,9 @@
    zu viel Text, und bei den Adress-Teilen war nicht klar, wo man klicken soll.
    Neu: Spiele aus 00-spieleK.js (Stellen-Jagd mit sichtbaren Zeilen, Adress-Check mit Vergleich, Link-Lupe, Phishing-Angeln,
    Spam-Filter bauen, Bild-Fälscher), falsche Runden kommen hinten noch einmal (nochmal:true), Rate-Bremse in app.js.
-   25 Teile, Profi-Teile ab 21. Ab dem ersten Unterricht (11.01.2027): Reihenfolge und Anzahl nicht mehr ändern, neue Teile hinten anhängen. */
+   ersetzt:"fake" (Talib 21.12.: Testnoten vom 21.12. bleiben, diese Kinder sehen die alte Fassung). 25 Teile, Profi-Teile ab 21. Ab dem ersten Unterricht (11.01.2027): Reihenfolge und Anzahl nicht mehr ändern, neue Teile hinten anhängen. */
 station({
-  id:"fake27",nr:6,ico:"🎣",titel:"Echt oder Fake?",kapitel:"netz",
+  id:"fake27",nr:6,ersetzt:"fake",ico:"🎣",titel:"Echt oder Fake?",kapitel:"netz",
   kurz:"Betrüger-Tricks erkennen: falsche Mails, Links, Bilder und Meldungen",
   pause:()=>drohnenJagd({titel:"Drohnen-Jagd",auftrag:"Klick die Drohnen weg – aber <b>nicht</b> die Vögel!"}),
   klp:"Informatik, Mensch und Gesellschaft: Gefahren im Netz erkennen (Phishing, Betrug), Informationen und Quellen kritisch bewerten, Spam-Filter als Regel-Programm (Medienkompetenzrahmen NRW 2.3, 4.4)",
