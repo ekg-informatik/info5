@@ -133,7 +133,8 @@ const db={
 
   /* --- Lehrkraft --- */
   async lSitzung(){if(!CLOUD)return true;const {data}=await sb.auth.getSession();return!!data.session},
-  async lAnmelden(email,pw){const {error}=await sb.auth.signInWithPassword({email,password:pw});if(error)throw error;
+  async lAnmelden(email,pw){const {error}=await sb.auth.signInWithPassword({email,password:pw});if(error)throw error;await this._schluessel(email,pw)},
+  async _schluessel(email,pw){
     /* Aus dem Passwort entsteht ein Schlüssel, der nur in diesem Browser bleibt. Damit wird die Namensliste verschlüsselt,
        bevor sie zum Server geht: Dort liegt nur Zeichensalat, den ohne das Passwort niemand lesen kann. */
     try{const enc=new TextEncoder(),roh=await crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveBits"]);
@@ -161,15 +162,22 @@ const db={
     const {error}=await sb.from("lehrer_daten").upsert({user_id:u.user.id,inhalt:btoa(s),geaendert:new Date().toISOString()});if(error)throw error;return true;
   },
   async lAbmelden(){if(CLOUD)await sb.auth.signOut();localStorage.removeItem("if5-schluessel")},
-  /* Ferien aus src/app.js zum Server bringen (beim Öffnen der Lehrer-Ansicht). Den Stundenplan pflegt jede Lehrkraft selbst. */
+  /* Ferien aus src/app.js zum Server bringen (beim Öffnen der Lehrer-Ansicht). Den Stundenplan pflegt jede Lehrkraft selbst.
+     Seit 29.12.2026 nur die Leitung und nur, wenn sich etwas geändert hat (sonst wären die Ferien kurz leer). */
   async lPlanUebertragen(){
     if(!CLOUD)return;
+    const da=await sb.from("ferien").select("von,bis");if(da.error)throw da.error;
+    const text=l=>l.map(x=>x.join("|")).sort().join(",");
+    if(text((da.data||[]).map(x=>[x.von,x.bis]))===text(FERIEN))return;
     const r3=await sb.from("ferien").delete().gte("von","1900-01-01");if(r3.error)throw r3.error;
     const r4=await sb.from("ferien").insert(FERIEN.map(([von,bis])=>({von,bis})));if(r4.error)throw r4.error;
   },
   async lAlles(){
     if(CLOUD){
-      const [k,s,f,a,rg]=await Promise.all([sb.from("kinder").select("*").order("erstellt"),sb.from("staende").select("kind_id,station,prog"),sb.from("freigaben").select("*"),sb.from("abschluesse").select("*").order("fertig_am"),sb.from("klassen").select("klasse,modus,start,stationen")]);
+      /* Der Server gibt höchstens 1000 Zeilen auf einmal heraus. Stände und Abschlüsse wachsen darüber hinaus → seitenweise holen. */
+      const alle=async f=>{let z=[];for(let v=0;;v+=1000){const r=await f().range(v,v+999);if(r.error)return r;z=z.concat(r.data);if(r.data.length<1000)return{data:z}}};
+      const [k,s,f,a,rg]=await Promise.all([alle(()=>sb.from("kinder").select("*").order("erstellt").order("id")),alle(()=>sb.from("staende").select("kind_id,station,prog").order("kind_id").order("station")),
+        sb.from("freigaben").select("*"),alle(()=>sb.from("abschluesse").select("*").order("fertig_am").order("id")),sb.from("klassen").select("klasse,modus,start,stationen")]);
       const sp=await sb.from("stundenplan").select("klasse,tag,von,min,gruppe");
       if(rg.error)throw rg.error;if(sp.error)throw sp.error;
       const regeln={};rg.data.forEach(r=>regeln[r.klasse]={modus:r.modus,start:r.start,stationen:r.stationen||{}});
@@ -194,6 +202,14 @@ const db={
     if(CLOUD){const {data,error}=await sb.from("kinder").insert({klasse,tier}).select("id").single();if(error)throw error;return data.id}
     const d=vdb.lesen();const k={id:Math.random().toString(36).slice(2,12),klasse,tier,token:null,geraet:null,aktiv:0,erstellt:jetztMs()};
     d.kinder.push(k);vdb.schreiben(d);return k.id;
+  },
+  /* Viele Kinder auf einmal: [{tier,gruppe}] → {tier: id}. Alles oder nichts. */
+  async lKinderAnlegen(klasse,liste){
+    if(CLOUD){const {data,error}=await sb.from("kinder").insert(liste.map(x=>({klasse,tier:x.tier,gruppe:x.gruppe||null}))).select("id,tier");if(error)throw error;
+      return Object.fromEntries(data.map(x=>[x.tier,x.id]))}
+    const d=vdb.lesen(),z={};
+    liste.forEach((x,i)=>{const k={id:Math.random().toString(36).slice(2,12),klasse,tier:x.tier,gruppe:x.gruppe||null,token:null,geraet:null,aktiv:0,erstellt:jetztMs()+i};d.kinder.push(k);z[x.tier]=k.id});
+    vdb.schreiben(d);return z;
   },
   async lKindGruppe(id,g){
     if(CLOUD){const {error}=await sb.from("kinder").update({gruppe:g||null}).eq("id",id);if(error)throw error;return}
@@ -241,6 +257,56 @@ const db={
     if(neu){if(Object.keys(d.klassen).some(x=>x.toLowerCase()===klasse.toLowerCase()))return{fehler:"vergeben"};d.klassen[klasse]={modus:k.modus,start:k.start||null}}
     d.plan=d.plan.filter(x=>x.klasse!==klasse).concat(zeilen.map(({puffer,...x})=>({...x,gruppe:x.gruppe||0})));vdb.schreiben(d);return true;
   },
+  /* Wie die Stationen öffnen: modus "woche" (mit Startwoche) oder "tag" */
+  async lKlasseRegel(klasse,modus,start){
+    if(CLOUD){const {error}=await sb.from("klassen").update({modus,start:start||null,geaendert:new Date().toISOString()}).eq("klasse",klasse);if(error)throw error;return}
+    const d=vdb.lesen();d.klassen[klasse]={...d.klassen[klasse],modus,start:start||null};vdb.schreiben(d);
+  },
+  /* Umbenennen/Löschen geht nur, solange noch kein Kind gearbeitet hat (prüft der Server). "ok" | "vergeben" | "benutzt" */
+  async lKlasseUmbenennen(klasse,neu){
+    if(CLOUD){const {data,error}=await sb.rpc("klasse_umbenennen",{p_klasse:klasse,p_neu:neu});if(error)throw error;return data}
+    const d=vdb.lesen();if(Object.keys(d.klassen).some(x=>x!==klasse&&x.toLowerCase()===neu.toLowerCase()))return"vergeben";
+    if(d.kinder.some(k=>k.klasse===klasse&&Object.keys(d.staende[k.id]||{}).length))return"benutzt";
+    d.klassen[neu]=d.klassen[klasse];if(neu!==klasse)delete d.klassen[klasse];d.plan.concat(d.kinder).forEach(x=>{if(x.klasse===klasse)x.klasse=neu});vdb.schreiben(d);return"ok";
+  },
+  async lKlasseLoeschen(klasse){
+    if(CLOUD){const {data,error}=await sb.rpc("klasse_loeschen",{p_klasse:klasse});if(error)throw error;return data}
+    const d=vdb.lesen();if(d.kinder.some(k=>k.klasse===klasse&&Object.keys(d.staende[k.id]||{}).length))return false;
+    delete d.klassen[klasse];d.plan=d.plan.filter(x=>x.klasse!==klasse);d.kinder=d.kinder.filter(k=>k.klasse!==klasse);vdb.schreiben(d);return true;
+  },
+  /* --- Eigenes Profil und Kolleg:innen (seit 29.12.2026) --- */
+  async lProfil(){
+    if(!CLOUD)return{id:"vorschau",anrede:"Herr",name:"Gündoğdu",chef:true,start:false,email:"vorschau@schule.de",...(lsGet("if5-vprofil")||{})};
+    const {data:u}=await sb.auth.getUser();if(!u?.user)return null;
+    const {data,error}=await sb.from("lehrkraefte").select("*").eq("user_id",u.user.id).maybeSingle();if(error)throw error;
+    /* Ältere Datenbank ohne Anrede/Name: wie bisher */
+    return data?{id:u.user.id,email:u.user.email,start:!!u.user.user_metadata?.startpasswort,anrede:data.anrede??"Herr",name:data.name??"Gündoğdu",chef:data.chef??true}:null;
+  },
+  async lProfilSpeichern(anrede,name){
+    if(CLOUD){const {error}=await sb.rpc("lehrkraft_profil",{p_anrede:anrede,p_name:name});if(error)throw error;return}
+    lsSet("if5-vprofil",{...(lsGet("if5-vprofil")||{}),anrede,name});
+  },
+  /* Eigenes Passwort setzen (Startpasswort ersetzen oder ändern). Verschickt keine Mail. Der Schlüssel der Namensliste hängt am
+     Passwort: Danach muss die Namensliste neu gesichert werden (macht namenHolen bzw. der Aufrufer). */
+  async lPasswort(neu){
+    if(!CLOUD)return;
+    const {data,error}=await sb.auth.updateUser({password:neu,data:{startpasswort:false}});if(error)throw error;
+    await this._schluessel(data.user.email,neu);
+  },
+  async lKollegen(){
+    if(CLOUD){const {data,error}=await sb.rpc("kollegen");if(error)throw error;return data}
+    return[{id:"vorschau",anrede:"Herr",name:"Gündoğdu",email:"vorschau@schule.de",chef:true,klassen:[...KLASSEN]},...(lsGet("if5-vkoll")||[])];
+  },
+  /* Konten verwalten (nur Leitung): {aktion:"neu",email} | {aktion:"passwort"|"loeschen",id} → {ok,email,passwort} | {fehler} */
+  async lKonto(o){
+    if(CLOUD){const {data,error}=await sb.functions.invoke("lehrkraft-konto",{body:o});if(error)throw error;return data}
+    const l=lsGet("if5-vkoll")||[];
+    if(o.aktion==="neu")lsSet("if5-vkoll",[...l,{id:String(Date.now()),anrede:"",name:"",email:o.email,chef:false,start:true,klassen:[]}]);
+    if(o.aktion==="loeschen")lsSet("if5-vkoll",l.filter(x=>x.id!==o.id));
+    return{ok:true,email:o.email||l.find(x=>x.id===o.id)?.email,passwort:"nur-ein-bei-spiel"};
+  },
+  /* Wem gehören diese Kinder-Kennungen? (für die Namen im Browser) */
+  async lMeineKinder(ids){if(!CLOUD)return ids;const {data,error}=await sb.from("kinder").select("id").in("id",ids.slice(0,60));if(error)throw error;return data.map(x=>x.id)},
   /* Hand-Steuerung: {offen_bis} öffnet, {zu_bis} schließt, {} = wieder nach Stundenplan */
   async lFreigabe(klasse,f){
     const row={klasse,offen_bis:f.offen_bis?new Date(f.offen_bis).toISOString():null,zu_bis:f.zu_bis?new Date(f.zu_bis).toISOString():null};

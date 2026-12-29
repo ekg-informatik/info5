@@ -87,6 +87,7 @@ button.w-pill:hover,a.w-pill:hover{border-color:var(--ink)}
 .w-btn:hover:not(:disabled){filter:brightness(1.05);transform:translateY(-1px);box-shadow:0 5px 0 var(--coral-d)}
 .w-btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--coral-d)}
 .w-btn:disabled{opacity:.45;cursor:default}
+.w-btn.gross:hover{background:var(--coral)}.w-btn.gross.mint:hover{background:var(--mint)}.w-btn.gross.blau:hover{background:var(--himmel)}.w-btn.gross.zwei:hover{background:var(--surface)}
 .w-btn.gross{min-height:56px;padding:0 30px;font:400 1.4rem/1 var(--serif);letter-spacing:.02em;border-radius:16px;box-shadow:0 5px 0 var(--coral-d)}
 .w-btn.zwei{background:var(--surface);color:var(--ink);border:2px solid #1f2340;box-shadow:0 4px 0 #1f2340}
 .w-btn.zwei:hover:not(:disabled){box-shadow:0 5px 0 #1f2340}

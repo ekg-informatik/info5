@@ -284,19 +284,35 @@ const regelVon=kl=>{const r=kl&&REGELN[kl];return regelOk(r)?r:STANDARD_REGEL};
 const stAb=(()=>{const c={};return start=>c[start]||(c[start]=schulWochen(start,PFAD().length))})();
 /* Datum auf den Montag seiner Woche setzen */
 const montagVon=iso=>{const d=new Date(iso+"T12:00:00");d.setDate(d.getDate()-((d.getDay()+6)%7));return isoTag(d)};
+const ALT_LK={anrede:"Herr",name:"Gündoğdu"};   // Datenbank noch ohne Namen der Lehrkraft
 /* Plan = {klassen:[{klasse,modus,start}], plan:[{klasse,tag,von,min,gruppe}]} – aus der Datenbank, auf dem Gerät zwischengespeichert */
 function planAnwenden(p){if(!p||!Array.isArray(p.klassen)||!Array.isArray(p.plan))return false;p=nurIF5Plan(p);
   const alt=JSON.stringify([KLASSEN,STUNDENPLAN,REGELN]);
   KLASSEN=p.klassen.map(k=>k.klasse).sort((a,b)=>a.localeCompare(b,"de",{numeric:true}));
   STUNDENPLAN=p.plan.map(x=>({klasse:x.klasse,tag:+x.tag,von:String(x.von).slice(0,5),min:+x.min,gruppe:x.gruppe==null?0:+x.gruppe}));
-  REGELN={};p.klassen.forEach(k=>REGELN[k.klasse]={modus:k.modus,start:k.start||null,stationen:k.stationen||{}});
+  REGELN={};p.klassen.forEach(k=>REGELN[k.klasse]={modus:k.modus,start:k.start||null,stationen:k.stationen||{},lk:"lk"in k?k.lk:ALT_LK});
   return JSON.stringify([KLASSEN,STUNDENPLAN,REGELN])!==alt}
+/* Name der Lehrkraft auf Kinderseiten (seit 29.12.2026, vorher fest „Herr Gündoğdu“): jede Klasse hat ihre eigene.
+   lk("wer") Herr Muster · lk("wen") Herrn Muster · lk("wem") Herrn Muster. Ohne Namen: deine / deine / deiner Lehrkraft.
+   Welche Klasse? Die des Kindes, sonst die gerade gewählte, sonst – wenn alle Klassen dieselbe Lehrkraft haben – diese. */
+let lkKlasse=null;
+function lk(fall="wer",kl){
+  const k=kl||sitzung?.klasse||lkKlasse;let p=VS?lsGet("if5-lprofil"):k&&REGELN[k]?.lk;
+  if(!p&&!VS&&!k){const alle=[...new Set(Object.values(REGELN).map(r=>JSON.stringify(r.lk||null)))];if(alle.length===1)p=JSON.parse(alle[0])}
+  if(!p?.name)return fall==="wem"?"deiner Lehrkraft":"deine Lehrkraft";
+  return`${p.anrede==="Herr"&&fall!=="wer"?"Herrn":p.anrede} ${p.name}`.trim()}
+const lkSatz=(fall,kl)=>{const t=lk(fall,kl);return t[0].toUpperCase()+t.slice(1)};   // am Satzanfang
 planAnwenden(lsGet("if5-plan"));
 async function planLaden(){
   let p;try{p=await db.plan()}catch(e){return}   // keine Verbindung: zuletzt bekannter Plan bleibt
   if(!p||!Array.isArray(p.klassen))return;lsSet("if5-plan",p);
   if(planAnwenden(p)&&!laufend&&!location.hash.startsWith("#lehrer")&&!/^#?(v\/)?s\//.test(location.hash))render()}
-const lzOffen=nr=>VS||!LZ_AB[nr]||LZ_AB[nr]<=isoTag(new Date());
+/* Seit 29.12.2026 pro Klasse: Karte 01 gehört zur Startwoche der Klasse (Start 16.11. = wie LZ_START).
+   Klassen ohne Lernzeit-Karten: klassen.stationen._lernzeit=false → Kinder sehen nichts von Karten. */
+const lzAn=kl=>regelVon(kl).stationen?._lernzeit!==false;
+const lzAb=(()=>{const c={};return start=>c[start]||(c[start]=schulWochen(start,Object.keys(LERNZEIT).length))})();
+const lzOffen=nr=>{if(VS)return true;const kl=sitzung?.klasse,r=regelVon(kl);if(!lzAn(kl))return false;if(r.modus!=="woche")return true;
+  const ab=lzAb(r.start)[Object.keys(LERNZEIT).sort().indexOf(nr)];return!ab||ab<=isoTag(new Date())};
 /* Seit 02.12.2026: keine Sperre mehr – das Kind darf so oft probieren, wie es will.
    Ab LZ_HILFE falschen Versuchen am selben Tag kommt der Hinweis, die Lehrkraft zu rufen. */
 const LZ_HILFE=5;
@@ -304,7 +320,7 @@ let vLern={karten:{}};
 const lernStand=()=>VS||!sitzung?vLern:(staende.lernzeit=staende.lernzeit||{karten:{}});
 /* Rückmeldung bei falscher Abgabe: nie gesperrt; ab LZ_HILFE Versuchen Hinweis auf die Lehrkraft */
 const lzMeldung=(r,w)=>{const a=w.length===1?"Das stimmt noch nicht.":"Mindestens eine Lösung stimmt noch nicht.";
-  return r==="hilfe"?`${a} Du hast es schon oft probiert. Heb die Hand und ruf Herrn Gündoğdu, dann schaut ihr zusammen auf deine Karte.`
+  return r==="hilfe"?`${a} Du hast es schon oft probiert. Heb die Hand und ruf ${lk("wen")}, dann schaut ihr zusammen auf deine Karte.`
     :`${a} Schau noch mal auf deine Karte und probier es wieder.`};
 function lernAbgeben(nr,woerter){
   if(!lzOffen(nr))return"zu";
@@ -526,7 +542,7 @@ function seiteStart(){
       <span class="sn-pill sn-ich"><span class="w-mini">${APP.bild(sitzung.tier,24)}</span> <b>${esc(t.name)}</b> · ${esc(sitzung.klasse)}</span><button class="sn-pill knopf" id="raus">Abmelden</button>`}</div></header>
   <div class="sn-raster">
     <div class="sn-links">${hero}${weg}</div>
-    <div class="sn-rechts">${lzKarte}${warm}</div>
+    <div class="sn-rechts">${VS||lzAn(sitzung?.klasse)?lzKarte:""}${warm}</div>
   </div>
   ${spiele}
   `;
@@ -574,7 +590,7 @@ function lernFenster(direkt){
     const los=()=>{const w=[...dlg.querySelectorAll(".dlzw")].map(x=>x.value),m=$("#dlzm");
       if(w.some(x=>!x.trim())){m.className="msg no";m.textContent=w.length===1?"Tippe deine Lösung ein.":"Füll alle Felder aus.";return}
       const r=lernAbgeben(nr,w);
-      if(r==="ok"){dlg.innerHTML=`${blatt(nr,true)}<h2>Super! Karte ${nr} ist abgegeben.</h2><p class="muted">Herr Gündoğdu sieht das jetzt.</p>`;dlg.classList.add("geschafft");
+      if(r==="ok"){dlg.innerHTML=`${blatt(nr,true)}<h2>Super! Karte ${nr} ist abgegeben.</h2><p class="muted">${esc(lkSatz("wer"))} sieht das jetzt.</p>`;dlg.classList.add("geschafft");
         setTimeout(()=>{if(dlg.isConnected){zu();if(!location.hash.includes("s/"))seiteStart()}},1600);return}
       m.className="msg no";m.textContent=lzMeldung(r,w);};
     $("#dlzab").onclick=los;dlg.querySelectorAll(".dlzw").forEach(x=>x.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();los()}});
@@ -815,14 +831,23 @@ let lDaten=null,lTimer=null,lPlanGesendet=false;
 
 /* Namen: lokal merken und (online) verschlüsselt beim Lehrer-Konto sichern, damit sie auf jedem Gerät da sind */
 let namenTimer=null,namenStand="";
+/* Wem gehören die Namen in diesem Browser? (seit 29.12.2026, zweite Lehrkraft) Meldet sich hier jemand anderes an, werden die Namen
+   des vorigen Kontos beiseitegelegt und kommen erst zurück, wenn dieses Konto sich wieder anmeldet. Nie mischen, nie ins fremde Konto sichern. */
+async function namenBesitzer(uid){if(!uid)return;const wer=lsGet("if5-namen-wer");
+  if(wer===uid)return;
+  const da=Object.keys(namen);let weg=!!wer;
+  if(!wer&&da.length){try{weg=!(await db.lMeineKinder(da)).length}catch(e){weg=true}}
+  if(weg){lsSet("if5-namen:"+(wer||"alt"),{namen,listen});const e=lsGet("if5-namen:"+uid);namen=e?.namen||{};listen=e?.listen||{}}
+  lsSet("if5-namen",namen);lsSet("if5-listen",listen);lsSet("if5-namen-wer",uid);lsDel("if5-namen:"+uid)}
 function namenMerken(){lsSet("if5-namen",namen);lsSet("if5-listen",listen);clearTimeout(namenTimer);
   namenTimer=setTimeout(async()=>{try{if(await db.lGeheimSpeichern({namen,listen}))namenStand="gesichert"}catch(e){namenStand="fehler"}},800)}
 async function namenHolen(){
   try{const g=await db.lGeheimLaden();if(g){namen={...(g.namen||{}),...namen};listen={...(g.listen||{}),...listen};lsSet("if5-namen",namen);lsSet("if5-listen",listen);namenStand="gesichert"}
     else if(db.online&&db.hatSchluessel()&&(Object.keys(namen).length||Object.keys(listen).length))namenMerken()}
-  catch(e){namenStand="fehler"}
+  /* Lässt sich nicht entschlüsseln = Passwort wurde neu gesetzt. Kennt dieser Browser die Namen noch, neu verschlüsselt sichern. */
+  catch(e){namenStand="fehler";if(e?.name==="OperationError"){if(Object.keys(namen).length)namenMerken();else namenStand="weg"}}
   try{const u=await db.lUebergabeHolen();
-    if(u){namen={...namen,...(u.namen||{})};listen={...listen,...(u.listen||{})};lsSet("if5-namen",namen);lsSet("if5-listen",listen);
+    if(u&&lProfil?.chef!==false){namen={...namen,...(u.namen||{})};listen={...listen,...(u.listen||{})};lsSet("if5-namen",namen);lsSet("if5-listen",listen);
       if(await db.lGeheimSpeichern({namen,listen})){await db.lUebergabeLoeschen();namenStand="gesichert"}}}
   catch(e){namenStand="fehler"}}
 
@@ -890,59 +915,9 @@ function stationenStand(kl){const r=regelDerKlasse(kl),heute=isoTag(new Date()),
     const wer=t=>t.g?`Gr. ${t.g}`:"Klasse";
     const info=!hand?plan:teile.filter(t=>t.hand).map(t=>`${wer(t)} ${t.offen?(spaeter?"schon offen":"wieder offen"):"geschlossen"}`).join(", ")+(spaeter?` · sonst ab ${d}`:"");
     return{st,i,auto,spaeter,teile,hand,eigen,offen:teile.some(t=>t.offen),info}})}
-/* ---------- Klasse anlegen / Unterricht ändern ----------
-   Die Lehrkraft gibt nur Tag, Beginn und Dauer ein. Anmelden ab PUFFER Minuten vorher und Stopp STOPP_MIN Minuten vor Ende rechnet die App selbst. */
-const DAUERN=[45,60,90];
+/* Klasse anlegen / ändern, Kinder eintragen, Hilfe, Konto: siehe src/einstieg.js */
 const unterrichtText=kl=>{const z=STUNDENPLAN.filter(x=>x.klasse===kl).sort((a,b)=>a.tag-b.tag||hm(a.von)-hm(b.von));
   return z.length?z.map(x=>`${TAGNAME[x.tag].slice(0,2)} ${x.von}–${uhr(hm(x.von)+x.min)}${x.gruppe?` (Gruppe ${x.gruppe})`:""}`).join(" · "):"noch kein Unterricht eingetragen"};
-function klasseDialog(kl){
-  const neu=!kl;let dlg=$("#kdlg");if(!dlg){dlg=document.createElement("dialog");dlg.id="kdlg";dlg.className="kdlg";document.body.append(dlg)}
-  let stunden=neu?[{gruppe:1,tag:1,von:"08:00",min:60},{gruppe:2,tag:3,von:"08:00",min:60}]:STUNDENPLAN.filter(x=>x.klasse===kl).map(x=>({...x}));
-  if(!stunden.length)stunden=[{gruppe:1,tag:1,von:"08:00",min:60}];
-  let geteilt=neu?true:stunden.some(x=>x.gruppe);
-  const r={...regelVon(kl)};if(neu){r.modus="woche";r.start=montagVon(isoTag(new Date()))}
-  const zeile=(x,i)=>`<div class="kstd" data-i="${i}">
-      ${geteilt?`<select data-f="gruppe" aria-label="Gruppe"><option value="1" ${x.gruppe===1?"selected":""}>Gruppe 1</option><option value="2" ${x.gruppe===2?"selected":""}>Gruppe 2</option></select>`:""}
-      <select data-f="tag" aria-label="Tag">${[1,2,3,4,5].map(t=>`<option value="${t}" ${x.tag===t?"selected":""}>${TAGNAME[t]}</option>`).join("")}</select>
-      <input type="time" data-f="von" value="${esc(x.von)}" step="300" aria-label="Beginn">
-      <select data-f="min" aria-label="Dauer">${[...new Set([...DAUERN,x.min])].sort((a,b)=>a-b).map(m=>`<option value="${m}" ${x.min===m?"selected":""}>${m} Min.</option>`).join("")}</select>
-      <button class="link kweg" data-weg="${i}" aria-label="Stunde entfernen" ${stunden.length<2?"disabled":""}>✕</button></div>`;
-  const zeigen=(fehler)=>{dlg.innerHTML=`<h2 style="margin:0 0 4px">${neu?"Neue Klasse":"Unterricht von "+esc(kl)}</h2>
-    <p class="muted small" style="margin:0 0 14px">${neu?"Die Klasse gehört dann zu deinem Konto. Andere Lehrkräfte sehen sie nicht.":"Gilt ab sofort. Kinder, Stände und Noten bleiben, wie sie sind."}</p>
-    ${neu?`<label class="kfeld"><b>Name der Klasse</b><input type="text" id="kname" maxlength="12" placeholder="zum Beispiel 5A" autocomplete="off" value="${esc(dlg.dataset.name||"")}"></label>`:""}
-    <p style="margin:14px 0 6px"><b>Wann ist Unterricht?</b></p>
-    <label class="regel-opt" style="margin:0 0 10px"><input type="checkbox" id="kgeteilt" ${geteilt?"checked":""}> Die Klasse ist in Gruppe 1 und Gruppe 2 geteilt</label>
-    <div id="kstunden">${stunden.map(zeile).join("")}</div>
-    <button class="link" id="kplus" style="margin-top:6px">+ weitere Stunde</button>
-    <p class="muted small" style="margin:8px 0 0">Die Kinder können sich ${PUFFER} Minuten vor Beginn anmelden. ${STOPP_MIN} Minuten vor Ende stoppt die Station automatisch. Ferien rechnet die App selbst heraus.</p>
-    ${neu?`<p class="muted small" style="margin:14px 0 0">Die Stationen öffnen automatisch, ab dieser Woche eine pro Schulwoche. Einzelne Stationen kannst du später selbst öffnen oder schließen.</p>`:""}
-    ${fehler?`<div class="msg no" style="margin-top:12px">${esc(fehler)}</div>`:""}
-    <div class="row" style="margin-top:18px;justify-content:flex-end"><button class="btn ghost" id="kzu">Abbrechen</button><button class="btn" id="kok">${neu?"Klasse anlegen":"Speichern"}</button></div>`;
-    const lesen=()=>{if(!geteilt)stunden.forEach(x=>x.gruppe=0);dlg.querySelectorAll(".kstd").forEach(z=>{const x=stunden[+z.dataset.i];z.querySelectorAll("[data-f]").forEach(f=>{const v=f.value;x[f.dataset.f]=f.dataset.f==="von"?v:+v})});
-      if(neu)dlg.dataset.name=$("#kname").value};
-    $("#kgeteilt").onchange=()=>{lesen();geteilt=$("#kgeteilt").checked;stunden.forEach((x,i)=>x.gruppe=geteilt?(i%2?2:1):0);zeigen()};
-    $("#kplus").onclick=()=>{lesen();const l=stunden[stunden.length-1];stunden.push({...l,gruppe:geteilt?(l.gruppe===1?2:1):0});zeigen()};
-    dlg.querySelectorAll("[data-weg]").forEach(b=>b.onclick=()=>{lesen();stunden.splice(+b.dataset.weg,1);zeigen()});
-    $("#kzu").onclick=()=>{dlg.close();delete dlg.dataset.name;lehrerZeigen()};
-    $("#kok").onclick=async()=>{lesen();
-      const name=neu?dlg.dataset.name.trim().replace(/\s+/g,"").toUpperCase():kl;
-      if(neu&&!/^[0-9A-ZÄÖÜ][0-9A-ZÄÖÜ\-]{0,11}$/.test(name))return zeigen("Bitte einen Namen eingeben, zum Beispiel 5A (nur Buchstaben, Zahlen und Bindestrich).");
-      if(neu&&KLASSEN.some(k=>k.toLowerCase()===name.toLowerCase()))return zeigen(`Die Klasse ${name} gibt es schon. Ihren Unterricht änderst du bei der Klasse unter „ändern“.`);
-      if(stunden.some(x=>!/^\d\d:\d\d$/.test(x.von)))return zeigen("Bitte bei jeder Stunde eine Uhrzeit eingeben.");
-      if(stunden.some(x=>hm(x.von)<7*60||hm(x.von)+x.min>18*60))return zeigen("Der Unterricht muss zwischen 07:00 und 18:00 Uhr liegen.");
-      /* Überschneidungen: untereinander und mit deinen anderen Klassen */
-      const ueber=(a,b)=>a.tag===b.tag&&hm(a.von)<hm(b.von)+b.min&&hm(b.von)<hm(a.von)+a.min;
-      for(let x=0;x<stunden.length;x++){const a=stunden[x];
-        for(let y=x+1;y<stunden.length;y++)if(ueber(a,stunden[y]))return zeigen(`Zwei Stunden am ${TAGNAME[a.tag]} überschneiden sich (${a.von} und ${stunden[y].von}).`);
-        const b=STUNDENPLAN.find(o=>o.klasse!==name&&ueber(a,o));
-        if(b)return zeigen(`${TAGNAME[a.tag]} ${a.von} überschneidet sich mit deiner Klasse ${b.klasse} (${b.von}–${uhr(hm(b.von)+b.min)}).`)}
-      $("#kok").disabled=true;
-      let erg;try{erg=await db.lKlasseSpeichern(name,{modus:r.modus,start:r.start,stunden},neu)}catch(e){return zeigen("Das hat nicht geklappt: "+(e.message||e))}
-      if(erg?.fehler==="vergeben")return zeigen(`Die Klasse ${name} gibt es schon. Wenn sie einer anderen Lehrkraft gehört, sprecht euch ab.`);
-      dlg.close();delete dlg.dataset.name;if(neu){lKlasse=name;lsSet("if5-lklasse",name)}
-      toast(neu?`Klasse ${name} angelegt`:`Unterricht von ${name} gespeichert`);await lehrerLaden()};};
-  delete dlg.dataset.name;zeigen();dlg.showModal()}
-
 /* ---------- Statistik je Teil: Welche Aufgabe ist zu schwer oder unklar? ---------- */
 let statStation=null,statAlle=false;
 function statistikDaten(kl,stid){const d=lDaten,st=STATIONEN.find(x=>x.id===stid);if(!st)return null;
@@ -994,12 +969,24 @@ function jsPdfLaden(){return window.jspdf?Promise.resolve():new Promise((ok,nein
 function emojiBild(e){try{const c=document.createElement("canvas");c.width=c.height=160;const x=c.getContext("2d");
   x.textAlign="center";x.textBaseline="middle";x.font='120px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';x.fillText(e,80,88);
   const d=x.getImageData(0,0,160,160).data;let n=0;for(let i=3;i<d.length;i+=40)if(d[i])n++;return n>20?c.toDataURL("image/png"):null}catch(err){return null}}
+/* Text ins PDF. Die Standardschrift kennt nur westeuropäische Zeichen; Namen wie „Işıl“ oder „Doğa“ kommen deshalb als Bild hinein. */
+function pdfText(doc,text,x,y,pt,fett){
+  if(!/[^\x20-\xff]/.test(text)){doc.setFont("helvetica",fett?"bold":"normal");doc.setFontSize(pt);doc.text(text,x,y);return}
+  const K=10,mm=pt*.3528,c=document.createElement("canvas"),g=c.getContext("2d"),f=`${fett?"bold ":""}${mm*K}px Arial,Helvetica,"Liberation Sans",sans-serif`;
+  g.font=f;c.width=Math.ceil(g.measureText(text).width)+4;c.height=Math.ceil(mm*K*1.4);g.font=f;g.fillStyle="#000";g.textBaseline="alphabetic";g.fillText(text,0,mm*K);
+  doc.addImage(c.toDataURL("image/png"),"PNG",x,y-mm,c.width/K,c.height/K)}
+/* Gezeichnetes Tier als Bild (gleich wie auf dem Bildschirm); geht das nicht, das Emoji */
+function tierBildPng(name,emoji){return new Promise(ok=>{const s=typeof figurBild==="function"&&figurBild(name,320);if(!s||!/^\s*<svg/.test(s))return ok(emojiBild(emoji));
+  /* über den HTML-Leser: der verzeiht doppelte Angaben, ein <img> mit SVG nicht */
+  const t=document.createElement("div");t.innerHTML=s;const svg=new XMLSerializer().serializeToString(t.firstElementChild),i=new Image();
+  i.onload=()=>{try{const c=document.createElement("canvas");c.width=c.height=320;c.getContext("2d").drawImage(i,0,0,320,320);ok(c.toDataURL("image/png"))}catch(e){ok(emojiBild(emoji))}};
+  i.onerror=()=>ok(emojiBild(emoji));i.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)})}
 async function kaertchenPdf(kl,kinder){
   try{await jsPdfLaden()}catch(e){return toast("Hat nicht geklappt: "+e.message)}
   const {jsPDF}=window.jspdf,doc=new jsPDF({unit:"mm",format:"a4"});
   const RAND=10,SP=2,ZE=5,B=(210-2*RAND)/SP,H=(297-2*RAND)/ZE;
   const gruppen=[1,2,0].map(g=>kinder.filter(k=>gruppeVon(k).g===g).sort((a,b)=>(namen[a.id]||"~").localeCompare(namen[b.id]||"~","de"))).map((ks,i)=>({g:[1,2,0][i],ks})).filter(x=>x.ks.length);
-  const bilder={};let seite=0;
+  const bilder={};let seite=0;for(const k of kinder)bilder[tierInfo(k.tier).emoji]=await tierBildPng(k.tier,tierInfo(k.tier).emoji);
   const linien=()=>{doc.setDrawColor(150);doc.setLineWidth(.2);doc.setLineDashPattern([2,1.5],0);
     for(let i=0;i<=SP;i++)doc.line(RAND+i*B,RAND,RAND+i*B,297-RAND);for(let j=0;j<=ZE;j++)doc.line(RAND,RAND+j*H,210-RAND,RAND+j*H);doc.setLineDashPattern([],0)};
   gruppen.forEach(({g,ks})=>{for(let i=0;i<ks.length;i++){const pos=i%(SP*ZE);
@@ -1007,14 +994,13 @@ async function kaertchenPdf(kl,kinder){
     const k=ks[i],t=tierInfo(k.tier),x=RAND+(pos%SP)*B,y=RAND+Math.floor(pos/SP)*H,P=6;
     doc.setTextColor(90);doc.setFont("helvetica","normal");doc.setFontSize(9);
     doc.text("Informatik 5",x+P,y+P+2);doc.text(`Klasse ${k.klasse} · ${g?gruppenText(k.klasse,g):""}`,x+B-P,y+P+2,{align:"right"});
-    doc.setTextColor(0);doc.setFont("helvetica","bold");doc.setFontSize(15);doc.text(namen[k.id]||" ",x+P,y+P+10);
-    if(!(t.emoji in bilder))bilder[t.emoji]=emojiBild(t.emoji);
+    doc.setTextColor(0);pdfText(doc,namen[k.id]||" ",x+P,y+P+10,15,true);
     const bx=bilder[t.emoji]?20:0;if(bx)doc.addImage(bilder[t.emoji],"PNG",x+P,y+20,18,18);
     doc.setFont("helvetica","normal");doc.setFontSize(10);doc.setTextColor(90);doc.text("Dein Tier",x+P+bx+2,y+26);
     doc.setTextColor(0);doc.setFont("helvetica","bold");doc.setFontSize(24);doc.text(t.name,x+P+bx+2,y+35);
     doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(60);
     doc.text(`So geht's: Lesezeichen "Informatik 5"  >  ${k.klasse}  >  ${t.name}`,x+P,y+H-P)}});
-  doc.save(`Informatik5-Kaertchen-${kl}.pdf`);toast("PDF ist heruntergeladen. Öffnen und drucken.")}
+  doc.save(`Informatik5-Kaertchen-${kl}.pdf`);lsSet("if5-kaertchen-"+kl,kinder.length);toast("PDF ist heruntergeladen. Öffnen und drucken.")}
 
 /* ---------- Bausteine für Stationen ---------- */
 

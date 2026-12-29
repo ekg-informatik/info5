@@ -71,3 +71,7 @@ Klassenliste jedes Schuljahr oben in `src/app.js` (`KLASSEN`), dazu `STUNDENPLAN
 ## Bewertung
 
 Wie im Notenbuch: **+** ab 90 % der Punkte, **o** ab 70 %, sonst **−** (Grenzen `PLUS_AB`, `O_AB` in `src/app.js`), dazu Schulnote mit Tendenz. Jeder falsche Versuch kostet 1 Punkt (höchstens die Hälfte des Teils). Bewertet wird, was bearbeitet wurde, mindestens aber 60 % der Station (`SOLL_ANTEIL`); was bis dahin fehlt, zählt 0. Die Lehrer-Ansicht zeigt unter „Für das Notenbuch · heute“ alle Zeichen des Tages zum Übertragen.
+
+## Weitere Lehrkräfte
+Jede Lehrkraft hat ein eigenes Konto und sieht nur ihre eigenen Klassen (Regeln in der Datenbank). Die Leitung (`lehrkraefte.chef`) legt Konten in der Lehrer-Ansicht unter **Konto** an und gibt E-Mail und Startpasswort selbst weiter; es geht keine Mail raus. Beim ersten Anmelden legt die Lehrkraft ein eigenes Passwort fest, danach führt die App durch Klasse, Kinder und Kärtchen (`src/einstieg.js`). Technik: Edge Function `supabase/functions/lehrkraft-konto`, Tabellen und Regeln `supabase/2026-12-29-kollegen.sql`.
+Der Name der Lehrkraft auf den Kinderseiten kommt aus dem Profil: in Texten immer `lk("wer"|"wen"|"wem")` benutzen, nie einen Namen fest hineinschreiben. Lernzeit-Karten sind pro Klasse abschaltbar (`klassen.stationen._lernzeit=false`).

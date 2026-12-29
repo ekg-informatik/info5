@@ -56,7 +56,7 @@ station({
         {t:"Nachrichten nur von Freunden",ic:"blase",sicher:true,start:false,warum:"Sonst können dir Fremde schreiben.",sieht:"Fremde können Mia schreiben"},
         {t:"Dunkles Design",ic:"gluehbirne",sicher:null,start:false}],
       merke:"Stell dein Profil auf <b>privat</b>. Standort und Handynummer bleiben aus."}),
-    fehlerJagd({titel:"Fremde im Spiele-Chat",punkte:15,skin:"spiel",auftrag:"Ein Fremder schreibt dir im Spiel. Finde die <b>4 Stopp-Stellen</b>!",kopf:{von:"Gamer_Kevin_12"},
+    fehlerJagd({titel:"Fremde im Spiele-Chat",punkte:15,skin:"spiel",auftrag:"Ein Fremder schreibt dir im Spiel. Finde die <b>4 Stopp-Stellen</b>!",kopf:{von:"Gamer_Pro_12"},
       teile:[["Hey, du spielst echt gut!"],["Wollen wir zusammen ein Level spielen?"],["Schick mir doch mal ein Foto von dir.",true,"Fremde brauchen kein Foto von dir."],
         ["Ich schenk dir 1000 Münzen für deine Handynummer.",true,"Geschenke gegen Daten sind eine Falle."],["Lass uns lieber in einer anderen App schreiben.",true,"Fremde wollen dorthin, wo niemand mitliest."],
         ["Sag deinen Eltern nichts, das ist unser Geheimnis.",true,"Alarm! Solche Geheimnisse musst du nie für dich behalten."]],

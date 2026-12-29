@@ -49,7 +49,7 @@ const kindPillen=()=>VS?vsLeiste()
 
 /* Datenbank nicht erreichbar */
 function weltFehler(){welt();$("#app").innerHTML=wKopf()+`<main class="w-eingang"><section class="w-buehne"><div class="w-figur">${wEmo("🔌",72)}</div>
-  <div><p class="w-eyebrow">Keine Verbindung</p><h1>Die Seite hat gerade keine Verbindung.</h1><p class="w-unter">Lade die Seite neu. Wenn das nicht hilft, sag Herrn Gündoğdu Bescheid.</p>
+  <div><p class="w-eyebrow">Keine Verbindung</p><h1>Die Seite hat gerade keine Verbindung.</h1><p class="w-unter">Lade die Seite neu. Wenn das nicht hilft, sag ${esc(lk("wem"))} Bescheid.</p>
   <div style="margin-top:14px"><button class="w-btn gross" id="wneu">Neu laden <span class="w-pf">›</span></button></div></div></section></main>`;
   $("#wneu").onclick=()=>location.reload()}
 
@@ -60,6 +60,7 @@ function wegVorschau(){const P=PFAD();if(!P.length)return"";const sp=P.length<=9
 const vorschauFuss=()=>db.online?"":`<p class="w-hinweis" style="text-align:center">Vorschau: Alles wird nur in diesem Browser gespeichert.</p>`;
 
 async function seiteKlasse(direkt=true){
+  lkKlasse=null;
   let offen=[];try{offen=await db.offeneKlassen()}catch(e){}
   if(direkt&&offen.length===1)return seiteTier(offen[0]);
   dialogeZu();welt();document.body.dataset.seite="kompakt";
@@ -89,11 +90,14 @@ function kursBand(kl){const n=naechsteKurz(kl),P=PFAD(),r=regelVon(kl),heute=iso
   </div>`}
 
 async function seiteTier(klasse){
+  lkKlasse=klasse;
   dialogeZu();welt();document.body.dataset.seite="kind";
   $("#app").innerHTML=wKopf(`<span class="w-pill">${APP.klasse} <b>${esc(klasse)}</b></span>${KLASSEN.length>1?`<button class="w-pill" id="zur">Andere ${APP.klasse}</button>`:""}`)+
     `<main class="w-eingang" id="liste"><section class="w-karte"><p class="muted">Einen Moment …</p></section></main>`;
   if($("#zur"))$("#zur").onclick=()=>seiteKlasse(false);
-  let r;try{r=await db.tiere(klasse)}catch(e){
+  let r,fehl;try{r=await db.tiere(klasse)}catch(e){fehl=true}
+  if(lkKlasse!==klasse||!$("#liste"))return;   // inzwischen woanders
+  if(fehl){
     $("#liste").innerHTML=`<section class="w-karte"><div class="w-meldung no">Keine Verbindung. Versuch es gleich noch mal.</div><div class="w-leiste"><button class="w-btn" id="neu">Noch mal</button></div></section>`;
     $("#neu").onclick=()=>seiteTier(klasse);return}
   if(!r.offen){document.body.dataset.seite="kompakt";
@@ -118,9 +122,9 @@ async function seiteTier(klasse){
       ${zt?`<div class="w-vorschlag">${wBild(zt.tier,52)}<div><p>Letztes Mal an diesem Platz</p><strong>Bist du ${artikel(zt.tier)} ${esc(tierInfo(zt.tier).name)}?</strong></div><button class="w-btn" id="dasbinich">Ja!</button></div>`:""}</section>
     <section class="w-karte">${liste.length?`<div class="w-tiere">${liste.map(x=>{const t=tierInfo(x.tier);
       return`<button class="w-tier" data-t="${esc(x.tier)}" ${x.besetzt?"disabled":""}>${x.besetzt?`<span class="w-besetzt">besetzt</span>`:""}${wBild(x.tier,60)}<span>${esc(t.name)}</span></button>`}).join("")}</div>`
-      :`<p class="muted">In dieser ${APP.klasse} gibt es noch keine ${APP.tiere}. Frag Herrn Gündoğdu.</p>`}</section>
+      :`<p class="muted">In dieser ${APP.klasse} gibt es noch keine ${APP.tiere}. Frag ${esc(lk("wen"))}.</p>`}</section>
     <div id="m" class="w-meldung no"></div>
-    <div class="w-fuss"><span>${APP.deinsG} ist grau? Dann sag sofort Herrn Gündoğdu Bescheid.</span><span>Du findest ${APP.deins} nicht oder weißt es nicht mehr? Frag Herrn Gündoğdu.</span></div>`;
+    <div class="w-fuss"><span>${APP.deinsG} ist grau? Dann sag sofort ${esc(lk("wem"))} Bescheid.</span><span>Du findest ${APP.deins} nicht oder weißt es nicht mehr? Frag ${esc(lk("wen"))}.</span></div>`;
   const listeEl=$("#liste");
   const rein=async(tier,knoepfe)=>{knoepfe.forEach(x=>x.disabled=true);listeEl.dataset.busy="1";
     let r;try{r=await db.anmelden(klasse,tier)}catch(e){r={fehler:"netz"}}
@@ -159,8 +163,8 @@ function anmeldeErgebnis(klasse,tier,r,nochmal){
     if(un){Object.entries(un.staende).forEach(([id,p])=>{if(weiterAls(p,staende[id])){staende[id]=p;pushWarte.add(id)}});
       lsSet(APP.pre+"-ungesendet",(lsGet(APP.pre+"-ungesendet")||[]).filter(x=>x!==un&&!(x.klasse===klasse&&x.tier===tier)));setTimeout(hochladen,500)}
     staendeLokal();toast(`Hallo ${t.name}!`);ssSet(APP.pre+"-lz-erinnern",1);location.hash="";render();planLaden();return}
-  const T={besetzt:`Diese${APP.tier==="Figur"?" Figur":"s Tier"} ist schon an einem anderen Platz angemeldet. Sag Herrn Gündoğdu Bescheid.`,zu:`Die ${APP.klasse} ist gerade geschlossen.`,
-    unbekannt:`Diese${APP.tier==="Figur"?" Figur":"s Tier"} gibt es nicht mehr.`,fremd:`Diese${APP.tier==="Figur"?" Figur":"s Tier"} gehört zur anderen Gruppe. Nimm ${APP.deins.replace("dein ","dein eigenes ")}! Du weißt es nicht? Frag Herrn Gündoğdu.`,vergeben:"Das hat sich gerade jemand anderes genommen.",voll:`Die ${APP.klasse} ist voll. Sag Herrn Gündoğdu Bescheid.`,netz:"Keine Verbindung. Versuch es noch mal."};
+  const T={besetzt:`Diese${APP.tier==="Figur"?" Figur":"s Tier"} ist schon an einem anderen Platz angemeldet. Sag ${lk("wem")} Bescheid.`,zu:`Die ${APP.klasse} ist gerade geschlossen.`,
+    unbekannt:`Diese${APP.tier==="Figur"?" Figur":"s Tier"} gibt es nicht mehr.`,fremd:`Diese${APP.tier==="Figur"?" Figur":"s Tier"} gehört zur anderen Gruppe. Nimm ${APP.deins.replace("dein ","dein eigenes ")}! Du weißt es nicht? Frag ${lk("wen")}.`,vergeben:"Das hat sich gerade jemand anderes genommen.",voll:`Die ${APP.klasse} ist voll. Sag ${lk("wem")} Bescheid.`,netz:"Keine Verbindung. Versuch es noch mal."};
   const m=document.querySelector("dialog[open] #dm")||$("#m");if(m){m.textContent=T[r.fehler]||"Das hat nicht geklappt.";m.scrollIntoView?.({block:"center",behavior:"smooth"})}
   if(r.fehler==="netz")nochmal();else if(r.fehler==="vergeben"||r.fehler==="besetzt"||r.fehler==="unbekannt"||r.fehler==="fremd")setTimeout(()=>seiteTier(klasse),r.fehler==="fremd"?4500:2800);else nochmal();
 }
@@ -174,8 +178,8 @@ function seiteErgebnis(st,prog){
   const titel=z==="+"?`Mission erfüllt, ${name}!`:z==="o"?`Gut gemacht, ${name}!`:`Station beendet, ${name}.`;
   const fz=Object.values(prog.fehler||{}).reduce((a,b)=>a+b,0);
   const meld=[prog.gestoppt&&!bw.lehrer?`<div class="w-meldung">Die Zeit war um. Deine Note zählt, was du bis dahin geschafft hast.</div>`:"",
-    bw.lehrer?`<div class="w-meldung">Diese Note hat Herr Gündoğdu festgelegt.</div>`:"",
-    bw.stern?`<div class="w-meldung gelb">⭐ Herr Gündoğdu hat gesehen, wie viel Mühe du dir gegeben hast. Darum ist deine Note eine Stufe besser.</div>`:""].filter(Boolean).join("");
+    bw.lehrer?`<div class="w-meldung">Diese Note hat ${esc(lk("wer"))} festgelegt.</div>`:"",
+    bw.stern?`<div class="w-meldung gelb">⭐ ${esc(lkSatz("wer"))} hat gesehen, wie viel Mühe du dir gegeben hast. Darum ist deine Note eine Stufe besser.</div>`:""].filter(Boolean).join("");
   const spiel=!VS&&z==="+"&&spielZeit();
   $("#app").innerHTML=wKopf(kindPillen())+`<main class="w-eingang w-mitte">
     <div class="w-erg">
@@ -188,7 +192,7 @@ function seiteErgebnis(st,prog){
         <div class="w-zahl"><small>Gearbeitet</small><b>${zeit(prog.aktiv)}</b></div>
         <div class="w-zahl"><small>Fertig am</small><b style="font-size:1.15rem;line-height:1.5">${new Date(prog.fertig).toLocaleString("de-DE",{weekday:"short",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</b></div></div>
         ${meld?`<div style="display:grid;gap:8px;margin-top:10px">${meld}</div>`:""}
-        <div class="w-zeig"><span aria-hidden="true">🙋</span><div>Zeig dieses Ergebnis Herrn Gündoğdu.${st.kreativ?" Die Note für Kreativität gibt Herr Gündoğdu.":""}</div></div></section>
+        <div class="w-zeig"><span aria-hidden="true">🙋</span><div>Zeig dieses Ergebnis ${esc(lk("wem"))}.${st.kreativ?` Die Note für Kreativität gibt ${esc(lk("wer"))}.`:""}</div></div></section>
     </div>
     ${st.ergebnis?`<section class="w-karte">${st.ergebnis(prog.daten)}</section>`:""}
     <div class="w-leiste noprint">${offen.length?`<p class="w-hinweis">Du kannst deine Note verbessern: Du machst nur ${teile} noch einmal, bei denen du Punkte verloren hast. Deine Punkte können dabei nur mehr werden.</p>`:""}
@@ -220,7 +224,10 @@ async function seiteLehrer(){
   if(!(await db.lSitzung()))return lehrerLogin();
   welt(true,"lehrer");document.body.dataset.seite="lehrer";
   $("#app").innerHTML=`<div class="w-lkopf">${wKopf("","Lehrkraft")}</div><section class="w-karte"><p class="muted">Lade …</p></section><div id="lb"></div>`;
-  if(db.online&&!lPlanGesendet){try{await db.lPlanUebertragen();lPlanGesendet=true}catch(e){toast("Stundenplan konnte nicht übertragen werden")}}
+  try{lProfil=await db.lProfil()}catch(e){lProfil=null}
+  if(lProfil?.start)return ersteAnmeldung();   // Startpasswort: erst ein eigenes festlegen, vorher werden keine Namen gesichert
+  if(lProfil){lsSet("if5-lprofil",{anrede:lProfil.anrede,name:lProfil.name});await namenBesitzer(lProfil.id)}
+  if(db.online&&!lPlanGesendet&&lProfil?.chef){try{await db.lPlanUebertragen();lPlanGesendet=true}catch(e){toast("Stundenplan konnte nicht übertragen werden")}}
   await namenHolen();
   await lehrerLaden();
   lTimer=setInterval(()=>{if(location.hash==="#lehrer"&&!document.hidden&&!document.activeElement?.matches("input,textarea,select")&&!document.querySelector("dialog[open]"))lehrerLaden()},20000);
@@ -233,9 +240,10 @@ function lehrerLogin(){
     <h1 style="font-size:1.9rem;margin-top:8px">Willkommen zurück</h1><p class="muted">Melde dich mit deinem Lehrer-Konto an.</p>
     <form id="f"><label for="e">E-Mail</label><input type="text" id="e" autocomplete="username" inputmode="email">
       <label for="p">Passwort</label><input type="password" id="p" autocomplete="current-password">
-      <button class="w-btn gross">Anmelden</button><div id="m" class="w-meldung no" style="margin-top:12px"></div></form></section>
+      <button class="w-btn gross">Anmelden</button><div id="m" class="w-meldung no" style="margin-top:12px"></div></form>
+    <details class="w-mehr" style="margin-top:14px"><summary>Passwort vergessen?</summary><p class="w-hinweis" style="margin-top:8px">Wer dir den Zugang gegeben hat, kann dir ein neues Startpasswort geben. Damit meldest du dich an und legst dir wieder ein eigenes fest. Klassen und Noten bleiben erhalten.</p></details></section>
     <p class="w-hinweis" style="text-align:center;margin-top:14px"><a class="w-link" href="${APP.schueler()}">Zur Schüler-Seite</a> · Version ${VERSION}</p></main>`;
-  $("#f").onsubmit=async e=>{e.preventDefault();try{await db.lAnmelden($("#e").value.trim(),$("#p").value);seiteLehrer()}catch(err){$("#m").textContent="Anmeldung fehlgeschlagen. Prüf E-Mail und Passwort."}};
+  $("#f").onsubmit=async e=>{e.preventDefault();try{await db.lAnmelden($("#e").value.trim(),$("#p").value);seiteLehrer()}catch(err){$("#m").textContent=/fetch|network/i.test(err.message||"")?"Keine Verbindung. Prüf das Internet.":"Anmeldung fehlgeschlagen. Prüf E-Mail und Passwort."}};
 }
 
 /* Note festlegen */
@@ -344,38 +352,27 @@ async function namenZuteilen(kl,kinder,dazu){
     namenMerken();toast(neu.length?`${neu.length} ${neu.length===1?"Kind hat":"Kinder haben"} ${APP.einTier} bekommen.`:"Liste gespeichert.");await lehrerLaden();return true}
   catch(e){namenMerken();toast("Hat nicht geklappt: "+(e.message||e));await lehrerLaden();return false}}
 function kindNeuDialog(kl,kinder){
-  const frei=TIERE.map(t=>t[1]).filter(t=>!kinder.some(k=>k.tier===t)),dlg=wDialog();
+  const frei=TIERE.map(t=>t[1]).filter(t=>!kinder.some(k=>k.tier===t)),dlg=wDialog(),gr=gruppenDerKlasse(kl);let ng=gr[0]||null;
   let wahl=frei[Math.floor(Math.random()*frei.length)];
   dlg.innerHTML=`<button class="w-x" aria-label="Schließen">✕</button><h2>Kind hinzufügen</h2>
     ${frei.length?`<label class="w-label">Name<input class="w-feld" id="nname" placeholder="Vorname oder Vor- und Nachname" autocomplete="off"></label>
     <p class="w-label" style="margin-top:12px">${APP.deinsG.replace(/^Dein/,"Sein")} <small class="muted">(zufällig gewählt, zum Wechseln antippen)</small></p>
+    ${gr.length?`<div class="ei-seg" id="ngr" style="margin:12px 0 0">${gr.map((g,i)=>`<button type="button" data-g="${g}" class="${i===0?"an":""}">${esc(gruppenText(kl,g,true))}</button>`).join("")}</div>`:""}
     <div class="w-tierwahl">${frei.map(t=>`<button class="w-tw${t===wahl?" an":""}" data-t="${esc(t)}" title="${esc(t)}">${wBild(t,34)}<small>${esc(t)}</small></button>`).join("")}</div>
     <div class="w-leiste"><span class="w-hinweis" id="nhin"></span><button class="w-btn" id="nok">Hinzufügen</button></div>`
     :`<p>Alle ${APP.tiere} sind vergeben.</p>`}`;
   dlg.querySelector(".w-x").onclick=()=>dlg.close();
   dlg.querySelectorAll(".w-tw").forEach(b=>b.onclick=()=>{wahl=b.dataset.t;dlg.querySelectorAll(".w-tw").forEach(x=>x.classList.toggle("an",x===b))});
+  dlg.querySelectorAll("#ngr button").forEach(b=>b.onclick=()=>{ng=+b.dataset.g;dlg.querySelectorAll("#ngr button").forEach(x=>x.classList.toggle("an",x===b))});
   const ok=dlg.querySelector("#nok");
   if(ok){const go=async()=>{const n=dlg.querySelector("#nname").value.trim().replace(/\s+/g," ");
       if(!n){dlg.querySelector("#nhin").textContent="Bitte einen Namen eingeben.";return dlg.querySelector("#nname").focus()}
       if(kinder.some(k=>namen[k.id]===n)){dlg.querySelector("#nhin").textContent="Diesen Namen gibt es schon.";return}
-      ok.disabled=true;try{const id=await db.lKindAnlegen(kl,wahl);namen[id]=n;listen[kl]=[...new Set([...(listen[kl]||[]),n])];namenMerken();
+      ok.disabled=true;try{const id=(await db.lKinderAnlegen(kl,[{tier:wahl,gruppe:ng}]))[wahl];namen[id]=n;listen[kl]=[...new Set([...(listen[kl]||[]),n])];namenMerken();
         dlg.close();toast(`${n} ist jetzt ${tierInfo(wahl).emoji} ${wahl}.`);await lehrerLaden()}
       catch(e){ok.disabled=false;dlg.querySelector("#nhin").textContent="Hat nicht geklappt: "+(e.message||e)}};
     ok.onclick=go;dlg.querySelector("#nname").onkeydown=e=>{if(e.key==="Enter")go()}}
   dlg.showModal();dlg.querySelector("#nname")?.focus()}
-function listeDialog(kl,kinder){const dlg=wDialog();
-  dlg.innerHTML=`<button class="w-x" aria-label="Schließen">✕</button><h2>Namensliste einfügen</h2>
-    <p class="muted" style="margin:4px 0 10px">Ein Name pro Zeile, z. B. die Spalte aus Excel kopieren und hier einfügen. Neue Namen bekommen automatisch ${APP.einTier}, wer schon da ist, bleibt wie er ist.</p>
-    <textarea class="w-feld" id="lfeld" spellcheck="false" rows="9" placeholder="Azra&#10;Oday&#10;Hamza Muharrem&#10;…"></textarea>
-    <div class="w-leiste"><span class="w-hinweis" id="lhin">0 neue Namen</span><button class="w-btn" id="lok" disabled>${APP.tiere} zuteilen</button></div>`;
-  const f=dlg.querySelector("#lfeld"),ok=dlg.querySelector("#lok"),hin=dlg.querySelector("#lhin");
-  const namenAus=()=>[...new Set(f.value.split(/[\n;\t]+/).map(x=>x.trim().replace(/\s+/g," ")).filter(Boolean))];
-  const neuN=()=>namenAus().filter(n=>!kinder.some(k=>namen[k.id]===n));
-  f.oninput=()=>{const a=namenAus().length,n=neuN().length;hin.textContent=a?`${n} ${n===1?"neuer Name":"neue Namen"}${a-n?`, ${a-n} schon da`:""}`:"0 neue Namen";ok.disabled=!n};
-  dlg.querySelector(".w-x").onclick=()=>dlg.close();
-  ok.onclick=async()=>{ok.disabled=true;if(await namenZuteilen(kl,kinder,neuN()))dlg.close();else ok.disabled=false};
-  dlg.showModal();f.focus()}
-
 /* Seit 07.12.2026: Figuren, mit denen in der Stunde der ANDEREN Halbgruppe gearbeitet wurde (zwei Kinder teilen sich eine Figur?).
    Grundlage: Beginn und Ende jeder Station. Die Lehrkraft kann einen Fund mit „Passt“ ausblenden (bleibt in diesem Browser). */
 function fremdeStunden(kl,kinder){const d=lDaten,ok=new Set(lsGet(APP.pre+"-fremd-ok")||[]),plan=STUNDENPLAN.filter(s=>s.klasse===kl&&s.gruppe),z=[];
@@ -404,8 +401,8 @@ function heuteZeilen(kl,kinder){const d=lDaten,heute=new Date().toDateString(),z
 
 /* Stationen öffnen/schließen (Reiter „Stationen“) */
 function wStationen(kl){const z=stationenStand(kl),r=regelDerKlasse(kl),P=PFAD();
-  return`<section class="w-karte"><div class="w-k-kopf"><h2>Stationen · ${esc(kl)}</h2><span>${z.some(x=>x.hand)?"von dir angepasst":r.modus==="woche"?"öffnen automatisch, eine pro Woche":"alle offen"}</span></div>
-    <p class="w-hinweis" style="margin:0 0 12px">Jede Woche öffnet automatisch die nächste Station. Ist eine Gruppe schneller, öffne ihr die nächste Station früher: Wer die Station der Woche fertig hat, darf dann weitermachen. Nächste Woche geht es für alle im normalen Takt weiter.</p>
+  return`<section class="w-karte"><div class="w-k-kopf"><h2>Stationen · ${esc(kl)}</h2><span>${z.some(x=>x.hand)?"von dir angepasst":r.modus==="woche"?"öffnen automatisch, eine pro Woche":r.modus==="tag"?"nach jeder Stunde weiter":"alle offen"}</span></div>
+    <p class="w-hinweis" style="margin:0 0 12px">${r.modus==="tag"?"Die Kinder machen die Stationen der Reihe nach, pro Stunde beginnt höchstens eine neue. Nichts wird zugemacht, was nicht fertig ist. Mit den Schaltern kannst du einzelne Stationen selbst öffnen oder schließen.":`Jede Woche öffnet automatisch die nächste Station. Ist eine Gruppe schneller, öffne ihr die nächste Station früher: Wer die Station der Woche fertig hat, darf dann weitermachen. Nächste Woche geht es für alle im normalen Takt weiter.`} Startwoche ändern: oben bei „Unterricht“ auf „ändern“.</p>
     <ol class="w-stliste">${z.map(x=>`<li class="w-st${x.hand?" hand":""}${x.auto?" jetzt":""}" style="--kf:${kFarbe(x.st,x.i)}"><span class="w-nr">${APP.nr(x.st,x.i)}</span>${pix(x.st.id,26)}
       <span><b>${esc(x.st.titel)}</b><small>${esc(x.info)}${x.eigen?` · <button class="w-link" style="font-size:.84rem" data-auto="${x.st.id}">wieder wie geplant</button>`:""}</small></span>
       <span class="w-st-sch">${x.teile.map(t=>`<button class="w-schalter" role="switch" aria-checked="${t.offen}" data-st="${x.st.id}" data-g="${t.g}" aria-label="${esc(x.st.titel)}${t.g?" Gruppe "+t.g:""} ${t.offen?"schließen":"öffnen"}"><i></i>${t.g?"Gruppe "+t.g:t.offen?"offen":"zu"}</button>`).join("")}</span></li>`).join("")}</ol></section>`}
@@ -448,17 +445,17 @@ function fruehAufraeumen(kl){const r=regelDerKlasse(kl);if(r.modus!=="woche"||lA
   db.lStationen(kl,neu).then(()=>{if(lDaten?.regeln?.[kl])lDaten.regeln[kl].stationen=neu;toast(`Stationen ${kl}: ${weg} früher geöffnete ${weg===1?"Station läuft":"Stationen laufen"} jetzt nach Plan weiter – nichts mehr nötig.`);lehrerZeigen()}).catch(()=>{lAufgeraeumt[kl]=false})}
 function lehrerZeigen(){
   welt(true,"lehrer");
-  const kopfRechts=`<a class="w-pill" href="#v">Stationen ansehen</a>${db.online?`<button class="w-pill" id="lraus">Abmelden</button>`:""}`;
+  const kopfRechts=`<button class="w-pill" id="lhilfe">Hilfe</button><a class="w-pill" href="#v">Stationen ansehen</a><button class="w-pill" id="lkonto">Konto</button>${db.online?`<button class="w-pill" id="lraus">Abmelden</button>`:""}`;
   const d=lDaten,kl=lKlasse;
   const klassenwahl=`<nav class="w-klassenwahl" aria-label="Klassen">${KLASSEN.map(k=>{const fgk=d.freigaben[k]||{};const auf=offenAus(k,fgk);
     return`<button class="w-kl${k===kl?" an":""}" data-kl="${esc(k)}">${auf?`<i class="w-punkt" title="gerade offen"></i>`:""}${esc(k)} <small>${d.kinder.filter(x=>x.klasse===k).length}</small></button>`}).join("")}
     <button class="w-kl neu" id="kneu">+ ${APP.klasse}</button></nav>`;
   const kopfHtml=`<div class="w-lkopf"><header class="w-top noprint"><div class="w-brand">${LOGO}<span>${APP.name}</span><em>Lehrkraft</em></div>${KLASSEN.length?klassenwahl:""}<div class="w-rechts">${kopfRechts}</div></header></div>`;
-  const binde=()=>{if($("#lraus"))$("#lraus").onclick=async()=>{await db.lAbmelden();seiteLehrer()};
+  const binde=()=>{$("#lhilfe").onclick=()=>hilfeFenster();$("#lkonto").onclick=()=>kontoFenster();
+    if($("#lraus"))$("#lraus").onclick=async()=>{await db.lAbmelden();seiteLehrer()};
     document.querySelectorAll("[data-kl]").forEach(b=>b.onclick=()=>{lKlasse=b.dataset.kl;lsSet(APP.pre+"-lklasse",lKlasse);lehrerZeigen()});
     if($("#kneu"))$("#kneu").onclick=()=>klasseDialog(null)};
-  if(!kl){$("#app").innerHTML=kopfHtml+`<section class="w-karte w-leer"><span class="w-gross">👋</span><div><h2>Willkommen!</h2><p class="muted">Du hast noch keine ${APP.klasse}. Leg deine erste an: Name, wann Unterricht ist, fertig.</p>
-    <div style="margin-top:12px"><button class="w-btn" id="kneu2">${APP.klasse} anlegen</button></div></div></section>`;binde();$("#kneu2").onclick=()=>klasseDialog(null);return}
+  if(!kl){$("#app").innerHTML=kopfHtml+willkommenHtml();binde();$("#kneu2").onclick=()=>klasseDialog(null);return}
   const kinder=d.kinder.filter(k=>k.klasse===kl);
   const fg=d.freigaben[kl]||{},nun=Date.now();
   const offen=offenAus(kl,fg),hand=(fg.zu_bis||0)>nun?"zu":(fg.offen_bis||0)>nun?"offen":null;
@@ -482,7 +479,7 @@ function lehrerZeigen(){
       <div class="w-kpi">${kreisNoten.length?notenKreis(kreisNoten):`<b>–</b><span>Noten <br>von heute</span>`}</div>
     </div></section>`;
   const ohneNamen=kinder.length&&!kinder.some(k=>namen[k.id]);
-  const namenFehlen=ohneNamen?`<section class="w-namen-fehlen noprint"><span class="w-nf-ic">${W_IC.liste}</span><div><b>Die Namen fehlen noch</b><small>Lade einmal deine Namensliste${APP.pre==="if7"?" (Datei <code>WP7-Namensliste.json</code>)":""}. Danach stehen die Namen hier statt „${esc(tierInfo(kinder[0].tier).name)} – wer?“. Sie bleiben nur in deinem Lehrer-Konto.</small></div>
+  const namenFehlen=ohneNamen?`<section class="w-namen-fehlen noprint"><span class="w-nf-ic">${W_IC.liste}</span><div><b>Die Namen fehlen noch</b><small>${namenStand==="weg"?"Nach einem neuen Passwort sind sie nur an dem Gerät lesbar, das du sonst benutzt. Melde dich dort einmal an, dann sind sie überall wieder da. Oder trage sie von deiner Spickliste ein.":`Lade einmal deine Namensliste${APP.pre==="if7"?" (Datei <code>WP7-Namensliste.json</code>)":""}. Danach stehen die Namen hier statt „${esc(tierInfo(kinder[0].tier).name)} – wer?“. Sie bleiben nur in deinem Lehrer-Konto.`}</small></div>
     <label class="w-btn"><input type="file" id="laden2" accept=".json" hidden>${W_IC.ordner}Namensliste laden</label></section>`:"";
   const fremd=fremdeStunden(kl,kinder);
   const fremdHtml=fremd.length?`<section class="w-namen-fehlen w-fremd noprint"><span class="w-nf-ic">${W_IC.liste}</span><div><b>Richtiges Kind an ${fremd.length===1?"dieser Figur":"diesen Figuren"}?</b>
@@ -493,7 +490,7 @@ function lehrerZeigen(){
   const nk=(x)=>`<button class="w-note ${noteKl(x.note)}${x.lehrer?" lehrer":""}${x.vorl&&!x.lehrer?" vorl":""}" data-ln="${x.kid}|${x.sid}" title="${x.lehrer?"Von dir festgelegt. ":x.vorl?"Nicht fertig: Note nach demselben Maßstab wie alle. Das Kind sieht sie nicht. ":""}Klicken: Note selbst festlegen">${x.note}${x.lehrer?" ✎":""}</button>`;
   let inhalt="";
   if(lTab==="heute"){
-    inhalt=!hz.length?`<section class="w-karte w-leer"><span class="w-gross">🌤️</span><div><h2>Noch ist es ruhig</h2><p class="muted">Heute hat in ${esc(kl)} noch niemand gearbeitet. Sobald Kinder anfangen, siehst du hier, wer wo ist und wer Hilfe braucht. Die Seite aktualisiert sich alle 20 Sekunden.</p></div></section>`
+    inhalt=startklarHtml(kl,kinder)+(!hz.length?startklarOffen(kl,kinder)?"":`<section class="w-karte w-leer"><span class="w-gross">🌤️</span><div><h2>Noch ist es ruhig</h2><p class="muted">Heute hat in ${esc(kl)} noch niemand gearbeitet. Sobald Kinder anfangen, siehst du hier, wer wo ist und wer Hilfe braucht. Die Seite aktualisiert sich alle 20 Sekunden.</p></div></section>`
     :`<section class="w-karte"><div class="w-k-kopf"><h2>Heute in ${esc(kl)}</h2><div class="w-rechts"><span class="w-zusatz">aktualisiert sich alle 20 Sekunden · Kinder mit Hinweis oben</span><button class="w-btn zwei klein" id="kopie">Noten kopieren</button></div></div>
       <div class="w-tab-wrap"><table class="w-tab w-heute"><thead><tr><th>Kind</th><th>Station</th><th>Stand</th><th class="c">Min.</th><th class="c">Fehler</th><th>Hinweis</th><th class="c" title="Mühe-Stern: hebt die Note um eine Stufe">Mühe</th><th class="c" title="Erreichte Punkte in Prozent. „81 → 93“ heißt: nach dem Verbessern">%</th><th class="c">Note</th></tr></thead><tbody>
       ${hz.map(x=>`<tr class="${x.hinweis?"auff":""}"><td data-k="wer"><button class="w-wer" data-kind="${x.kid}">${wBild(x.k.tier,28)}<span>${esc(x.name)}</span>${x.da?`<i class="w-punkt" style="width:8px;height:8px;border-radius:50%;background:var(--mint)" title="angemeldet"></i>`:""}</button></td>
@@ -503,7 +500,7 @@ function lehrerZeigen(){
         <td data-k="hin">${x.hinweis?`<span class="w-tag">${esc(x.hinweis)}</span>`:""}</td>
         <td class="c" data-k="stern"><button class="w-stern${x.stern?" an":""}" data-stern="${x.kid}|${x.sid}" title="${x.stern?"Mühe-Stern wieder wegnehmen":"Mühe-Stern geben: Note eine Stufe besser"}">⭐</button></td>
         <td class="c w-pz" data-k="pz">${x.erst!=null?`${x.erst} → `:""}${x.pz} %</td><td class="c" data-k="note">${nk(x)}</td></tr>`).join("")}</tbody></table></div>
-      <details class="w-mehr" style="margin-top:12px"><summary>So entstehen die Noten</summary><p class="w-hinweis" style="margin:8px 0 0 30px">Alle Noten nach einem Maßstab: Punkte im Verhältnis zur ganzen Station. Nicht fertig: höchstens 2−. Wer mindestens 30 Minuten gearbeitet hat, bekommt nicht schlechter als 4 – fertig oder nicht. Nicht fertige Noten siehst nur du (gestrichelt, „vorläufig“). 5 Minuten vor Schluss pausiert die App alle angefangenen Stationen – ohne Note. ⭐ Mühe-Stern: Note eine Stufe besser. Klick auf eine Note: selbst festlegen (✎).</p></details></section>`;
+      <details class="w-mehr" style="margin-top:12px"><summary>So entstehen die Noten</summary><p class="w-hinweis" style="margin:8px 0 0 30px">Alle Noten nach einem Maßstab: Punkte im Verhältnis zur ganzen Station. Nicht fertig: höchstens 2−. Wer mindestens 30 Minuten gearbeitet hat, bekommt nicht schlechter als 4 – fertig oder nicht. Nicht fertige Noten siehst nur du (gestrichelt, „vorläufig“). 5 Minuten vor Schluss pausiert die App alle angefangenen Stationen – ohne Note. ⭐ Mühe-Stern: Note eine Stufe besser. Klick auf eine Note: selbst festlegen (✎).</p></details></section>`);
   }
   else if(lTab==="noten"){
     const P=PFAD(),z=stationenStand(kl),jetzt=new Set(z.filter(x=>x.auto).map(x=>x.st.id));
@@ -516,14 +513,14 @@ function lehrerZeigen(){
       return`<tr><td class="sticky"><div class="w-wer"><button class="w-wer" data-kind="${k.id}" title="${esc(t.name)}: Einstellungen">${wBild(k.tier,28)}</button>
           <input type="text" class="vn" data-id="${k.id}" value="${esc(namen[k.id]||"")}" placeholder="${esc(t.name)} – wer?" list="dl-${esc(kl)}" aria-label="Vorname zu ${esc(t.name)}"></div></td>
         <td>${k.besetzt?`<span class="w-tag gruen" title="angemeldet">da</span>`:""}</td>${zellen}
-        ${Object.keys(LERNZEIT).length?`<td>${ab.length?ab.map(n=>`<span class="w-lz" title="abgegeben am ${new Date(lk[n].am).toLocaleDateString("de-DE")}">${n}</span>`).join(""):`<span class="muted">–</span>`}</td>`:""}
+        ${lzAn(kl)?`<td>${ab.length?ab.map(n=>`<span class="w-lz" title="abgegeben am ${new Date(lk[n].am).toLocaleDateString("de-DE")}">${n}</span>`).join(""):`<span class="muted">–</span>`}</td>`:""}
         <td style="white-space:nowrap"><button class="w-mini-btn${s.profil?.leicht?" an":""}" data-leicht="${k.id}" title="${s.profil?.leicht?"Leichter Modus ist AN. Klicken zum Ausschalten.":"Leichter Modus einschalten – das Kind merkt davon nichts"}">${W_IC.blatt}</button> <button class="w-mini-btn" data-kind="${k.id}" aria-label="Mehr zu ${esc(t.name)}">⋯</button></td></tr>`};
-    const spalten=P.length+3+(Object.keys(LERNZEIT).length?1:0);
+    const spalten=P.length+3+(lzAn(kl)?1:0);
     const gruppen=[1,2,0].map(g=>{const ks=kinder.filter(k=>gruppeVon(k).g===g).sort((a,b)=>(namen[a.id]||"~"+a.tier).localeCompare(namen[b.id]||"~"+b.tier,"de"));if(!ks.length)return"";
       return`<tbody>${gruppenDerKlasse(kl).length?`<tr class="w-gr"><th colspan="${spalten}">${g?esc(gruppenText(kl,g)):"Ohne Gruppe"} <span class="muted">· ${ks.length} Kinder</span></th></tr>`:""}${ks.map(zeile).join("")}</tbody>`}).join("");
     inhalt=`<section class="w-karte"><div class="w-k-kopf"><h2>Noten & Stand · ${esc(kl)}</h2><span>Klick auf eine Note: selbst festlegen · ⋯ oder ${APP.tier}: alles zum Kind</span></div>
       ${kinder.length?`<div class="w-tab-wrap"><table class="w-tab w-matrix"><thead><tr><th class="sticky">Kind <span style="text-transform:none;letter-spacing:0;font-weight:600">(Vorname nur bei dir)</span></th><th></th>
-        ${P.map((st,i)=>`<th class="stn${jetzt.has(st.id)?" jetzt":""}" title="${esc(st.titel)}"><span>${APP.nr(st,i)}</span></th>`).join("")}${Object.keys(LERNZEIT).length?`<th title="Abgegebene Lernzeit-Karten">Lernzeit</th>`:""}<th></th></tr></thead>${gruppen}</table></div>
+        ${P.map((st,i)=>`<th class="stn${jetzt.has(st.id)?" jetzt":""}" title="${esc(st.titel)}"><span>${APP.nr(st,i)}</span></th>`).join("")}${lzAn(kl)?`<th title="Abgegebene Lernzeit-Karten">Lernzeit</th>`:""}<th></th></tr></thead>${gruppen}</table></div>
         <datalist id="dl-${esc(kl)}">${(listen[kl]||[]).filter(n=>!kinder.some(k=>namen[k.id]===n)).map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
         ${(listen[kl]||[]).length?`<p class="w-hinweis" style="margin-top:10px">${kinder.filter(k=>namen[k.id]).length} von ${listen[kl].length} Kindern zugeordnet.${(()=>{const fehlt=listen[kl].filter(n=>!kinder.some(k=>namen[k.id]===n));return fehlt.length&&fehlt.length<=8?" Noch ohne "+APP.tier+": "+fehlt.map(esc).join(", "):""})()}</p>`:""}`
       :`<div class="w-leer" style="padding:8px 0"><span class="w-gross">📝</span><div><h2>Noch keine Kinder in ${esc(kl)}</h2><p class="muted">Trag im Reiter „Klasse & Namen“ die Klassenliste ein, dann bekommt jedes Kind ${APP.einTier}.</p><div style="margin-top:10px"><button class="w-btn" data-tab="klasse">Zur Klassenliste</button></div></div></div>`}</section>`;
@@ -542,19 +539,20 @@ function lehrerZeigen(){
     const sortName=k=>namen[k.id]||"\uffff"+tierInfo(k.tier).name;
     const kidsS=[...kinder].sort((a,b)=>sortName(a).localeCompare(sortName(b),"de"));
     inhalt=`<div class="w-zwei"><section class="w-karte"><div class="w-k-kopf"><h2>${APP.klasse} ${esc(kl)}</h2><span>${kinder.length} ${kinder.length===1?"Kind":"Kinder"}</span></div>
-        ${kinder.length?`<div class="w-kwerk"><input class="w-feld w-suche" id="ksuche" type="search" placeholder="🔍 Kind suchen" autocomplete="off"><button class="w-btn klein" id="kplus">＋ Kind</button><button class="w-btn zwei klein" id="klisteauf">📋 Liste einfügen</button></div>`:""}
+        ${kinder.length?`<div class="w-kwerk"><input class="w-feld w-suche" id="ksuche" type="search" placeholder="Kind suchen" autocomplete="off"><button class="w-btn klein" id="kplus">＋ Kind</button><button class="w-btn zwei klein" id="klisteauf">Mehrere eintragen</button></div>`:""}
         ${wartet.length?`<div class="w-meldung gelb w-wartet"><span><b>${wartet.length} ${wartet.length===1?"Name wartet":"Namen warten"} noch auf ${APP.einTier}:</b> ${wartet.slice(0,6).map(esc).join(", ")}${wartet.length>6?" …":""}</span><button class="w-btn klein" id="zuteilen">Jetzt zuteilen</button></div>`:""}
         ${kinder.length?`<div class="w-kinder" id="kgrid">${(hatGr=>kidsS.map(k=>{const t=tierInfo(k.tier),n=namen[k.id],gv=gruppeVon(k);
             return`<button class="w-kind${n?"":" ohne"}" data-kind="${k.id}" data-such="${esc(((n||"")+" "+t.name).toLowerCase())}"><span class="w-kbild">${wBild(k.tier,40)}${k.besetzt?`<i class="w-da" title="gerade angemeldet"></i>`:""}</span><span class="w-ktext"><b>${n?esc(n):"ohne Namen"}</b><small>${esc(t.name)}</small></span>${gv.g?`<em class="w-grp g${gv.g}" title="Gruppe ${gv.g}"><small>Gruppe</small>${gv.g}</em>`:hatGr?`<em class="w-grp g0" title="noch keine Gruppe"><small>Gruppe</small>–</em>`:""}</button>`}).join(""))(kidsS.some(k=>gruppeVon(k).g))}</div>
           <p class="w-hinweis" style="margin-top:10px">Tippe auf ein Kind: Namen ändern, Gruppe, leichter Modus oder löschen. Die Namen sieht nur dein Lehrer-Konto, die Kinder sehen nur ${APP.tiere}.</p>`
-        :`<div class="w-leer" style="padding:18px 0"><span class="w-gross">👋</span><div><h2>Noch keine Kinder in ${esc(kl)}</h2><p class="muted">Füge die Namensliste ein (z. B. aus Excel kopiert). Jedes Kind bekommt automatisch ${APP.einTier}.</p>
-            <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="w-btn" id="klisteauf">📋 Liste einfügen</button><button class="w-btn zwei" id="kplus">＋ Einzeln hinzufügen</button></div></div></div>`}
+        :`<div class="w-leer" style="padding:18px 0"><div><h2>Noch keine Kinder in ${esc(kl)}</h2><p class="muted">Tipp die Namen ein oder zieh eine Excel-Liste hinein. Jedes Kind bekommt automatisch ${APP.einTier}.</p>
+            <div style="margin-top:12px"><button class="w-btn" id="klisteauf">Kinder eintragen</button></div></div></div>`}
       </section>
       <div class="w-spalte">
         <section class="w-karte"><div class="w-k-kopf"><h2>Unterricht</h2><button class="w-btn zwei klein" id="kaendern2">ändern</button></div><p>${esc(unterrichtText(kl))}</p>
           <p class="w-hinweis" style="margin-top:6px">Anmelden geht ${PUFFER} Minuten vor Beginn, ${STOPP_MIN} Minuten vor Ende stoppt die Station automatisch. Ferien rechnet die App selbst heraus.</p></section>
         <section class="w-karte"><h2 style="margin-bottom:10px">Drucken</h2><div class="w-aktionen">
           <button class="w-aktion" id="druck" ${kinder.length?"":"disabled"}><span>${W_IC.karte}</span><span>Kärtchen als PDF<small>${APP.tiere} für ${esc(kl)} zum Ausschneiden</small></span></button>
+          <button class="w-aktion" id="spick" ${kinder.length?"":"disabled"}><span>${W_IC.liste}</span><span>Spickliste<small>welches Kind welches ${APP.tier} hat</small></span></button>
           <button class="w-aktion" id="berichte" ${kinder.length?"":"disabled"}><span>${W_IC.bericht}</span><span>Lernberichte<small>eine Seite pro Kind</small></span></button></div></section>
         <section class="w-karte"><h2 style="margin-bottom:10px">Sichern</h2><div class="w-aktionen">
           <button class="w-aktion haupt" id="notfall"><span>${W_IC.runter}</span><span>Notfall-Datei<small>alle Noten als Tabelle (Excel)</small></span></button>
@@ -613,12 +611,13 @@ function lehrerZeigen(){
   if(lTab==="spiele"&&typeof kampfLehrerAktiv==="function"){$("#kfl")?.setAttribute("open","");kampfLehrerAktiv(kl)}
   if(lTab==="klasse"){
     if($("#druck"))$("#druck").onclick=()=>kaertchenPdf(kl,kinder);
+    if($("#spick"))$("#spick").onclick=()=>spicklistePdf(kl,kinder);
     if($("#berichte"))$("#berichte").onclick=()=>lernbericht(kinder);
     $("#notfall").onclick=()=>notfallLaden(false);
     if($("#zuteilen"))$("#zuteilen").onclick=()=>namenZuteilen(kl,kinder,[]);
     document.querySelectorAll("[data-kind]").forEach(b=>b.onclick=()=>kindDialog(b.dataset.kind));
     document.querySelectorAll("#kplus").forEach(b=>b.onclick=()=>kindNeuDialog(kl,kinder));
-    document.querySelectorAll("#klisteauf").forEach(b=>b.onclick=()=>listeDialog(kl,kinder));
+    document.querySelectorAll("#klisteauf").forEach(b=>b.onclick=()=>kinderFenster(kl));
     if($("#ksuche"))$("#ksuche").oninput=e=>{const q=e.target.value.trim().toLowerCase();
       document.querySelectorAll("#kgrid .w-kind").forEach(b=>b.hidden=!!q&&!b.dataset.such.includes(q))};
     $("#sichern").onclick=()=>{const b=new Blob([JSON.stringify({art:APP.pre+"-namen",gesichert:new Date().toISOString(),namen,listen},null,1)],{type:"application/json"});
